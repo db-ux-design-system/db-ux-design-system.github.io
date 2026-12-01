@@ -21,7 +21,7 @@ import ComponentPlayground from '@template/components/ComponentPlayground/Compon
 import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
 
 - FAQs oder Hilfeinhalte darstellen, bei denen Nutzer:innen nur das Relevante öffnen
-- Optionale Details hinter klaren Überschriften verbergen (Progressive Disclosure)
+- Optionale Details hinter klaren, beschreibenden Headern verbergen (Progressive Disclosure)
 - Lesbarkeit verbessern, wenn eine Seite viele Inhaltsabschnitte enthält
 
 <DBSection spacing="small" width="auto">
@@ -106,6 +106,26 @@ Verschachtelte Accordions werden schnell schwer verständlich und navigierbar. F
 	/>
 </div>
 
+### Seitenstruktur
+
+Das Accordion ist ein kompaktes Aufklapp-Pattern, kein Element zur Seitenstrukturierung. Platziere es unter einer übergeordneten Überschrift, die das Thema der ganzen Liste benennt. Verwende kein Accordion für Abschnitte, die Nutzer:innen über die Navigation per Überschrift erreichen müssen – nutze dafür sichtbare Abschnitte mit Überschriften.
+
+### Inhalt des Headers
+
+Der Header eines Items wird als Button ausgegeben. Beschränke ihn auf kurzen Text, optional mit einem Icon davor oder dahinter oder einem kleinen Element wie einer Badge im **End Slot**. Setze keine Überschriften, Links, Buttons oder andere interaktive Elemente in den Header – Screenreader sagen sie nicht an, und sie lassen sich nicht einzeln bedienen.
+
+### Position des Chevrons
+
+Der Chevron steht standardmäßig am Ende des Headers. Lege die Position einmal für das ganze Accordion fest – alle Items einer Liste nutzen dieselbe Position.
+
+### Nicht verfügbare Inhalte
+
+Zeige keine Items an, die Nutzer:innen nicht öffnen können. Lass nicht verfügbare Inhalte weg oder erkläre im Item, warum sie nicht verfügbar sind. Ein Disabled-Zustand wird nicht unterstützt, weil Browser das Item per Tastatur und Seitensuche trotzdem öffnen.
+
+### Verhalten
+
+Bei **Multiple** (Standard) können Nutzer:innen mehrere Items gleichzeitig öffnen. Bei **Single** schließt sich das offene Item, sobald ein anderes aufgeht – für Nutzer:innen mit Bildschirmlupe kann der Inhalt dann aus dem Sichtbereich springen. Verwende **Multiple**, außer es darf nur ein Item gleichzeitig offen sein.
+
 </CollapsibleWrapper>
 
 <CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
@@ -114,7 +134,31 @@ Verschachtelte Accordions werden schnell schwer verständlich und navigierbar. F
 
 <DBSection spacing="small" width="auto">
 
+## Barrierefreiheit
+
+- Das Accordion basiert auf den nativen Elementen `details` und `summary`. Maus, Tastatur und Screenreader funktionieren ohne zusätzliche Skripte.
+- Screenreader sagen den Header als Button mit seinem Zustand an (ausgeklappt oder eingeklappt).
+- Icons im Header sind dekorativ und werden nicht angesagt.
+- Die Seitensuche durchsucht auch eingeklappte Items und öffnet das Item mit dem Treffer.
+- Um die ganze Liste zu benennen, setze `aria-label` oder `aria-labelledby` am Accordion.
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
 ## Entwicklung
+
+Übergib den Inhalt jedes Item-Headers mit dem **Accordion Item Header** (`DBAccordionItemHeader`) im Slot `header`. Er unterstützt `text`, `iconLeading`, `iconTrailing` sowie **Start Slot** und **End Slot**. Setze `chevronPosition` am Accordion.
+
+```tsx
+<DBAccordion chevronPosition="start">
+	<DBAccordionItem header={<DBAccordionItemHeader text="Dein Konto" iconLeading="account" />}>
+		Inhalt
+	</DBAccordionItem>
+</DBAccordion>
+```
+
+`headline`, `headlinePlain` und `disabled` am Accordion Item sind deprecated und werden in der nächsten Major-Version entfernt.
 
 <ComponentCode storybookOverview="components-dbaccordion-overview" />
 
