@@ -21,7 +21,7 @@ import ComponentPlayground from '@template/components/ComponentPlayground/Compon
 import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
 
 - Present FAQs or help content where users open only what they need
-- Hide optional details behind clear section headlines (progressive disclosure)
+- Hide optional details behind clear, descriptive headers (progressive disclosure)
 - Improve readability when a page contains many content sections
 
 <DBSection spacing="small" width="auto">
@@ -106,6 +106,26 @@ Nested accordions quickly become hard to understand and navigate. If nesting is 
 	/>
 </div>
 
+### Page structure
+
+The accordion is a compact disclosure pattern, not a page structure element. Place it below a superordinate heading that names the topic of the whole list. Don't use an accordion for sections that users need to reach via heading navigation – use visible sections with headings instead.
+
+### Header content
+
+The header of an item is exposed as a button. Keep it to short text, optionally with a leading or trailing icon or a small element such as a badge in the **End Slot**. Don't place headings, links, buttons or other interactive elements in the header – screen readers don't announce them, and they can't be operated separately.
+
+### Chevron position
+
+The chevron is shown at the end of the header by default. Set the position once for the whole accordion – all items of a list use the same position.
+
+### Unavailable content
+
+Don't show items that users can't open. Leave out content that isn't available, or explain inside the item why it isn't available. A disabled state is not supported, because browsers still open the item via keyboard and find in page.
+
+### Behavior
+
+**Multiple** (default) lets users open several items at the same time. **Single** closes the open item when another one opens – content can then move out of view for users with screen magnifiers. Prefer **Multiple** unless only one item should be open at a time.
+
 </CollapsibleWrapper>
 
 <CollapseButton collapsedText="Show all Guidelines" expandedText="Hide some Guidelines" />
@@ -114,7 +134,31 @@ Nested accordions quickly become hard to understand and navigate. If nesting is 
 
 <DBSection spacing="small" width="auto">
 
+## Accessibility
+
+- The accordion is built on the native `details` and `summary` elements. Mouse, keyboard and screen readers work without additional scripts.
+- Screen readers announce the header as a button with its expanded or collapsed state.
+- Icons in the header are decorative and are not announced.
+- Find in page also searches collapsed items and opens the item that contains the match.
+- To name the whole list, use `aria-label` or `aria-labelledby` on the accordion.
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
 ## Development
+
+Pass the content of each item header with **Accordion Item Header** (`DBAccordionItemHeader`) in the `header` slot. It supports `text`, `iconLeading`, `iconTrailing` and the **Start Slot** and **End Slot**. Set `chevronPosition` on the accordion.
+
+```tsx
+<DBAccordion chevronPosition="start">
+	<DBAccordionItem header={<DBAccordionItemHeader text="Your account" iconLeading="account" />}>
+		Content
+	</DBAccordionItem>
+</DBAccordion>
+```
+
+`headline`, `headlinePlain` and `disabled` on the Accordion Item are deprecated and will be removed in the next major version.
 
 <ComponentCode storybookOverview="components-dbaccordion-overview" />
 
