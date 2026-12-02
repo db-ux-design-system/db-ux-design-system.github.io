@@ -18,6 +18,8 @@
  *   li                   paragraphs and nested lists inside a list item
  * Inside components (cards, grids, row stacks, styled wrappers) the rules do not apply;
  * components space their children themselves, usually with gap.
+ * The component playground preview is excluded as a whole: it shows DB UX components
+ * with their own spacing from core-components.
  *
  * Components therefore need no overrides against this file.
  */
@@ -44,7 +46,7 @@
 		.db-stack:not([data-direction='row']),
 		div:not([class], [style]),
 		li
-	)
+	):where(:not(.component-playground *))
 	> :is(
 		h2,
 		h3,
@@ -107,7 +109,7 @@
 		.db-stack:not([data-direction='row']),
 		div:not([class], [style]),
 		li
-	)
+	):where(:not(.component-playground *))
 	> :is(
 		p,
 		ul,
@@ -130,7 +132,7 @@
 }
 
 /* Stacks after other stacks get section-like spacing (each stack = distinct topic) */
-.dba-main-content .db-section .db-stack + .db-stack {
+.dba-main-content .db-section .db-stack:where(:not(.component-playground *)) + .db-stack {
 	margin-block-start: var(--db-spacing-fixed-2xl);
 }
 
@@ -152,7 +154,7 @@
 		.db-stack:not([data-direction='row']),
 		div:not([class], [style]),
 		li
-	)
+	):where(:not(.component-playground *))
 	> :is(h2, h3, h4, h5, h6)
 	+ :is(h2, h3, h4, h5, h6):where(:not(.db-text-group > *)) {
 	margin-block-start: var(--db-spacing-fixed-md);
