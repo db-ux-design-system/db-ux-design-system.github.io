@@ -1,0 +1,134 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Accordion Item Header'
+title: 'Accordion Item Header'
+description: 'Der Accordion Item Header bildet den Header eines Accordion Items. Er nimmt den Text, optionale Icons und ergänzende Inhalte in Start Slot und End Slot auf.'
+shortDescription: 'Header eines Accordion Items mit Text, Icons und Slots.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Accordion'
+order: 3
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Thema eines Items benennen
+- Icon zur schnelleren Wiedererkennung ergänzen
+- Status im End Slot anzeigen, etwa mit einem Badge
+
+<DBSection spacing="small" width="auto">
+
+## Richtlinien
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Inhalt
+
+Der Header wird als Button ausgegeben. Überschriften und interaktive Elemente darin verlieren ihre Semantik oder brechen die Bedienung.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1548&embed-host=share"
+		description="Nimm in Children, Start Slot und End Slot nur Text und nicht interaktive Inhalte wie Icons oder ein Badge auf."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1603&embed-host=share"
+		description="Setze keine Überschriften, Buttons, Links oder Eingabefelder in den Header. Sie verlieren dort ihre Semantik und sind nicht eigenständig bedienbar."
+	/>
+</div>
+
+### Text
+
+Der Text ist der zugängliche Name des Items. Icons im Header werden von Screenreadern nicht ausgegeben.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1659&embed-host=share"
+		description="Vergib immer einen Text, über `text` oder in Children."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1714&embed-host=share"
+		description="Bilde den Header nicht nur aus Icons. Das Item bleibt sonst für Screenreader unbenannt."
+	/>
+</div>
+
+### Formulierung
+
+Im geschlossenen Zustand ist der Header die einzige Information zum Inhalt. Er muss deshalb beschreiben, was sich darunter verbirgt, und sich von den übrigen Headern unterscheiden.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1110&embed-host=share"
+		description="Benenne den Text kurz und konkret nach dem Inhalt des Items."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1112&embed-host=share"
+		description="Benenne den Text nicht generisch wie „Information 1“ oder „Weitere Details“. Nutzer:innen müssen sonst jedes Item öffnen, um den gesuchten Inhalt zu finden."
+	/>
+</div>
+
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Entwicklung
+
+<ComponentCode
+	storybookOverview="components-dbaccordion-overview"
+	storybookAnchor="dbaccordionitemheader"
+/>
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Accordion Item Header" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Accordion',
+			description: 'Ausklappbare Abschnitte für optionale Details',
+			url: '/de/dokumentation/komponenten/accordion/accordion',
+		},
+		{
+			title: 'Accordion Item',
+			description: 'Einzelner ausklappbarer Abschnitt im Accordion',
+			url: '/de/dokumentation/komponenten/accordion/accordion-item',
+		},
+		{
+			title: 'Badge',
+			description: 'Kurze, kontextbezogene Information wie Status, Kategorie oder Metadaten',
+			url: '/de/dokumentation/komponenten/badge',
+		},
+	]}
+/>
+
+</DBSection>

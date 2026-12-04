@@ -1,0 +1,191 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Accordion'
+title: 'Accordion'
+description: 'Das Accordion fasst optionale Details in ausklappbaren Abschnitten zusammen. Nutzer:innen öffnen nur die Abschnitte, die sie brauchen, und die Seite bleibt kompakt.'
+shortDescription: 'Ausklappbare Abschnitte für optionale Details.'
+align: start
+status: 'beta'
+toc: true
+order: 1
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentPlayground from '@template/components/ComponentPlayground/ComponentPlaygroundWrapper.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- FAQs und Hilfeinhalte darstellen: Nutzer:innen öffnen nur das Relevante
+- Optionale Details hinter beschreibenden Headern verbergen
+- Lange Seiten mit vielen Abschnitten verdichten
+
+<DBSection spacing="small" width="auto">
+
+## Playground
+
+<ComponentPlayground component="accordion" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Richtlinien
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Verwendung
+
+Das Accordion blendet Inhalte erst auf Anfrage ein. Es eignet sich deshalb für Inhalte, die nicht alle Nutzer:innen brauchen.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=1-1132&embed-host=share"
+		description="Setze das Accordion für FAQs oder Details ein, die Nutzer:innen bei Bedarf öffnen."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=1-1133&embed-host=share"
+		description="Setze das Accordion nicht ein, wenn alle Abschnitte gleichzeitig sichtbar sein oder verglichen werden müssen. Eingeklappte Inhalte werden leicht übersehen, nutze stattdessen Sections oder Cards."
+	/>
+</div>
+
+### Überschrift
+
+Das Accordion ist ein kompaktes Muster zum Ein- und Ausklappen und kein Element der Seitenstruktur. Der Header eines Items wird als Button ausgegeben und erscheint nicht in der Überschriftenstruktur der Seite. Darüber lässt er sich deshalb nicht anspringen.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-878&embed-host=share"
+		description="Setze das Accordion unter eine Überschrift, die den Abschnitt benennt."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-933&embed-host=share"
+		description="Gliedere die Seite nicht mit Accordion Items. Ihre Header fehlen in der Überschriftenstruktur und lassen sich darüber nicht anspringen."
+	/>
+</div>
+
+### Verschachtelung
+
+Ein Accordion innerhalb eines anderen verbirgt Inhalte zusätzlich. Mit jeder Ebene wird es schwerer, Inhalte zu finden und sich zu orientieren.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1116&embed-host=share"
+		description="Halte die Struktur flach, mit einer Ebene von Items."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1117&embed-host=share"
+		description="Verschachtle Accordions nicht ineinander. Mehrere Ebenen verbergen wichtige Informationen und erschweren die Orientierung."
+	/>
+</div>
+
+### Variante
+
+`variant` bietet `divider` mit Trennlinien zwischen den Items und `card` mit einer Fläche je Item. Eine einheitliche Variante hält einen Seitenbereich ruhig und gut scannbar.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1113&embed-host=share"
+		description="Verwende innerhalb eines Seitenbereichs nur eine Variante."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1114&embed-host=share"
+		description="Mische `divider` und `card` nicht innerhalb eines Seitenbereichs. Gemischte Varianten erschweren das Scannen und schwächen die Hierarchie."
+	/>
+</div>
+
+### Verhalten
+
+`behavior` legt fest, ob mehrere Items gleichzeitig geöffnet sein können. Mit `multiple` bleibt jedes Item offen, bis Nutzer:innen es schließen, mit `single` schließt das Öffnen eines Items die übrigen.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-989&embed-host=share"
+		description="Behalte `multiple` bei, damit geöffnete Inhalte an ihrer Stelle bleiben."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1044&embed-host=share"
+		description="Schließt das Öffnen ein anderes Item, springt der Inhalt aus dem Sichtbereich, bei Bildschirmlupen besonders weit. Wähle `single` nur, wenn immer nur ein Item gebraucht wird."
+	/>
+</div>
+
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Beispiele
+
+### Chevron-Position
+
+`chevronPosition` setzt den Chevron für alle Items eines Accordions an dieselbe Stelle. Beide Positionen sind gleichwertig.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1100&embed-host=share"
+		description="End: Der Default: der Chevron steht am Ende des Headers."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1155&embed-host=share"
+		description="Start: Der Chevron steht vor dem Text, am Anfang des Headers."
+	/>
+</div>
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Entwicklung
+
+<ComponentCode storybookOverview="components-dbaccordion-overview" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Accordion" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Section',
+			description:
+				'Struktureller Container zur Gruppierung von Seiteninhalten mit konsistenten Abständen',
+			url: '/de/dokumentation/komponenten/section',
+		},
+		{
+			title: 'Card',
+			description:
+				'Gruppiert zusammengehörige Inhalte auf einer abgegrenzten Fläche für visuelle Struktur',
+			url: '/de/dokumentation/komponenten/card',
+		},
+	]}
+/>
+
+</DBSection>
