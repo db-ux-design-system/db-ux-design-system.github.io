@@ -229,6 +229,41 @@
 	}
 }
 
+/* Fix: Keep status badges in one column in navigation lists that mix items
+   and item groups.
+   Both put their badge in the end slot, but only the item group reserves the
+   trailing icon column for its chevron (1.5rem). The item end slot sits at the
+   end of the row, so its badge lands one icon width further right and the
+   badge column jumps between rows.
+   Rule: the last column is for trailing icons (chevron, lock), badges sit in
+   front of it, separated by the default gap of the navigation item
+   (--db-spacing-fixed-xs, the same as between icon and text). The item group
+   end slot gets this gap between badge and chevron. In lists with at least one
+   item group, item badges move in by icon width plus gap. Trailing icons such
+   as the lock stay at the end, in line with the chevrons. Lists without item
+   groups are unchanged.
+   Temporary workaround: the alignment rule is not decided yet in design and
+   dev. Remove both rules, or adapt them to the agreed rule, once it is
+   available in the library.
+   See: https://github.com/db-ux-design-system/core/issues/622
+   Related (multi-line labels run under the item end slot, not covered here):
+   https://github.com/db-ux-design-system/core-web/issues/8979 */
+.db-control-panel-navigation-item-group-expand-button-end-slot-container {
+	gap: var(--db-spacing-fixed-xs);
+}
+
+.db-control-panel-navigation:not([data-variant='tree'])
+	:is(menu, ul):has(> .db-control-panel-navigation-item-group)
+	> .db-control-panel-navigation-item
+	> .db-control-panel-navigation-item-end-slot-container:has(> .db-badge) {
+	/* Inline padding and transparent border of the expand button, the chevron
+	   and the gap in front of it */
+	inset-inline-end: calc(
+		var(--db-spacing-fixed-sm) + var(--db-border-width-3xs) + var(--db-icon-font-size, 1.5rem) +
+			var(--db-spacing-fixed-xs)
+	);
+}
+
 .db-shell-sub-navigation::after {
 	z-index: 69; /* Workaround to show the border of the sub-navigation */
 }
