@@ -39,7 +39,7 @@ Der Header wird als Button ausgegeben. Überschriften und interaktive Elemente d
 	<GuidelineExample
 		variant="do"
 		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1548&embed-host=share"
-		description="Nimm in Children, Start Slot und End Slot nur Text und nicht interaktive Inhalte wie Icons oder ein Badge auf."
+		description="Nimm in Children, Start Slot und End Slot nur Text und nicht interaktive Inhalte wie ein Badge auf."
 	/>
 	<GuidelineExample
 		variant="dont"
@@ -79,6 +79,23 @@ Im geschlossenen Zustand ist der Header die einzige Information zum Inhalt. Er m
 		variant="dont"
 		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1112&embed-host=share"
 		description="Benenne den Text nicht generisch wie „Information 1“ oder „Weitere Details“. Nutzer:innen müssen sonst jedes Item öffnen, um den gesuchten Inhalt zu finden."
+	/>
+</div>
+
+### Start Slot und End Slot
+
+Start Slot und End Slot nehmen zusätzliche Elemente neben dem Text auf, etwa ein Badge. Icons setzt du über `iconLeading` und `iconTrailing`.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7151-364&embed-host=share"
+		description="Nimm in Start Slot und End Slot nur Elemente auf, die sich auf den Inhalt des Items beziehen."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7151-277&embed-host=share"
+		description="Inhalte in den Slots werden Teil des zugänglichen Namens. Ein Badge ohne Bezug zum Item wird deshalb bei jedem Item mit vorgelesen und verlängert den Weg zum Inhalt."
 	/>
 </div>
 

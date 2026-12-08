@@ -39,7 +39,7 @@ The header is exposed as a button. Headings and interactive elements inside it l
 	<GuidelineExample
 		variant="do"
 		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1548&embed-host=share"
-		description="Place only text and non-interactive content such as icons or a badge in the children, start slot and end slot."
+		description="Place only text and non-interactive content such as a badge in the children, start slot and end slot."
 	/>
 	<GuidelineExample
 		variant="dont"
@@ -79,6 +79,23 @@ In the closed state, the header is the only information about the content. It th
 		variant="dont"
 		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1112&embed-host=share"
 		description="Don't name the text generically, such as “Information 1” or “More details”. Otherwise users have to open each item to find what they are looking for."
+	/>
+</div>
+
+### Start and End Slot
+
+The start and end slot hold additional elements next to the text, such as a badge. Icons are set through `iconLeading` and `iconTrailing`.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7151-364&embed-host=share"
+		description="Only place elements in the start and end slot that relate to the content of the item."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7151-277&embed-host=share"
+		description="Content in the slots becomes part of the accessible name. A badge unrelated to the item is therefore read out with every item and lengthens the way to the content."
 	/>
 </div>
 
