@@ -53,11 +53,10 @@ Introduced so far only for the Templates areas:
 
 Directories under `content/pages` that are routed (e.g. `documentation/templates/`, `template-preview/`) cannot hold Markdown documentation, because every Markdown file there becomes a page or navigation entry. They are described in the documentation of the owning area instead (see "Areas outside this folder" in `templates-documentation.md`).
 
-When changing files in these areas, update the affected documents in the same task, then run once per area:
+When changing files in these areas, update the affected documents in the same task, then run once:
 
 ```sh
-node .kiro/skills/resource-bound-documentation/scripts/documentation.mjs index <area>
-node .kiro/skills/resource-bound-documentation/scripts/documentation.mjs check <area>
+pnpm run docs:finish
 ```
 
-Until the system covers the whole repository, `check` reports links to other areas as "Link leaves the project"; only these findings are expected. There is no `docs:finish` script yet, because a repository-wide check would fail for all undocumented areas.
+It indexes and checks the listed areas only, via `scripts/resource-bound-docs.mjs`; a repository-wide check would fail for all undocumented areas. Links between the areas are accepted when the target exists. When documenting a new area, add it to `areas` in that script and to `.prettierignore`.

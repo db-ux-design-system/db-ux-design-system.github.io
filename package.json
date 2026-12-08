@@ -22,6 +22,9 @@
     "cache:figma": "node scripts/cache-figma-images.ts",
     "optimize:visuals": "node scripts/visuals/optimize-visuals.ts",
     "decode-db-theme-assets": "node decode-db-assets.js",
+    "docs:index": "node scripts/resource-bound-docs.mjs index",
+    "docs:check": "node scripts/resource-bound-docs.mjs check",
+    "docs:finish": "node scripts/resource-bound-docs.mjs index && node scripts/resource-bound-docs.mjs check",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:regenerate": "playwright test --update-snapshots"

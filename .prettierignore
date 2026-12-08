@@ -6,5 +6,8 @@ node_modules
 .kiro/skills/product-requirements/
 .kiro/skills/resource-bound-documentation/
 
-# Resource-bound documentation: the summary must stay on line 2, directly below the title
-**/*-documentation.md
+# Resource-bound documentation: the summary must stay on line 2, directly below the title.
+# Only the documented areas, keep in sync with scripts/resource-bound-docs.mjs
+content/templates/**/*-documentation.md
+content/pages/products-and-services/_templates/*-documentation.md
+template/components/TemplateExample/*-documentation.md
