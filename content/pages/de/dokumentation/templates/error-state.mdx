@@ -1,0 +1,91 @@
+---
+order: 3
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Error State'
+title: 'Error State'
+description: 'Meldung für einen Bereich oder eine Seite, die ihren Inhalt wegen eines Fehlers nicht zeigen kann, mit einem Weg zum Weitermachen.'
+align: start
+toc: true
+keywords:
+  [
+    'error state',
+    'fehlerseite',
+    'fehler',
+    '404',
+    'nicht gefunden',
+    'verbindung',
+    'offline',
+    'einladung',
+  ]
+previewTemplate: 'error-state-not-found'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+
+- **Invitation**: Einen abgelaufenen oder ungültigen Link bzw. eine Einladung melden
+- **Connection**: Melden, dass Daten wegen einer fehlgeschlagenen Verbindung nicht geladen werden können
+- **404**: Melden, dass die aufgerufene Seite nicht existiert
+
+<DBSection spacing="small" width="auto">
+
+## Varianten
+
+### Invitation
+
+Der Einladungslink funktioniert nicht mehr. Die Aktion führt an eine Stelle, an der es weitergeht, z. B. zum Login.
+
+<TemplateExample id="error-state-invitation" />
+
+### Connection
+
+Der Server ist nicht erreichbar. Die Aktion lädt den Inhalt erneut.
+
+<TemplateExample id="error-state-connection" />
+
+### 404
+
+Die aufgerufene Seite existiert nicht. Die Aktion ist ein Link zur Startseite, weil sie zu einer anderen Seite navigiert, statt eine Aktion auszulösen.
+
+<TemplateExample id="error-state-not-found" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Error State" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Empty State',
+			description: 'Platzhalter für einen Bereich ohne Inhalt',
+			url: '/de/dokumentation/templates/empty-state',
+		},
+		{
+			title: 'Notification',
+			description:
+				'Kurze Nachricht über ein Ereignis oder eine Zustandsänderung, ohne die Seite zu blockieren',
+			url: '/de/dokumentation/komponenten/notification',
+		},
+		{
+			title: 'Text Group',
+			description: 'Stapelt mehrere Textblöcke mit automatischem Abstand',
+			url: '/de/dokumentation/komponenten/text-group',
+		},
+	]}
+/>
+
+</DBSection>

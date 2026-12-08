@@ -7,6 +7,12 @@ import { appConfig } from '../../app.config';
  */
 export function filterSitemapBlacklist(page: string): boolean {
 	for (const blacklistedPage of appConfig.sitemapBlacklist) {
+		// An entry ending in `/*` excludes every page below that path, e.g. generated routes.
+		if (blacklistedPage.endsWith('/*')) {
+			const prefix = `${appConfig.hostname}${appConfig.basePath}${blacklistedPage.slice(0, -1)}`;
+			if (page.startsWith(prefix)) return false;
+			continue;
+		}
 		let fullBlacklistedPage = `${appConfig.hostname}${appConfig.basePath}${blacklistedPage}`;
 		// Make sure that trailing slashes match
 		if (page.endsWith('/') && !fullBlacklistedPage.endsWith('/')) {
