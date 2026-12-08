@@ -1,0 +1,119 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Data Cell'
+title: 'Table Data Cell'
+description: 'The table data cell holds a single value of a data record. It shows text or additional elements in the children slot, e.g. a Badge, an icon or a Menu.'
+shortDescription: 'Cell that holds a single value of a data record.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 8
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Show a single value of a data record
+- Hold elements like Badge, Tag, Checkbox or Menu in the children slot
+- Align content horizontally (Start, Center, End) and vertically (Center, Start)
+
+<DBSection spacing="small" width="auto">
+
+## Guidelines
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Numeric Alignment
+
+Align numbers to the end of the cell. Digits line up and values are easier to compare.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-181&embed-host=share"
+		description="Align numbers and amounts to the end of the cell (Horizontal Alignment: End)."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-184&embed-host=share"
+		description="Don't align numbers to the start. Values of different length are harder to compare."
+	/>
+</div>
+
+### Cell Content
+
+Keep the content of a cell focused on one value. Elements in the children slot should support this value, not replace it.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-188&embed-host=share"
+		description="Use elements like a Badge or an icon to support the value of a cell."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-191&embed-host=share"
+		description="Several interactive elements in one cell are hard to reach and to scan. Keep it to one interactive element per cell."
+	/>
+</div>
+
+### Vertical Alignment
+
+When cells in a row have different heights, e.g. due to wrapping text, the vertical alignment keeps the row readable. Use one vertical alignment per table.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-195&embed-host=share"
+		description="Use Start alignment in tables where text wraps over several lines."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-198&embed-host=share"
+		description="Center alignment in rows with multi-line text makes short values look detached from the start of the row."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Show all Guidelines" expandedText="Hide some Guidelines" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Development
+
+<ComponentCode
+	storybookOverview="components-dbtable-overview"
+	storybookAnchor="dbtabledatacell"
+/>
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Data Cell" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Badge',
+			description: 'Short, contextual information such as status, category, or metadata',
+			url: '/documentation/components/badge',
+		},
+	]}
+/>
+</DBSection>

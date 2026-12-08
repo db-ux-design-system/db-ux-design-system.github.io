@@ -1,0 +1,209 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table'
+title: 'Table'
+description: 'Die Table zeigt strukturierte Daten in Zeilen und Spalten, damit Nutzende Datensätze überblicken, vergleichen und bearbeiten können. Sie setzt sich aus den Subkomponenten Table Caption, Table Head, Table Body, Table Footer, Table Row, Table Header Cell und Table Data Cell zusammen.'
+shortDescription: 'Strukturierte Datenanzeige in Zeilen und Spalten.'
+align: start
+toc: true
+status: 'beta'
+order: 1
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Datensätze mit gleichen Attributen in vergleichbaren Spalten anzeigen
+- Werte über Zeilen und Spalten hinweg vergleichen
+- Auswahl und Aktionen für einzelne Zeilen anbieten
+- Auf schmalen Viewports in eine Listendarstellung wechseln
+
+<DBSection spacing="small" width="auto">
+
+## Richtlinien
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Einsatz
+
+Verwende die Table für Datensätze mit gleichen Attributen. Für die Anordnung von Inhalten auf einer Seite eignen sich Grid oder Stack besser.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-4&embed-host=share"
+		description="Verwende die Table für Datensätze, die Nutzende anhand gleicher Attribute vergleichen."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-7&embed-host=share"
+		description="Verwende die Table nicht, um unzusammenhängende Inhalte nebeneinander anzuordnen. Screenreader geben Zeilen und Spalten aus, dadurch wird der Inhalt schwer verständlich."
+	/>
+</div>
+
+### Wahl der Variante
+
+Die Varianten unterscheiden sich nur optisch. Flat ist der Standard. Zebra hilft, eine Zeile über viele Spalten hinweg zu verfolgen. Spaced braucht mehr Platz als Flat.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-11&embed-host=share"
+		description="Verwende Zebra für breite Tables mit vielen Spalten, damit Nutzende eine Zeile über die gesamte Breite verfolgen können."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-14&embed-host=share"
+		description="Bei wenigen Spalten und Zeilen bringt Zebra kaum Vorteile. Flat eignet sich hier besser."
+	/>
+</div>
+
+### Mobile Variante
+
+Tables mit vielen Spalten passen nicht auf schmale Viewports. Die mobile Variante List zeigt jede Zeile als Block aus Titel-Wert-Paaren.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-18&embed-host=share"
+		description="Verwende die mobile Variante List, wenn die Spalten nicht in die Viewport-Breite passen."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-21&embed-host=share"
+		description="Zwänge eine Table mit vielen Spalten nicht in einen schmalen Viewport. Die Spalten werden zu schmal und Inhalte werden abgeschnitten."
+	/>
+</div>
+
+### Große Datenmengen
+
+Lange Tables erschweren die Orientierung. Kombiniere die Table mit einer Pagination, um große Datenmengen auf Seiten aufzuteilen.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-25&embed-host=share"
+		description="Kombiniere die Table mit einer Pagination, wenn die Datenmenge mehr Zeilen hat, als gut auf eine Seite passen."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-28&embed-host=share"
+		description="Sehr lange Tables ohne Pagination erfordern viel Scrollen. Wenn du trotzdem viele Zeilen zeigst, halte die Spaltentitel mit dem Sticky Header im Blick."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Beispiele
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Variante
+
+Die Table gibt es in drei Varianten. Alle Zellen und Zeilen folgen der Variante der Table.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-32&embed-host=share"
+		description="Flat: Die Standardvariante trennt Zeilen durch horizontale Trennlinien."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-35&embed-host=share"
+		description="Zebra: Abwechselnde Zeilenhintergründe helfen, eine Zeile über viele Spalten hinweg zu verfolgen."
+	/>
+</div>
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-38&embed-host=share"
+		description="Spaced: Mehr Abstand zwischen den Zeilen. Braucht mehr Platz als Flat und eignet sich daher für Tables mit weniger Zeilen."
+	/>
+</div>
+
+### Größe
+
+Die Größe bestimmt Höhe und Abstände der Zeilen. Wähle sie nach Datenmenge und verfügbarem Platz.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-42&embed-host=share"
+		description="Small: Kompakte Zeilen für dichte Daten, z. B. in Expertenanwendungen."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-45&embed-host=share"
+		description="Medium: Die Standardgröße für die meisten Anwendungsfälle."
+	/>
+</div>
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-48&embed-host=share"
+		description="Large: Mehr Abstand für Tables mit wenigen Zeilen oder mit Fokus auf Lesbarkeit."
+	/>
+</div>
+
+### Mobile Variante
+
+Auf schmalen Viewports behält die Table entweder ihr Layout oder zeigt jede Zeile als Block.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-52&embed-host=share"
+		description="Table: Der Standard behält Zeilen und Spalten bei. Geeignet für Tables mit wenigen Spalten."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-55&embed-host=share"
+		description="List: Jede Zeile erscheint als Block aus Titel-Wert-Paaren. Eine optionale Head-Zeile enthält eine Checkbox, um alle Zeilen auszuwählen."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Beispiele anzeigen" expandedText="Beispiele ausblenden" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Entwicklung
+
+<ComponentCode storybookOverview="components-dbtable-overview" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Pagination',
+			description:
+				'Navigations-Steuerelement zum Blättern zwischen den Seiten eines aufgeteilten Datensatzes',
+			url: '/de/dokumentation/komponenten/pagination/pagination',
+		},
+		{
+			title: 'Checkbox',
+			description:
+				'Ermöglicht die Auswahl einer oder mehrerer unabhängiger Optionen mit klarem Auswahlzustand',
+			url: '/de/dokumentation/komponenten/checkbox',
+		},
+	]}
+/>
+</DBSection>
