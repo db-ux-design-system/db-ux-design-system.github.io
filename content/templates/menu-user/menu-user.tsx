@@ -70,7 +70,7 @@ export default function MenuUser({
 						Settings
 					</DBButton>
 				</li>
-				<li role="presentation">
+				<li aria-hidden="true">
 					<DBDivider />
 				</li>
 				<li>

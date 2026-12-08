@@ -78,7 +78,7 @@ export default function MenuContext({
 							</DBButton>
 						</li>
 					))}
-					<li role="presentation">
+					<li aria-hidden="true">
 						<DBDivider />
 					</li>
 					<li>

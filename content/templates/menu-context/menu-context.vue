@@ -68,7 +68,7 @@ function handleKeyDown(event: KeyboardEvent) {
 						{{ item.label }}
 					</DBButton>
 				</li>
-				<li role="presentation">
+				<li aria-hidden="true">
 					<DBDivider />
 				</li>
 				<li>

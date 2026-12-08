@@ -48,7 +48,7 @@ type FileAction = 'rename' | 'duplicate' | 'move' | 'delete';
 							</db-button>
 						</li>
 					}
-					<li role="presentation">
+					<li aria-hidden="true">
 						<db-divider></db-divider>
 					</li>
 					<li>

@@ -50,7 +50,7 @@ import { DBButton, DBDivider, DBPopover } from '@db-ux/ngx-core-components';
 						Settings
 					</db-button>
 				</li>
-				<li role="presentation">
+				<li aria-hidden="true">
 					<db-divider></db-divider>
 				</li>
 				<li>

@@ -82,7 +82,8 @@ The meta file controls how `/template-preview/<id>` shows the example ([REQ-TEMP
 - A change to the React file changes the preview and the HTML file. Apply the same change to the Angular and Vue files and to the Figma frame
 - A new example needs its folder with all files, a `<TemplateExample>` on the EN and the DE page and a Figma frame ([REQ-TEMPLATES-008](../../requirements/templates.md#req-templates-008)). The registry and the preview route pick it up automatically
 - Renaming an example changes its preview URL and the `id` on both doc pages, and `previewTemplate` in the page frontmatter if used there
-- Checks: `npx astro check` (React and meta files), `npx stylelint` for the CSS, the build renders every preview. Angular and Vue files are not compiled ([decision record](../../docs/templates.decision-documentation-section.md), open questions)
+- Checks: `npx astro check` (React and meta files), `npx stylelint` for the CSS, the build renders every preview. `tests/navigation-screenshots.spec.ts` scans every preview document with Axe ("Axe Core – Template previews"); the documentation pages exclude the preview iframes, because their landmarks and headings belong to a separate document. Component and section previews skip the page-level rules `page-has-heading-one`, `landmark-one-main` and `region`
+- Lists keep only `li` children: a decorative divider inside a menu list sits in `<li aria-hidden="true">`, not `role="presentation"` (Axe rule `list`). Angular and Vue files are not compiled ([decision record](../../docs/templates.decision-documentation-section.md), open questions)
 
 ## Framework differences
 

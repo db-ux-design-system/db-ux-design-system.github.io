@@ -63,7 +63,7 @@ function handleKeyDown(event: KeyboardEvent) {
 					Settings
 				</DBButton>
 			</li>
-			<li role="presentation">
+			<li aria-hidden="true">
 				<DBDivider />
 			</li>
 			<li>
