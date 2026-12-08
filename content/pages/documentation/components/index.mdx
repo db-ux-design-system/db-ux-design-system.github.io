@@ -7,7 +7,7 @@ headline: 'Components'
 order: 3
 align: start
 toc: true
-description: 'An overview of all available components in the Design System, grouped by maturity: Stable, Beta, and Concept.'
+description: 'An overview of all available components in the Design System. Stable and Beta components are listed together, Concept components follow.'
 ---
 
 import { DBSection } from '@db-ux/react-core-components';
@@ -15,13 +15,9 @@ import ChildPageOverview from '@template/components/ChildPageOverview/ChildPageO
 
 <DBSection spacing="small" width="auto">
 
-## Stable
+## Stable & Beta
 
-<ChildPageOverview parentPath="documentation/components" status="stable" />
-
-## Beta
-
-<ChildPageOverview parentPath="documentation/components" status="beta" />
+<ChildPageOverview parentPath="documentation/components" status={['stable', 'beta']} />
 
 ## Concept
 

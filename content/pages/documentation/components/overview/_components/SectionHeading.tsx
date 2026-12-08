@@ -1,7 +1,8 @@
 import { type ReactElement } from 'react';
-import { DBCustomButton, DBCustomHeading } from '@db-ux/react-core-components';
+import { DBBadge, DBCustomButton, DBCustomHeading } from '@db-ux/react-core-components';
 import type { Language } from '@template/context/language-context';
-import { componentPath } from '../_sections.ts';
+import { getStatusBadge } from '@template/utils/status-badge';
+import { componentPath, componentStatus } from '../_sections.ts';
 
 /*
  * A component heading on the overview page, with a link to that component's own
@@ -37,16 +38,26 @@ export const SectionHeading = ({
 }): ReactElement => {
 	const href = componentPath(base, locale, id);
 	const linkLabel = locale === 'de' ? `Zur Komponente ${title}` : `Go to ${title} component`;
+	// Same status badge as in the navigation and on the Components index. None for Stable.
+	const badge = getStatusBadge(componentStatus(id));
 
 	return (
 		<DBCustomHeading
 			className="overview-heading"
 			endSlot={
-				<DBCustomButton variant="ghost" icon="arrow_right" noText>
-					<a href={href} aria-label={linkLabel}>
-						{linkLabel}
-					</a>
-				</DBCustomButton>
+				<>
+					{/* Between title and link, outside the h2, so the heading and the TOC entry stay the plain component name. */}
+					{badge && (
+						<DBBadge className="overview-heading-badge" semantic={badge.semantic} size="small">
+							{badge.label}
+						</DBBadge>
+					)}
+					<DBCustomButton variant="ghost" icon="arrow_right" noText>
+						<a href={href} aria-label={linkLabel}>
+							{linkLabel}
+						</a>
+					</DBCustomButton>
+				</>
 			}
 		>
 			<h2 id={id}>{title}</h2>

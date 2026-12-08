@@ -8,22 +8,15 @@ import { getAriaCurrent } from '@template/utils/client.utils.ts';
 import { covers, getFirstChildPath, trimExtension } from '@template/utils/navigation.utils.ts';
 import { useLanguage } from '@template/context/language-context';
 import { toDeSlug, toEnSlug } from '@template/i18n/slug-mapping';
+import { getStatusBadge as getStatusBadgeConfig } from '@template/utils/status-badge';
 
 const getStatusBadge = (status?: string) => {
-	if (!status || status === 'stable') return null;
-
-	const config = {
-		concept: { semantic: 'warning', label: 'Concept' },
-		beta: { semantic: 'informational', label: 'Beta' },
-		deprecated: { semantic: 'critical', label: 'Deprecated' },
-		legacy: { semantic: 'warning', label: 'Legacy' },
-		sub: { semantic: 'neutral', label: 'Sub' },
-	}[status];
+	const config = getStatusBadgeConfig(status);
 
 	if (!config) return null;
 
 	return (
-		<DBBadge semantic={config.semantic as any} size="small">
+		<DBBadge semantic={config.semantic} size="small">
 			{config.label}
 		</DBBadge>
 	);
