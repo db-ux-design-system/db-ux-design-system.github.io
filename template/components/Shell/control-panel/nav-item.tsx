@@ -1,5 +1,6 @@
 import {
 	DBBadge,
+	DBIcon,
 	DBControlPanelNavigationItem,
 	DBControlPanelNavigationItemGroup,
 } from '@db-ux/react-core-components';
@@ -22,7 +23,7 @@ const getStatusBadge = (status?: string) => {
 	if (!config) return null;
 
 	return (
-		<DBBadge semantic={config.semantic as any} size="small" style={{ marginInlineStart: 'auto' }}>
+		<DBBadge semantic={config.semantic as any} size="small">
 			{config.label}
 		</DBBadge>
 	);
@@ -49,13 +50,14 @@ const NavItem = ({
 		const trimmed = trimExtension(p) ?? p;
 		return language === 'de' ? `/de/${toDeSlug(trimmed)}` : trimmed;
 	};
-	const lockIcon = isProtected ? (
-		<span
-			data-icon="lock_closed"
-			aria-label={language === 'de' ? 'Geschützter Inhalt' : 'Protected content'}
-			role="img"
-			style={{ marginInlineStart: 'auto', fontSize: '0.75em' }}
-		/>
+	// The lock sits in the end slot, which is outside the link and hidden from
+	// assistive technology (DBIcon is aria-hidden). The link carries the hint as
+	// visually hidden text, so it is part of the accessible name.
+	const lockIcon = isProtected ? <DBIcon icon="lock_closed" /> : null;
+	const protectedHint = isProtected ? (
+		<span className="db-visually-hidden">
+			{language === 'de' ? ' (Geschützter Inhalt)' : ' (Protected content)'}
+		</span>
 	) : null;
 
 	if (externalUrl) {
@@ -64,15 +66,11 @@ const NavItem = ({
 				icon={icon}
 				key={`router-leaf-${externalUrl}`}
 				disabled={disabled ? true : undefined}
+				endSlot={lockIcon}
 			>
-				<a
-					href={externalUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					style={{ display: 'flex', alignItems: 'center', width: '100%' }}
-				>
+				<a href={externalUrl} target="_blank" rel="noopener noreferrer">
 					{displayTitle}
-					{lockIcon}
+					{protectedHint}
 				</a>
 			</DBControlPanelNavigationItem>
 		);
@@ -99,14 +97,11 @@ const NavItem = ({
 				icon={icon}
 				key={`router-leaf-${target ?? title}`}
 				disabled={disabled}
+				endSlot={lockIcon || getStatusBadge(status)}
 			>
-				<a
-					href={localePath(target)}
-					aria-current={isActive ? 'page' : undefined}
-					style={{ display: 'flex', alignItems: 'center', width: '100%' }}
-				>
+				<a href={localePath(target)} aria-current={isActive ? 'page' : undefined}>
 					{displayTitle}
-					{lockIcon || getStatusBadge(status)}
+					{protectedHint}
 				</a>
 			</DBControlPanelNavigationItem>
 		);
@@ -137,14 +132,11 @@ const NavItem = ({
 			icon={icon}
 			key={`router-leaf-${path ?? title}`}
 			disabled={disabled ? true : undefined}
+			endSlot={lockIcon || getStatusBadge(effectiveStatus)}
 		>
-			<a
-				href={localePath(path)}
-				aria-current={getAriaCurrent(localePath(path))}
-				style={{ display: 'flex', alignItems: 'center', width: '100%' }}
-			>
+			<a href={localePath(path)} aria-current={getAriaCurrent(localePath(path))}>
 				{displayTitle}
-				{lockIcon || getStatusBadge(effectiveStatus)}
+				{protectedHint}
 			</a>
 		</DBControlPanelNavigationItem>
 	);
