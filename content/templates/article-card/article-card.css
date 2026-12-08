@@ -1,0 +1,18 @@
+.article-card {
+	inline-size: min(100%, 30rem);
+}
+
+/* The layout clips the visual to the rounded corners of the Card around it. */
+.article-card-layout {
+	overflow: hidden;
+	border-radius: inherit;
+}
+
+.article-card-visual {
+	aspect-ratio: 16 / 9;
+	background-color: var(--db-adaptive-bg-basic-level-3-default);
+}
+
+.article-card-text {
+	padding: var(--db-spacing-fixed-lg);
+}

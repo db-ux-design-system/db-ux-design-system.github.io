@@ -1,6 +1,60 @@
 ---
 order: 4
-isMenuItemDisabled: true
 layout: '@template/layouts/default'
 title: 'Templates'
+headline: 'Schneller von der Idee zum Screen'
+description: 'Templates fügen Komponenten zu Screens und Bereichen zusammen, die Produkte immer wieder brauchen. Dein Team startet mit einem erprobten Layout statt mit einer leeren Seite.'
+heroVisual: 'templates'
+sections:
+  - id: 'templates--starting-points-section'
+    title: 'Erprobte Ausgangspunkte'
+    text: 'Login, Error States, Menüs, Footer und vollständige Page Layouts stehen bereit. Teams investieren ihre Zeit in das, was ihr Produkt besonders macht.'
+    imageSrc: 'assets/teasers/templates.png'
+    imageAlt: 'Login-Template mit einem Bild links und dem Anmeldeformular rechts'
+    imagePosition: 'right'
+    visual: 'login'
+  - id: 'templates--design-and-code-section'
+    title: 'Ein Template für Design und Code'
+    text: 'Jedes Template gibt es in Figma und als Code für React, Angular, Vue und HTML. Design und Entwicklung sprechen vom ersten Tag an über denselben Screen.'
+    imageSrc: 'assets/teasers/templates.png'
+    imageAlt: 'Live-Vorschau des Dashboard-Templates mit dem React-Code darunter'
+    imagePosition: 'left'
+    visual: 'design-code'
+  - id: 'templates--design-system-section'
+    title: 'Gebaut auf dem Design System'
+    text: 'Templates nutzen ausschließlich Komponenten und Foundation-Tokens. Themes, Light Mode und Dark Mode greifen automatisch, und das Ergebnis bleibt konsistent mit allen anderen DB-Produkten.'
+    imageSrc: 'assets/teasers/templates.png'
+    imageAlt: 'Templates aufgebaut aus Komponenten, Komponenten aufgebaut aus der Foundation'
+    imagePosition: 'right'
+    visual: 'design-system'
 ---
+
+import { DBSection, DBStack } from '@db-ux/react-core-components';
+import { ContentSections, ContactUsSection, SectionTitle } from '@components';
+import LoginVisual from '../../products-and-services/_templates/LoginVisual.astro';
+import DesignCodeVisual from '../../products-and-services/_templates/DesignCodeVisual.astro';
+import DesignSystemVisual from '../../products-and-services/_templates/DesignSystemVisual.astro';
+
+<ContentSections
+	sections={frontmatter.sections}
+	visuals={{
+		login: LoginVisual,
+		'design-code': DesignCodeVisual,
+		'design-system': DesignSystemVisual,
+	}}
+/>
+
+<DBSection width="medium" spacing="medium" id="templates--explore-section">
+	<DBStack gap="medium" alignment="center">
+		<SectionTitle
+			layout="stack"
+			title="Entdecke die Templates"
+			description="Vorschau, Code und Hinweise zu jedem Template findest du in der Dokumentation."
+		/>
+		<a class="db-button" data-variant="brand" href="/de/dokumentation/templates">
+			Zu den Templates
+		</a>
+	</DBStack>
+</DBSection>
+
+<ContactUsSection />

@@ -1,0 +1,81 @@
+---
+order: 5
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Action Bar'
+title: 'Action Bar'
+description: 'Compact group of icon-only buttons for frequent actions on content, for example editing, zooming or playback.'
+align: start
+toc: true
+keywords:
+  ['action bar', 'toolbar', 'icon buttons', 'zoom', 'player', 'media controls', 'edit actions']
+previewTemplate: 'action-bar-edit'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+
+- **Edit**: Use it when an item offers a few direct actions such as editing, duplicating and deleting
+- **Zoom**: Use it when content such as a map, an image or a document can be enlarged and reduced
+- **Player**: Use it when media such as audio or video is controlled
+
+<DBSection spacing="small" width="auto">
+
+## Variants
+
+### Edit
+
+Two ghost buttons for the regular actions. A divider separates the destructive action, a filled button in the critical color.
+
+<TemplateExample id="action-bar-edit" />
+
+### Zoom
+
+A text button between the buttons for zooming out and in shows the current value and resets it to 100 % on click. The value changes in steps of 25 % from 50 % to 200 %.
+
+<TemplateExample id="action-bar-zoom" />
+
+### Player
+
+Buttons for the previous item, play or pause and the next item. The middle button switches its icon and name between Play and Pause.
+
+<TemplateExample id="action-bar-player" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Action Bar" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Button',
+			description: 'Icon-only buttons of the Action Bar',
+			url: '/documentation/components/button',
+		},
+		{
+			title: 'Tooltip',
+			description: 'Shows the name of an icon-only button',
+			url: '/documentation/components/tooltip',
+		},
+		{
+			title: 'Card',
+			description: 'Container of the Action Bar',
+			url: '/documentation/components/card',
+		},
+	]}
+/>
+
+</DBSection>

@@ -88,6 +88,9 @@ if (frontmatter.externalUrl) {
 				// listeners, so it works with the client-side mounted Shell.
 				import { initChildPageSearch } from '@template/components/ChildPageOverview/child-page-search';
 				initChildPageSearch();
+				// Previews and code tabs of the Templates (TemplateExample.astro), same reason.
+				import { initTemplateExamples } from '@template/components/TemplateExample/template-example.client';
+				initTemplateExamples();
 			</script>
 			<!-- Deep-link scroll fix: The Shell renders client-side (client:only="react"),
 				     so anchor targets don't exist yet when the browser performs its native

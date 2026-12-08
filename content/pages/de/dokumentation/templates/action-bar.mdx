@@ -1,0 +1,90 @@
+---
+order: 5
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Action Bar'
+title: 'Action Bar'
+description: 'Kompakte Gruppe von Icon-Buttons für häufige Aktionen an Inhalten, z. B. Bearbeiten, Zoomen oder Abspielen.'
+align: start
+toc: true
+keywords:
+  [
+    'action bar',
+    'aktionsleiste',
+    'toolbar',
+    'werkzeugleiste',
+    'icon-buttons',
+    'zoom',
+    'player',
+    'mediensteuerung',
+  ]
+previewTemplate: 'action-bar-edit'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+
+- **Edit**: Wenige direkte Aktionen zu einem Element anbieten, z. B. Bearbeiten, Duplizieren und Löschen
+- **Zoom**: Inhalte wie eine Karte, ein Bild oder ein Dokument vergrößern und verkleinern
+- **Player**: Medien wie Audio oder Video steuern
+
+<DBSection spacing="small" width="auto">
+
+## Varianten
+
+### Edit
+
+Zwei Ghost-Buttons für die regulären Aktionen. Ein Divider trennt die destruktive Aktion ab, einen Filled-Button in der Farbe Critical.
+
+<TemplateExample id="action-bar-edit" />
+
+### Zoom
+
+Ein Text-Button zwischen den Buttons zum Verkleinern und Vergrößern zeigt den aktuellen Wert und setzt ihn per Klick auf 100 % zurück. Der Wert ändert sich in Schritten von 25 % zwischen 50 % und 200 %.
+
+<TemplateExample id="action-bar-zoom" />
+
+### Player
+
+Buttons für das vorherige Element, Abspielen oder Pausieren und das nächste Element. Der mittlere Button wechselt Icon und Namen zwischen Play und Pause.
+
+<TemplateExample id="action-bar-player" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Action Bar" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Button',
+			description: 'Icon-Buttons der Action Bar',
+			url: '/de/dokumentation/komponenten/button',
+		},
+		{
+			title: 'Tooltip',
+			description: 'Zeigt den Namen eines Icon-Buttons',
+			url: '/de/dokumentation/komponenten/tooltip',
+		},
+		{
+			title: 'Card',
+			description: 'Container der Action Bar',
+			url: '/de/dokumentation/komponenten/card',
+		},
+	]}
+/>
+
+</DBSection>

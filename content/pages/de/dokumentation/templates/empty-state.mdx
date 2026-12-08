@@ -1,0 +1,42 @@
+---
+order: 2
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Empty State'
+title: 'Empty State'
+description: 'Platzhalter für einen Bereich ohne Inhalt, der die Situation erklärt und den nächsten Schritt anbietet.'
+align: start
+toc: true
+keywords: ['empty state', 'leerer zustand', 'keine ergebnisse', 'keine daten', 'zero state']
+previewTemplate: 'empty-state-files'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+
+- **Files**: Eine Liste oder Übersicht ohne Elemente darstellen
+- **Search**: Eine Suche oder einen Filter ohne Ergebnisse darstellen
+
+<DBSection spacing="small" width="auto">
+
+## Varianten
+
+### Files
+
+<TemplateExample id="empty-state-files" />
+
+### Search
+
+<TemplateExample id="empty-state-search" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Empty State" />
+
+</DBSection>

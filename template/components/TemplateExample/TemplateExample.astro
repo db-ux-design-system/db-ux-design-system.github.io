@@ -1,0 +1,290 @@
+---
+/**
+ * Live preview and code of one template example (content/templates/<id>/).
+ *
+ * The preview is the React file rendered in its own document (/template-preview/<id>),
+ * embedded in an iframe with a fixed virtual viewport and scaled down to the content
+ * width (template-example.client.ts). The code panels show the React files, the
+ * hand-written Angular and Vue files and HTML generated from the React file, so the
+ * preview and the code cannot drift apart for React and HTML.
+ */
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { codeToHtml } from 'shiki';
+import { format } from 'prettier/standalone';
+import * as prettierHtml from 'prettier/plugins/html';
+import { DBButton, DBCard } from '@db-ux/react-core-components';
+import { templateExamples } from '@content/templates/registry';
+import {
+	getTemplateComponent,
+	getTemplateFiles,
+	type TemplateFile,
+} from '@content/templates/sources';
+import { codeTheme, dbUxDarkCodeTransformer } from '@template/integrations/shiki-transformer.mjs';
+import './TemplateExample.css';
+
+interface Props {
+	/** Folder name below content/templates. */
+	id: string;
+}
+
+const { id } = Astro.props;
+const meta = templateExamples[id];
+if (!meta) throw new Error(`TemplateExample: unknown template "${id}", add it to registry.ts`);
+
+const isDE = Astro.url.pathname.startsWith('/de/');
+const t = isDE
+	? {
+			preview: `Vorschau: ${meta.title}`,
+			desktop: 'Desktop',
+			mobile: 'Mobile',
+			viewport: 'Ansicht',
+			newTab: 'In neuem Tab öffnen',
+			figma: 'In Figma öffnen',
+			code: `Code: ${meta.title}`,
+			framework: 'Framework',
+			file: 'Datei',
+			copy: 'Kopieren',
+			copied: 'Kopiert',
+			download: 'Herunterladen',
+			downloadFile: 'Diese Datei',
+			downloadAll: 'Alle Dateien (ZIP)',
+			downloaded: 'Heruntergeladen',
+			showMore: 'Mehr anzeigen',
+			showLess: 'Weniger anzeigen',
+		}
+	: {
+			preview: `Preview: ${meta.title}`,
+			desktop: 'Desktop',
+			mobile: 'Mobile',
+			viewport: 'Viewport',
+			newTab: 'Open in new tab',
+			figma: 'Open in Figma',
+			code: `Code: ${meta.title}`,
+			framework: 'Framework',
+			file: 'File',
+			copy: 'Copy',
+			copied: 'Copied',
+			download: 'Download',
+			downloadFile: 'This file',
+			downloadAll: 'All files (ZIP)',
+			downloaded: 'Downloaded',
+			showMore: 'Show more',
+			showLess: 'Show less',
+		};
+
+const files = getTemplateFiles(id);
+
+// HTML tab: the markup the React example renders. React separates adjacent text nodes
+// with empty comments; they carry no meaning for HTML users.
+const rendered = renderToStaticMarkup(createElement(getTemplateComponent(id))).replaceAll(
+	'<!-- -->',
+	'',
+);
+const html = await format(rendered, {
+	parser: 'html',
+	plugins: [prettierHtml],
+	useTabs: true,
+	printWidth: 100,
+	htmlWhitespaceSensitivity: 'ignore',
+});
+
+const highlight = (code: string, lang: string) =>
+	codeToHtml(code.trimEnd(), { lang, theme: codeTheme, transformers: [dbUxDarkCodeTransformer] });
+
+// One entry per framework with all files a project needs, the shared CSS file last.
+const withCss = (list: TemplateFile[]) => (files.css ? [...list, files.css] : list);
+const frameworks = await Promise.all(
+	[
+		{ key: 'react', label: 'React', files: withCss(files.react) },
+		{ key: 'angular', label: 'Angular', files: withCss(files.angular) },
+		{ key: 'vue', label: 'Vue', files: withCss(files.vue) },
+		{
+			key: 'html',
+			label: 'HTML',
+			files: withCss([{ name: `${id}.html`, code: html, lang: 'html' }]),
+		},
+	]
+		// A framework without its own files has nothing to show besides the CSS
+		.filter((framework) => framework.key === 'html' || framework.files[0] !== files.css)
+		.map(async (framework) => ({
+			...framework,
+			files: await Promise.all(
+				framework.files.map(async (file) => ({
+					name: file.name,
+					html: await highlight(file.code, file.lang),
+				})),
+			),
+		})),
+);
+
+const src = `/template-preview/${id}`;
+// Unique per page, a template can be embedded more than once.
+const uid = `template-${id}`;
+---
+
+<figure
+	class="template-example"
+	data-template-example
+	data-kind={meta.kind}
+	data-height={meta.height ?? (meta.kind === 'page' ? 800 : 0)}
+>
+	<DBCard spacing="none" className="template-example-card">
+		<div class="template-example-toolbar" data-density="functional">
+			<div class="template-example-viewports" role="group" aria-label={t.viewport}>
+				<DBButton variant="ghost" icon="monitor" data-viewport="desktop" aria-pressed="true">
+					{t.desktop}
+				</DBButton>
+				<DBButton variant="ghost" icon="mobile_phone" data-viewport="mobile" aria-pressed="false">
+					{t.mobile}
+				</DBButton>
+			</div>
+			<div class="template-example-links">
+				{meta.figmaUrl && (
+					<a
+						class="db-link"
+						href={meta.figmaUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						data-content="external"
+					>
+						{t.figma}
+					</a>
+				)}
+				<a class="db-link" href={src} target="_blank" data-content="external">
+					{t.newTab}
+				</a>
+			</div>
+		</div>
+		<div class="template-example-viewport">
+			<iframe class="template-example-frame" src={src} title={t.preview} loading="lazy"></iframe>
+		</div>
+	</DBCard>
+	{/* Static markup with the classes of DB Select, DB Button and DB Popover. A React island
+	    would be nested in the client:only Shell, which delays its hydration scripts until the
+	    Shell has rendered. template-example.client.ts switches framework and file, copies and
+	    downloads the code. The block is dark in both color modes, like all code blocks. */}
+	<div
+		class="template-code"
+		data-mode="dark"
+		data-template-id={id}
+		data-copy-label={t.copy}
+		data-copied-label={t.copied}
+		data-downloaded-label={t.downloaded}
+	>
+		<div class="template-code-header" data-density="functional">
+			<div class="template-code-selects">
+				<div class="db-select template-code-field" data-hide-label="true">
+					<label for={`${uid}-framework`}>{t.framework}</label>
+					<select id={`${uid}-framework`} class="template-code-framework">
+						{frameworks.map((framework, index) => (
+							<option value={framework.key} selected={index === 0}>
+								{framework.label}
+							</option>
+						))}
+					</select>
+				</div>
+				{/* One file select per framework, only the one of the selected framework shows */}
+				{frameworks.map((framework, index) => (
+					<div
+						class="db-select template-code-field"
+						data-hide-label="true"
+						data-framework={framework.key}
+						hidden={index !== 0}
+					>
+						<label for={`${uid}-file-${framework.key}`}>{t.file}</label>
+						<select id={`${uid}-file-${framework.key}`} class="template-code-file">
+							{framework.files.map((file, fileIndex) => (
+								<option value={String(fileIndex)} selected={fileIndex === 0}>
+									{file.name}
+								</option>
+							))}
+						</select>
+					</div>
+				))}
+			</div>
+			<div class="template-code-actions">
+				<DBButton className="template-code-copy" variant="ghost" icon="copy" type="button">
+					{t.copy}
+				</DBButton>
+				<div class="db-popover template-code-download">
+					<button
+						type="button"
+						class="db-button template-code-download-trigger"
+						data-variant="ghost"
+						data-icon="download"
+						aria-expanded="false"
+						aria-controls={`${uid}-download`}
+					>
+						{t.download}
+					</button>
+					<article
+						class="db-popover-content"
+						id={`${uid}-download`}
+						data-open="false"
+						data-placement="bottom-end"
+						data-spacing="small"
+					>
+						<ul class="template-code-download-list">
+							<li>
+								<button
+									type="button"
+									class="db-button"
+									data-variant="ghost"
+									data-width="full"
+									data-download="file"
+								>
+									{t.downloadFile}
+								</button>
+							</li>
+							<li>
+								<button
+									type="button"
+									class="db-button"
+									data-variant="ghost"
+									data-width="full"
+									data-download="all"
+								>
+									{t.downloadAll}
+								</button>
+							</li>
+						</ul>
+					</article>
+				</div>
+			</div>
+		</div>
+		{/* Collapsed to a fixed height by default. The toggle only shows when the visible file
+		    is taller (template-example.client.ts). */}
+		<div class="template-code-body" id={`${uid}-code`} data-expanded="false">
+			{frameworks.map((framework, index) =>
+				framework.files.map((file, fileIndex) => (
+					<div
+						class="template-code-panel"
+						data-framework={framework.key}
+						data-file={String(fileIndex)}
+						data-file-name={file.name}
+						role="region"
+						aria-label={`${t.code} (${framework.label}, ${file.name})`}
+						hidden={index !== 0 || fileIndex !== 0}
+					>
+						<Fragment set:html={file.html} />
+					</div>
+				)),
+			)}
+			<DBButton
+				className="template-code-toggle"
+				variant="filled"
+				icon="chevron_down"
+				type="button"
+				aria-expanded="false"
+				aria-controls={`${uid}-code`}
+				data-more-label={t.showMore}
+				data-less-label={t.showLess}
+				hidden
+			>
+				{t.showMore}
+			</DBButton>
+		</div>
+		<span class="template-code-status" role="status" data-visually-hidden="true"></span>
+	</div>
+</figure>

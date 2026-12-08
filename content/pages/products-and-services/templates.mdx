@@ -1,6 +1,60 @@
 ---
 order: 4
-isMenuItemDisabled: true
 layout: '@template/layouts/default'
 title: 'Templates'
+headline: 'From idea to screen in less time'
+description: 'Templates bring components together into screens and sections that products need again and again. Your team starts from a proven layout instead of a blank page.'
+heroVisual: 'templates'
+sections:
+  - id: 'templates--starting-points-section'
+    title: 'Proven starting points'
+    text: 'Login, error states, menus, footers and complete page layouts are ready to use. Teams invest their time in what sets their product apart.'
+    imageSrc: 'assets/teasers/templates.png'
+    imageAlt: 'Login template with an image on the left and the sign-in form on the right'
+    imagePosition: 'right'
+    visual: 'login'
+  - id: 'templates--design-and-code-section'
+    title: 'One template for design and code'
+    text: 'Every template is available in Figma and as code for React, Angular, Vue and HTML. Design and development talk about the same screen from day one.'
+    imageSrc: 'assets/teasers/templates.png'
+    imageAlt: 'Live preview of the dashboard template with its React code below'
+    imagePosition: 'left'
+    visual: 'design-code'
+  - id: 'templates--design-system-section'
+    title: 'Built on the Design System'
+    text: 'Templates use only components and Foundation tokens. Themes, Light Mode and Dark Mode apply automatically, and the result stays consistent with every other DB product.'
+    imageSrc: 'assets/teasers/templates.png'
+    imageAlt: 'Templates built from components, components built from the Foundation'
+    imagePosition: 'right'
+    visual: 'design-system'
 ---
+
+import { DBSection, DBStack } from '@db-ux/react-core-components';
+import { ContentSections, ContactUsSection, SectionTitle } from '@components';
+import LoginVisual from './_templates/LoginVisual.astro';
+import DesignCodeVisual from './_templates/DesignCodeVisual.astro';
+import DesignSystemVisual from './_templates/DesignSystemVisual.astro';
+
+<ContentSections
+	sections={frontmatter.sections}
+	visuals={{
+		login: LoginVisual,
+		'design-code': DesignCodeVisual,
+		'design-system': DesignSystemVisual,
+	}}
+/>
+
+<DBSection width="medium" spacing="medium" id="templates--explore-section">
+	<DBStack gap="medium" alignment="center">
+		<SectionTitle
+			layout="stack"
+			title="Explore the templates"
+			description="Previews, code and guidance for every template are in the documentation."
+		/>
+		<a class="db-button" data-variant="brand" href="/documentation/templates">
+			Go to the Templates
+		</a>
+	</DBStack>
+</DBSection>
+
+<ContactUsSection />

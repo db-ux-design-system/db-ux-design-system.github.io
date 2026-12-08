@@ -1,0 +1,120 @@
+---
+order: 8
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Content Sections'
+title: 'Content Sections'
+description: 'Bereiche und Blöcke für redaktionelle Seiten, die Überschriften, Texte, Visuals und Aktionen in wiederkehrenden Anordnungen kombinieren.'
+align: start
+toc: true
+keywords:
+  [
+    'content section',
+    'inhaltsbereich',
+    'hero',
+    'bühne',
+    'teaser',
+    'banner',
+    'artikel',
+    'call to action',
+    'cta',
+    'card section',
+  ]
+previewTemplate: 'hero'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+
+- **Hero**: Am Anfang einer Seite das Thema und die Hauptaktion nennen
+- **Content Section**: Mehrere Themen mit jeweils einem Text und einem Visual vorstellen
+- **Content Banner**: Ein einzelnes Thema oder Angebot innerhalb einer Seite hervorheben
+- **Card Section**: Auf verwandte Seiten mit jeweils einer kurzen Beschreibung verlinken
+- **Article Card**: Einen Artikel in einer Liste oder Übersicht anteasern
+- **Call to Action**: Am Ende einer Seite zu einer bestimmten Aktion führen
+
+<DBSection spacing="small" width="auto">
+
+## Varianten
+
+### Hero – Startseite
+
+Die Startseite nutzt einen zentrierten Hero mit der Hauptüberschrift der Seite und bis zu zwei Aktionen.
+
+<TemplateExample id="hero" />
+
+### Hero – Unterseite
+
+Unterseiten nutzen einen linksbündigen Hero, damit die Überschrift mit dem Inhalt darunter fluchtet.
+
+<TemplateExample id="hero-subpage" />
+
+### Content Section
+
+Auf eine Überschrift folgen Zeilen aus Text und Visual. Jede Zeile lässt sich spiegeln, sodass Text und Visual von Zeile zu Zeile die Seite wechseln. Auf Mobilgeräten steht der Text immer zuerst.
+
+<TemplateExample id="content-section" />
+
+### Content Banner
+
+Ein einzelnes Thema mit Text und Visual in einer Card. Die Property `flip` setzt das Visual an den Anfang. Auf Mobilgeräten steht das Visual oben.
+
+<TemplateExample id="content-banner" />
+
+### Card Section
+
+Auf eine Überschrift folgt eine Liste von Cards. Die Liste zeigt so viele Spalten, wie Platz haben, und bricht auf Mobilgeräten in eine Spalte um.
+
+<TemplateExample id="card-section" />
+
+### Article Card
+
+Eine Card mit Visual, einem Tag für die Kategorie, Überschrift, Beschreibung, Datum und Autor:in.
+
+<TemplateExample id="article-card" />
+
+### Call to Action
+
+Eine zentrierte Überschrift mit einer primären und einer sekundären Aktion in einer Card.
+
+<TemplateExample id="cta" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Content Sections" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Section',
+			description: 'Container, der Abstände und maximale Breite eines Inhaltsbereichs festlegt',
+			url: '/de/dokumentation/komponenten/section',
+		},
+		{
+			title: 'Card',
+			description: 'Container, der zusammengehörige Inhalte gruppiert',
+			url: '/de/dokumentation/komponenten/card',
+		},
+		{
+			title: 'Stack',
+			description:
+				'Layout-Komponente zur Anordnung von Elementen in vertikalem oder horizontalem Fluss',
+			url: '/de/dokumentation/komponenten/stack',
+		},
+	]}
+/>
+
+</DBSection>

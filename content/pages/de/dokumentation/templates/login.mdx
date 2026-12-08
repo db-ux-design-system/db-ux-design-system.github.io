@@ -1,0 +1,73 @@
+---
+order: 1
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Login'
+title: 'Login'
+description: 'Formular zur Anmeldung mit E-Mail-Adresse und Passwort, als ganze Seite oder als Dialog.'
+align: start
+toc: true
+keywords: ['login', 'anmeldung', 'anmelden', 'authentifizierung', 'formular', 'passwort']
+previewTemplate: 'login-split'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+
+- **Split**: Als Startseite einer Anwendung nutzen, die eine Anmeldung erfordert
+- **Modal Dialog**: Anmeldung aus einer geöffneten Seite heraus ermöglichen, ohne sie zu verlassen
+
+<DBSection spacing="small" width="auto">
+
+## Varianten
+
+### Split
+
+Ein Bild füllt das linke Drittel des Screens, das Formular steht zentriert im übrigen Bereich. Auf kleinen Screens wird das Bild ausgeblendet und das Formular nutzt die volle Breite.
+
+<TemplateExample id="login-split" />
+
+### Modal Dialog
+
+Ein Button öffnet das Formular in einem Dialog über der aktuellen Seite. Durch den Backdrop bleibt die Seite im Hintergrund sichtbar. Die Vorschau zeigt den Dialog bereits geöffnet.
+
+<TemplateExample id="login-dialog" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Login" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Dialog',
+			description: 'Legt den Fokus auf eine einzelne Aufgabe',
+			url: '/de/dokumentation/komponenten/dialog/dialog',
+		},
+		{
+			title: 'Input',
+			description: 'Erfasst kurze, einzeilige Texteingaben',
+			url: '/de/dokumentation/komponenten/input',
+		},
+		{
+			title: 'Link',
+			description: 'Führt zu anderen Seiten, Abschnitten oder externen Zielen',
+			url: '/de/dokumentation/komponenten/link',
+		},
+	]}
+/>
+
+</DBSection>
