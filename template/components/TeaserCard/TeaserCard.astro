@@ -1,5 +1,5 @@
 ---
-import { DBCard } from '@db-ux/react-core-components';
+import { DBBadge, DBCard } from '@db-ux/react-core-components';
 import DisabledWrapper from '@template/components/DisabledWrapper/DisabledWrapper.astro';
 import TextImage from '@template/components/TextImage/TextImage.astro';
 import Visual from '@template/components/Visual/Visual.astro';
@@ -42,6 +42,7 @@ import './TeaserCard.css';
  * | `imageWidth`    | `'50' \| '33' \| '66' \| '25'`                    | –           | Image/text ratio for horizontal layouts              |
  * | `searchText`    | `string`                                          | –           | Search text for linked teasers (`data-search`)       |
  * | `ariaLabel`     | `string`                                          | –           | Accessible name for the linked card                  |
+ * | `badge`         | `{ label: string; semantic?: BadgeSemantic }`     | –           | Small badge next to the title, e.g. a status. Cards without image only |
  */
 
 interface Props {
@@ -74,6 +75,14 @@ interface Props {
 		 * and to the disabled wrapper when the teaser is disabled.
 		 */
 		ariaLabel?: string;
+		/**
+		 * Small badge next to the title, e.g. the status of a component page.
+		 * Rendered on cards without image only.
+		 */
+		badge?: {
+			label: string;
+			semantic?: 'informational' | 'warning' | 'critical' | 'neutral' | 'successful';
+		};
 	}[];
 	/** Fixed number of columns (e.g. 2 or 3). Uses auto-fit when omitted. */
 	columns?: number;
@@ -113,7 +122,7 @@ const disabledLabel = isDE ? 'Demnächst verfügbar' : 'Coming Soon';
 				{teaser.description}
 			</TextImage>
 		) : (
-			<div class="teaser-content">
+			<div class="teaser-content" data-has-badge={teaser.badge ? 'true' : undefined}>
 				{headlineLevel === 1 ? (
 					<h1 class="teaser-title">{teaser.title}</h1>
 				) : headlineLevel === 2 ? (
@@ -126,6 +135,16 @@ const disabledLabel = isDE ? 'Demnächst verfügbar' : 'Coming Soon';
 					<h5 class="teaser-title">{teaser.title}</h5>
 				) : (
 					<h6 class="teaser-title">{teaser.title}</h6>
+				)}
+				{/* After the title in the DOM, so screen readers announce "Accordion, Beta". */}
+				{teaser.badge && (
+					<DBBadge
+						className="teaser-badge"
+						semantic={teaser.badge.semantic ?? 'neutral'}
+						size="small"
+					>
+						{teaser.badge.label}
+					</DBBadge>
 				)}
 				<p class="teaser-description">{teaser.description}</p>
 			</div>
