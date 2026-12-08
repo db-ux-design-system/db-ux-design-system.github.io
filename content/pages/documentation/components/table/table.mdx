@@ -1,0 +1,207 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table'
+title: 'Table'
+description: 'The table displays structured data in rows and columns, so users can scan, compare and work with data records. It is built from the subcomponents Table Caption, Table Head, Table Body, Table Footer, Table Row, Table Header Cell and Table Data Cell.'
+shortDescription: 'Structured data display in rows and columns.'
+align: start
+toc: true
+status: 'beta'
+order: 1
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Display data records with the same attributes in comparable columns
+- Compare values across rows and columns
+- Offer selection and actions for individual rows
+- Switch to a list layout on narrow viewports
+
+<DBSection spacing="small" width="auto">
+
+## Guidelines
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Usage
+
+Use the table for data records that share the same attributes. For arranging content on a page, Grid or Stack are better suited.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-4&embed-host=share"
+		description="Use the table to show data records that users compare by the same attributes."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-7&embed-host=share"
+		description="Don't use the table to lay out unrelated content side by side. Screen readers announce rows and columns, which makes the content hard to follow."
+	/>
+</div>
+
+### Variant Selection
+
+The variants differ only visually. Flat is the default. Zebra helps users follow a row across many columns. Spaced needs more space than Flat.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-11&embed-host=share"
+		description="Use Zebra for wide tables with many columns, so users can follow a row across the full width."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-14&embed-host=share"
+		description="With few columns and rows, Zebra adds little benefit. Flat is better suited here."
+	/>
+</div>
+
+### Mobile Variant
+
+Tables with many columns don't fit narrow viewports. The List mobile variant shows each row as a block of title-value pairs.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-18&embed-host=share"
+		description="Use the List mobile variant when the columns don't fit the viewport width."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-21&embed-host=share"
+		description="Don't squeeze a table with many columns into a narrow viewport. The columns get too narrow and content is cut off."
+	/>
+</div>
+
+### Large Data Sets
+
+Long tables make orientation harder. Combine the table with Pagination to split large data sets into pages.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-25&embed-host=share"
+		description="Combine the table with Pagination when the data set has more rows than fit comfortably on one page."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-28&embed-host=share"
+		description="Very long tables without Pagination require a lot of scrolling. If you still show many rows, use the sticky header to keep the column titles in view."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Show all Guidelines" expandedText="Hide some Guidelines" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Examples
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Variant
+
+The table is available in three variants. All cells and rows follow the variant of the table.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-32&embed-host=share"
+		description="Flat: The default variant separates rows with horizontal dividers."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-35&embed-host=share"
+		description="Zebra: Alternating row backgrounds help users follow a row across many columns."
+	/>
+</div>
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-38&embed-host=share"
+		description="Spaced: More spacing between rows. Needs more space than Flat, so it suits tables with fewer rows."
+	/>
+</div>
+
+### Size
+
+The size controls the height and spacing of rows. Choose it based on the amount of data and the available space.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-42&embed-host=share"
+		description="Small: Compact rows for dense data, e.g. in expert applications."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-45&embed-host=share"
+		description="Medium: The default size for most use cases."
+	/>
+</div>
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-48&embed-host=share"
+		description="Large: More spacing for tables with few rows or a focus on readability."
+	/>
+</div>
+
+### Mobile Variant
+
+On narrow viewports the table either keeps its layout or shows each row as a block.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-52&embed-host=share"
+		description="Table: The default keeps rows and columns. Suitable for tables with few columns."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-55&embed-host=share"
+		description="List: Each row is shown as a block of title-value pairs. An optional head row holds a Checkbox to select all rows."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Show all Examples" expandedText="Hide some Examples" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Development
+
+<ComponentCode storybookOverview="components-dbtable-overview" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Pagination',
+			description: 'Navigation control for moving between the pages of a split data set',
+			url: '/documentation/components/pagination/pagination',
+		},
+		{
+			title: 'Checkbox',
+			description: 'Lets users select one or more independent options with clear selection state',
+			url: '/documentation/components/checkbox',
+		},
+	]}
+/>
+</DBSection>

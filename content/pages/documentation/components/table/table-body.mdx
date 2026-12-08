@@ -1,0 +1,66 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Body'
+title: 'Table Body'
+description: 'The table body holds the table rows with the actual data. It sits between the table head and the optional table footer.'
+shortDescription: 'Area that holds the data rows of the table.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 4
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Hold the data rows of the table
+- Keep data separate from header and summary rows
+
+<DBSection spacing="small" width="auto">
+
+## Guidelines
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Consistent Column Content
+
+Each column should contain one type of data. This keeps values comparable across rows.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-103&embed-host=share"
+		description="Keep one type of data per column, e.g. only times or only platform numbers."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-106&embed-host=share"
+		description="Don't mix different types of data in one column. Users can't compare the values reliably."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Show all Guidelines" expandedText="Hide some Guidelines" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Development
+
+<ComponentCode storybookOverview="components-dbtable-overview" storybookAnchor="dbtablebody" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Body" />
+</DBSection>

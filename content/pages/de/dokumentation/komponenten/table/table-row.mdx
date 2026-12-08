@@ -1,0 +1,99 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Row'
+title: 'Table Row'
+description: 'Die Table Row gruppiert die Zellen eines Datensatzes. Sie enthält Header Cells oder Data Cells.'
+shortDescription: 'Zeile, die die Zellen eines Datensatzes gruppiert.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 5
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Zellen eines Datensatzes gruppieren
+- Auswahl und Zeilenaktionen ermöglichen
+
+<DBSection spacing="small" width="auto">
+
+## Richtlinien
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Zeilenauswahl
+
+Wenn Nutzende Zeilen auswählen können, platziere eine Checkbox in der ersten Zelle jeder Zeile. Ausgewählte Zeilen zeigen den Selected-Zustand in allen Zellen.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-120&embed-host=share"
+		description="Platziere eine Checkbox in der ersten Zelle jeder Zeile und eine in der Kopfzeile, um alle Zeilen auszuwählen. In der mobilen Variante List enthält die Head-Zeile die Checkbox für „Alle auswählen“."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-123&embed-host=share"
+		description="Kennzeichne die Auswahl nicht nur über Farbe. Nutzende mit eingeschränkter Farbwahrnehmung erkennen die ausgewählten Zeilen sonst nicht."
+	/>
+</div>
+
+### Zeilenaktionen
+
+Halte Zeilenaktionen kompakt und in jeder Zeile an derselben Position. Platziere sie in der letzten Spalte.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-127&embed-host=share"
+		description="Bündle mehrere Zeilenaktionen in einem Menu in der letzten Spalte."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-130&embed-host=share"
+		description="Platziere nicht mehrere Buttons in jeder Zeile. Die Table wirkt unruhig und die Daten lassen sich schwerer erfassen."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Entwicklung
+
+<ComponentCode storybookOverview="components-dbtable-overview" storybookAnchor="dbtablerow" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Row" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Checkbox',
+			description:
+				'Ermöglicht die Auswahl einer oder mehrerer unabhängiger Optionen mit klarem Auswahlzustand',
+			url: '/de/dokumentation/komponenten/checkbox',
+		},
+	]}
+/>
+</DBSection>
