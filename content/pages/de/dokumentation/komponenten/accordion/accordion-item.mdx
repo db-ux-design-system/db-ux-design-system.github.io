@@ -1,0 +1,129 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Accordion Item'
+title: 'Accordion Item'
+description: 'Das Accordion Item ist ein einzelner Abschnitt innerhalb des Accordions. Es besteht aus einem Header und einem Inhalt, der sich auf- und zuklappen lässt.'
+shortDescription: 'Einzelner ausklappbarer Abschnitt im Accordion.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Accordion'
+order: 2
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Thema hinter einem Header zusammenfassen
+- Inhalt beim Laden geöffnet anzeigen
+- Zustand von außen steuern: `open` und `onToggle` halten ihn synchron
+
+<DBSection spacing="small" width="auto">
+
+## Richtlinien
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Inhalt
+
+Nutzer:innen entscheiden anhand des Headers, ob sie ein Item öffnen. Der Inhalt muss deshalb zu dem passen, was der Header ankündigt.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1213&embed-host=share"
+		description="Beschränke den Inhalt eines Items auf ein Thema."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1268&embed-host=share"
+		description="Nutze ein Item nicht als Sammelbereich für unzusammenhängende Informationen. Was nicht zum Header passt, wird dort nicht gesucht."
+	/>
+</div>
+
+### Default Open
+
+`defaultOpen` öffnet ein Item beim Laden. Jedes geöffnete Item verringert den Platzvorteil des Accordions.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1324&embed-host=share"
+		description="Setze `defaultOpen` nur, wenn der Inhalt für die meisten Nutzer:innen sofort relevant ist."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1379&embed-host=share"
+		description="Öffne Items nicht vorsorglich beim Laden. Die Seite wird dadurch lang, und der Platzvorteil des Accordions geht verloren."
+	/>
+</div>
+
+### Nicht verfügbare Items
+
+Ein Accordion Item lässt sich nicht zuverlässig deaktivieren. Der Header hat keinen nativen deaktivierten Zustand, Tastatur, Suche auf der Seite und `behavior` mit dem Wert `single` öffnen das Item trotzdem.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1435&embed-host=share"
+		description="Lass ein nicht verfügbares Item weg oder nenne im Inhalt den Grund."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1490&embed-host=share"
+		description="Sperre ein Item nicht über `disabled`. Tastatur und Suche auf der Seite öffnen es trotzdem, und der Grund bleibt unklar."
+	/>
+</div>
+
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Entwicklung
+
+<ComponentCode
+	storybookOverview="components-dbaccordion-overview"
+	storybookAnchor="dbaccordionitem"
+/>
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Accordion Item" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Accordion',
+			description: 'Ausklappbare Abschnitte für optionale Details',
+			url: '/de/dokumentation/komponenten/accordion/accordion',
+		},
+		{
+			title: 'Accordion Item Header',
+			description: 'Header eines Accordion Items mit Text, Icons und Slots',
+			url: '/de/dokumentation/komponenten/accordion/accordion-item-header',
+		},
+	]}
+/>
+
+</DBSection>
