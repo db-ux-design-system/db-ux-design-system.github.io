@@ -1,0 +1,10 @@
+.action-bar-edit-buttons {
+	padding: var(--db-spacing-fixed-2xs);
+}
+
+/* The vertical Divider takes the height of the buttons. The buttons have no gap, so no
+   unclickable space remains between them; the Divider keeps a small distance. */
+.action-bar-edit-buttons > .db-divider {
+	align-self: stretch;
+	margin-inline: var(--db-spacing-fixed-2xs);
+}

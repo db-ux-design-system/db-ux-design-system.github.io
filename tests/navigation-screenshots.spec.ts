@@ -42,6 +42,9 @@ const getMasks = async (page: Page, path: string): Promise<Locator[]> => {
 	if (path.startsWith('documentation/components')) {
 		masks.push(...(await page.locator('.guideline-example-iframe').all()));
 	}
+	// Live template previews load lazily in iframes, their timing is not deterministic.
+	// The previews themselves are covered by the Axe scan, which includes iframes.
+	masks.push(...(await page.locator('.template-example-viewport, .template-preview-visual').all()));
 	if (pageMasks[path]) {
 		masks.push(...(await page.locator(pageMasks[path]).all()));
 	}

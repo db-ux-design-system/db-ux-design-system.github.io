@@ -1,0 +1,90 @@
+---
+/**
+ * Visual of the Templates product page: the live template "page-dashboard" together with
+ * its code, in the look of the template examples in the documentation (TemplateExample).
+ * A picture, not a working example: the controls are static markup and the whole visual
+ * is inert, so none of them becomes a tab stop.
+ */
+import { codeToHtml } from 'shiki';
+import { getTemplateFiles } from '@content/templates/sources';
+import { codeTheme, dbUxDarkCodeTransformer } from '@template/integrations/shiki-transformer.mjs';
+import TemplatePreviewVisual from '@template/components/TemplateExample/TemplatePreviewVisual.astro';
+import '@template/components/TemplateExample/TemplateExample.css';
+import './DesignCodeVisual.css';
+
+const { label } = Astro.props as { label: string };
+
+const id = 'page-dashboard';
+const isDE = Astro.url.pathname.startsWith('/de/');
+const t = isDE
+	? { figma: 'In Figma öffnen', copy: 'Kopieren', download: 'Herunterladen' }
+	: { figma: 'Open in Figma', copy: 'Copy', download: 'Download' };
+
+// The page content of the entry file: the part that matches what the preview shows.
+// The line numbers continue from the file, so the excerpt reads as part of it.
+const entry = getTemplateFiles(id).react[0];
+const lines = entry.code.split('\n');
+const startIndex = lines.findIndex((line) => line.includes('<DBShellContent>'));
+const excerpt = lines.slice(startIndex, startIndex + 9);
+const indent = Math.min(...excerpt.map((line) => line.match(/^\t*/)![0].length));
+const code = excerpt.map((line) => line.slice(indent)).join('\n');
+const html = await codeToHtml(code, {
+	lang: entry.lang,
+	theme: codeTheme,
+	transformers: [dbUxDarkCodeTransformer],
+});
+---
+
+<div class="design-code-visual" role="img" aria-label={label}>
+	<div class="design-code-visual-canvas" inert>
+		<div class="db-card template-example-card" data-spacing="none">
+			<div class="template-example-toolbar" data-density="functional">
+				<div class="template-example-viewports">
+					<span class="db-button" data-variant="ghost" data-icon="monitor" aria-pressed="true">
+						Desktop
+					</span>
+					<span class="db-button" data-variant="ghost" data-icon="mobile_phone">
+						Mobile
+					</span>
+				</div>
+				<div class="template-example-links">
+					<span class="db-link" data-content="external">
+						{t.figma}
+					</span>
+				</div>
+			</div>
+			<div class="template-example-viewport">
+				<TemplatePreviewVisual id={id} decorative />
+			</div>
+		</div>
+		<div class="template-code" data-mode="dark">
+			<div class="template-code-header" data-density="functional">
+				<div class="template-code-selects">
+					<div class="db-select template-code-field" data-hide-label="true">
+						<select tabindex="-1" aria-hidden="true">
+							<option>React</option>
+						</select>
+					</div>
+					<div class="db-select template-code-field" data-hide-label="true">
+						<select tabindex="-1" aria-hidden="true">
+							<option>{entry.name}</option>
+						</select>
+					</div>
+				</div>
+				<div class="template-code-actions">
+					<span class="db-button" data-variant="ghost" data-icon="copy">
+						{t.copy}
+					</span>
+					<span class="db-button" data-variant="ghost" data-icon="download">
+						{t.download}
+					</span>
+				</div>
+			</div>
+			<div class="template-code-body" style={`--design-code-start: ${startIndex}`}>
+				<div class="template-code-panel">
+					<Fragment set:html={html} />
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

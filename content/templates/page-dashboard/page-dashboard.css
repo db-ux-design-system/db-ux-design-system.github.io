@@ -1,0 +1,42 @@
+/* A dashboard uses the full width of the content area. The Section (width full, spacing
+   none) keeps --db-spacing-fixed-md on the sides, the content mirrors it at top and bottom. */
+.page-dashboard-content {
+	padding-block: var(--db-spacing-fixed-md);
+}
+
+/* Key figure cards side by side, wrapping onto new rows on small screens */
+.page-dashboard-kpis {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	gap: var(--db-spacing-fixed-md);
+}
+
+/* Large key figure, not a heading */
+.page-dashboard-kpi-value {
+	margin: 0;
+	font: var(--db-type-body-3xl);
+}
+
+/* Trains in focus: one Card per train, the values side by side on wide screens and
+   stacked on narrow ones */
+.page-dashboard-trains {
+	display: flex;
+	flex-direction: column;
+	gap: var(--db-spacing-fixed-sm);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.page-dashboard-train {
+	display: grid;
+	grid-template-columns: 2fr 1fr 1fr auto;
+	gap: var(--db-spacing-fixed-xs) var(--db-spacing-fixed-md);
+	align-items: center;
+}
+
+@media (width < 48em) {
+	.page-dashboard-train {
+		grid-template-columns: 1fr auto;
+	}
+}

@@ -1,0 +1,11 @@
+/* Keeps running text at a readable line length */
+.page-vertical-navigation-text {
+	max-inline-size: var(--db-container-2xl);
+}
+
+/* Core Components 6.5: Text Spacing also adds the heading margin above the first heading,
+   so the page starts lower than the Section spacing. Remove once fixed in the Core
+   Components. */
+.page-vertical-navigation-text > :first-child {
+	margin-block-start: 0;
+}

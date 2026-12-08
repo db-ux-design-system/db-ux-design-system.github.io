@@ -1,0 +1,42 @@
+---
+/**
+ * A template preview as a picture, e.g. as visual of the Templates product page or of the
+ * cards on the Templates overview. Shows the real rendered template (/template-preview/<id>),
+ * scaled down with CSS zoom. The frame is inert: it is a picture, not a place to interact,
+ * and its controls must not become tab stops on the page.
+ */
+import { templateExamples } from '@content/templates/registry';
+import './TemplatePreviewVisual.css';
+
+interface Props {
+	/** Folder name below content/templates. */
+	id: string;
+	/** Accessible name of the picture. Not needed when `decorative` is set. */
+	label?: string;
+	/**
+	 * Hides the picture from assistive technology, e.g. inside a teaser card whose title
+	 * already names the template.
+	 */
+	decorative?: boolean;
+	/**
+	 * Virtual viewport of the preview. `desktop` is 1280 × 800 px for pages and sections.
+	 * `component` is 640 × 400 px, so a single element is shown twice as large. Defaults to
+	 * `component` for examples of kind `component`, otherwise `desktop`.
+	 */
+	viewport?: 'desktop' | 'component';
+}
+
+const { id, label = '', decorative = false } = Astro.props;
+const meta = templateExamples[id];
+if (!meta) throw new Error(`[TemplatePreviewVisual] Unknown template example: ${id}`);
+const viewport = Astro.props.viewport ?? (meta.kind === 'component' ? 'component' : 'desktop');
+const a11y: astroHTML.JSX.HTMLAttributes = decorative
+	? { 'aria-hidden': 'true' }
+	: { role: 'img', 'aria-label': label };
+---
+
+<div class="template-preview-visual" data-viewport={viewport} data-kind={meta.kind} {...a11y}>
+	<div class="template-preview-visual-frame" inert>
+		<iframe src={`/template-preview/${id}`} title={label} loading="lazy" tabindex="-1"></iframe>
+	</div>
+</div>

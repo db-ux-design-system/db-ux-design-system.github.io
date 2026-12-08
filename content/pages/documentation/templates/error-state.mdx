@@ -1,0 +1,89 @@
+---
+order: 3
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Error State'
+title: 'Error State'
+description: 'Message for an area or page that cannot show its content because of an error, with a way to continue.'
+align: start
+toc: true
+keywords:
+  [
+    'error state',
+    'error page',
+    '404',
+    'not found',
+    'connection lost',
+    'offline',
+    'invalid invitation',
+  ]
+previewTemplate: 'error-state-not-found'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+
+- **Invitation**: Use it when a link or an invitation has expired or is no longer valid
+- **Connection**: Use it when data cannot be loaded because the connection failed
+- **404**: Use it when the requested page does not exist
+
+<DBSection spacing="small" width="auto">
+
+## Variants
+
+### Invitation
+
+The invitation link no longer works. The action leads to a place where people can continue, for example the login.
+
+<TemplateExample id="error-state-invitation" />
+
+### Connection
+
+The server cannot be reached. The action loads the content again.
+
+<TemplateExample id="error-state-connection" />
+
+### 404
+
+The requested page does not exist. The action is a Link to the start page, because it navigates to another page instead of triggering an action.
+
+<TemplateExample id="error-state-not-found" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Error State" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Empty State',
+			description: 'Placeholder for an area without content',
+			url: '/documentation/templates/empty-state',
+		},
+		{
+			title: 'Notification',
+			description: 'Brief message about an event or state change without blocking the page',
+			url: '/documentation/components/notification',
+		},
+		{
+			title: 'Text Group',
+			description: 'Stacks several text blocks with automatic spacing',
+			url: '/documentation/components/text-group',
+		},
+	]}
+/>
+
+</DBSection>

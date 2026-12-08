@@ -1,0 +1,18 @@
+/* Keeps running text at a readable line length */
+.page-content-text {
+	max-inline-size: var(--db-container-2xl);
+}
+
+/* Cards side by side, wrapping onto new rows on small screens */
+.page-content-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+	gap: var(--db-spacing-fixed-md);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.page-content-cards > li > .db-card {
+	block-size: 100%;
+}

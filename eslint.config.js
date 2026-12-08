@@ -3,6 +3,8 @@ import dbUx from '@db-ux/core-eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 
 export default [
+	// Angular snippets of the Templates: shown as code only, Angular is not installed.
+	{ ignores: ['content/templates/**/*.angular.ts'] },
 	...eslintPluginAstro.configs.recommended,
 	{
 		files: ['**/*.ts', '**/*.tsx'],

@@ -1,0 +1,101 @@
+---
+order: 6
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Control Panel Actions'
+title: 'Control Panel Actions'
+description: 'Compact utility actions for the action areas of the Control Panel: switch the color mode, choose the language and switch the view.'
+align: start
+toc: true
+keywords:
+  [
+    'control panel actions',
+    'dark mode toggle',
+    'color mode',
+    'language button',
+    'language switch',
+    'view switch',
+    'grid view',
+    'list view',
+  ]
+previewTemplate: 'view-switch'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+
+- **Color Mode Switch**: Use it when users can switch between Light Mode and Dark Mode
+- **Language Button**: Use it when the product is available in two languages
+- **View Switch**: Use it when users can show the same content as a grid or as a list
+
+<DBSection spacing="small" width="auto">
+
+## Variants
+
+### Color Mode Switch
+
+Icon-only toggle button. It sets `data-mode` on the root element and starts from the mode set on the page or, without one, from the operating system. The moon icon shows Light Mode, the sun icon Dark Mode.
+
+<TemplateExample id="color-mode-switch" />
+
+### Language Button
+
+Button that switches between two languages, here English and German. Each click changes to the other language. For more than two languages, use the language menu on the [Menus](/documentation/templates/menus) page instead.
+
+#### Icon and language name
+
+Globe icon and the name of the current language, e.g. "English". Use it when there is enough space, the name needs no explanation.
+
+<TemplateExample id="language-button" />
+
+#### Abbreviation
+
+The code of the current language, e.g. `EN`, without icon. Use it when space is tight, for example in the Control Panel on mobile.
+
+<TemplateExample id="language-button-short" />
+
+### View Switch
+
+Two icon-only toggle buttons in a group. Exactly one view is selected at a time.
+
+<TemplateExample id="view-switch" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Control Panel Actions" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Control Panel Actions',
+			description:
+				'Two independent action areas for global and supporting utility actions within the Control Panel',
+			url: '/documentation/components/control-panel/actions',
+		},
+		{
+			title: 'Button',
+			description: 'Initiates actions and confirms decisions to guide users through key tasks',
+			url: '/documentation/components/button',
+		},
+		{
+			title: 'Tooltip',
+			description: 'Brief, contextual information on hover or focus without interrupting flow',
+			url: '/documentation/components/tooltip',
+		},
+	]}
+/>
+
+</DBSection>

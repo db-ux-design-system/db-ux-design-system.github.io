@@ -1,0 +1,35 @@
+.login-split {
+	display: grid;
+	grid-template-columns: 1fr 2fr;
+	min-block-size: 100%;
+}
+
+/* The image follows the row height instead of setting it: without size containment its
+   intrinsic height (1080px) stretches the row and the form no longer sits centered in the viewport */
+.login-split-visual {
+	contain: size;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+.login-split-content {
+	display: grid;
+	place-items: center;
+	padding: var(--db-spacing-fixed-xl) var(--db-spacing-fixed-md);
+}
+
+.login-split-form {
+	inline-size: min(100%, 30rem);
+}
+
+/* On small screens the image is hidden and the form uses the full width */
+@media (width <= 767px) {
+	.login-split {
+		grid-template-columns: 1fr;
+	}
+
+	.login-split-visual {
+		display: none;
+	}
+}
