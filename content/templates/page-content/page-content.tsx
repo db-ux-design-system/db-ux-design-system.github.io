@@ -16,7 +16,7 @@ import {
 	DBStack,
 	DBTooltip,
 } from '@db-ux/react-core-components';
-import AppFooter from './app-footer';
+import PageContentFooter from './page-content-footer';
 import FeatureCards from './feature-cards';
 import './page-content.css';
 
@@ -42,11 +42,11 @@ export default function PageContent() {
 		<DBControlPanelActions1>
 			<DBButton type="button" variant="ghost" icon="magnifying_glass" noText>
 				Search
-				<DBTooltip>Search</DBTooltip>
+				<DBTooltip variant="label">Search</DBTooltip>
 			</DBButton>
 			<DBButton type="button" variant="ghost" icon="person" noText>
 				Account
-				<DBTooltip>Account</DBTooltip>
+				<DBTooltip variant="label">Account</DBTooltip>
 			</DBButton>
 		</DBControlPanelActions1>
 	);
@@ -71,7 +71,7 @@ export default function PageContent() {
 			>
 				{navigation}
 			</DBControlPanelMobile>
-			<DBShellContent endSlot={<AppFooter />}>
+			<DBShellContent endSlot={<PageContentFooter />}>
 				<DBSection spacing="medium" width="medium">
 					<DBStack className="page-content-text" gap="medium">
 						<DBHeadingH1>Plan business travel in one place</DBHeadingH1>

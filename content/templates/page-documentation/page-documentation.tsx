@@ -39,11 +39,11 @@ export default function PageDocumentation() {
 		<DBControlPanelActions1>
 			<DBButton type="button" variant="ghost" icon="magnifying_glass" noText>
 				Search
-				<DBTooltip>Search</DBTooltip>
+				<DBTooltip variant="label">Search</DBTooltip>
 			</DBButton>
 			<DBButton type="button" variant="ghost" icon="person" noText>
 				Account
-				<DBTooltip>Account</DBTooltip>
+				<DBTooltip variant="label">Account</DBTooltip>
 			</DBButton>
 		</DBControlPanelActions1>
 	);

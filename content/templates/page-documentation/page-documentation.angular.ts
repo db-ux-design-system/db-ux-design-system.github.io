@@ -59,11 +59,11 @@ import { GuideArticleComponent } from './guide-article.component';
 				<db-control-panel-actions-1 actions-1>
 					<db-button type="button" variant="ghost" icon="magnifying_glass" [noText]="true">
 						Search
-						<db-tooltip>Search</db-tooltip>
+						<db-tooltip variant="label">Search</db-tooltip>
 					</db-button>
 					<db-button type="button" variant="ghost" icon="person" [noText]="true">
 						Account
-						<db-tooltip>Account</db-tooltip>
+						<db-tooltip variant="label">Account</db-tooltip>
 					</db-button>
 				</db-control-panel-actions-1>
 				<db-control-panel-actions-2 actions-2>
@@ -99,11 +99,11 @@ import { GuideArticleComponent } from './guide-article.component';
 				<db-control-panel-actions-1 actions-1>
 					<db-button type="button" variant="ghost" icon="magnifying_glass" [noText]="true">
 						Search
-						<db-tooltip>Search</db-tooltip>
+						<db-tooltip variant="label">Search</db-tooltip>
 					</db-button>
 					<db-button type="button" variant="ghost" icon="person" [noText]="true">
 						Account
-						<db-tooltip>Account</db-tooltip>
+						<db-tooltip variant="label">Account</db-tooltip>
 					</db-button>
 				</db-control-panel-actions-1>
 				<db-control-panel-actions-2 actions-2>

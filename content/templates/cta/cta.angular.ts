@@ -10,7 +10,7 @@ import { DBButton, DBCard, DBHeadingH2, DBSection, DBStack } from '@db-ux/ngx-co
 	template: `
 		<db-section spacing="large" width="medium">
 			<db-card spacing="large">
-				<db-stack className="cta-content" gap="large" alignment="center">
+				<db-stack class="cta-content" gap="large" alignment="center">
 					<db-heading-h-2>Ready to travel?</db-heading-h-2>
 					<db-stack direction="row" gap="small" [wrap]="true" justifyContent="center">
 						<db-button type="button" variant="brand" (click)="primaryAction.emit()">

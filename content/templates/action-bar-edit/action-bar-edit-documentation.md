@@ -9,6 +9,10 @@ Action bar with two ghost actions and a filled critical Delete behind a divider.
 
 Shown on the Action Bar page: [EN](../../pages/documentation/templates/action-bar.mdx), [DE](../../pages/de/dokumentation/templates/action-bar.mdx). It is also the preview of that page on the Templates overview (`previewTemplate`).
 
+## Contracts
+
+- Keyboard: one tab stop for the whole toolbar (roving tabindex, see [Rules for the code](../templates-documentation.md#rules-for-the-code)). `setTabStop` sets it on the first enabled button after the first render and moves it to every focused button; arrow keys, Home and End move the focus
+
 <!-- resource-bound:index:start -->
 ## Navigation
 

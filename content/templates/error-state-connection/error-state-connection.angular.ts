@@ -16,10 +16,10 @@ import {
 	// Global styles: the class names are prefixed, and DB components sit outside the view encapsulation
 	encapsulation: ViewEncapsulation.None,
 	template: `
-		<!-- role="alert" announces the error when it replaces the content after a failed request -->
-		<db-stack gap="large" alignment="center" role="alert">
+		<db-stack gap="large" alignment="center">
 			<db-icon class="error-state-connection-icon" icon="wifi_disabled" weight="48"></db-icon>
-			<db-text-group class="error-state-connection-text" alignment="center">
+			<!-- role="alert" announces the error when it replaces the content after a failed request -->
+			<db-text-group class="error-state-connection-text" alignment="center" role="alert">
 				<db-heading-h-2 visualSize="h5">Connection lost</db-heading-h-2>
 				<db-paragraph
 					>We couldn’t connect to the server. Please check your internet connection and try

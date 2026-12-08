@@ -6,13 +6,14 @@
 /* Cards side by side, wrapping onto new rows on small screens */
 .page-content-cards {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--db-container-2xs)), 1fr));
 	gap: var(--db-spacing-fixed-md);
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.page-content-cards > li > .db-card {
+/* Descendant selector: in Angular, the host element sits between li and the Card */
+.page-content-cards > li .db-card {
 	block-size: 100%;
 }

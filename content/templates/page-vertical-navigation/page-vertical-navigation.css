@@ -5,7 +5,9 @@
 
 /* Core Components 6.5: Text Spacing also adds the heading margin above the first heading,
    so the page starts lower than the Section spacing. Remove once fixed in the Core
-   Components. */
-.page-vertical-navigation-text > :first-child {
+   Components. In Angular, the first child is the host of the heading (display: contents),
+   so the rule also targets the heading inside it. */
+.page-vertical-navigation-text > :first-child,
+.page-vertical-navigation-text > :first-child > .db-heading {
 	margin-block-start: 0;
 }

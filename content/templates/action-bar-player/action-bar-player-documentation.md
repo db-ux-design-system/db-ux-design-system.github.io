@@ -9,6 +9,10 @@ Action bar with previous, play or pause and next; the middle button switches ico
 
 Shown on the Action Bar page: [EN](../../pages/documentation/templates/action-bar.mdx), [DE](../../pages/de/dokumentation/templates/action-bar.mdx).
 
+## Contracts
+
+- Keyboard: one tab stop for the whole toolbar (roving tabindex, see [Rules for the code](../templates-documentation.md#rules-for-the-code)). Play and Pause are the same native button with a new icon and name, so the tab stop stays on it when it switches
+
 <!-- resource-bound:index:start -->
 ## Navigation
 

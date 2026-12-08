@@ -1,6 +1,9 @@
 /* Link groups side by side, as many as fit, one below the other on small screens */
 .footer-default-groups {
 	display: grid;
+
+	/* 12rem has no container token: the smallest one, --db-container-3xs, is 14rem and
+	   would leave room for fewer groups per row than the Figma frame shows */
 	grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
 	gap: var(--db-spacing-fixed-lg);
 }

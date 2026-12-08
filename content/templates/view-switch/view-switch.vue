@@ -32,7 +32,7 @@ const selectView = (nextView: View) => {
 				:variant="selectedView === item.value ? 'filled' : 'ghost'"
 				:icon="item.icon"
 				:no-text="true"
-				:aria-pressed="String(selectedView === item.value)"
+				:aria-pressed="selectedView === item.value"
 				@click="selectView(item.value)"
 			>
 				{{ item.label }}

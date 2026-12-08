@@ -5,17 +5,17 @@ import './menu-action.css';
 type MenuActionProps = {
 	/** Opens the menu on the first render. */
 	defaultOpen?: boolean;
-	onSelect?: (format: string) => void;
+	onFormatSelect?: (format: string) => void;
 };
 
 const formats = ['JPG', 'PNG'];
 
-export default function MenuAction({ defaultOpen = false, onSelect }: MenuActionProps) {
+export default function MenuAction({ defaultOpen = false, onFormatSelect }: MenuActionProps) {
 	const [open, setOpen] = useState(defaultOpen);
 
-	const select = (format: string) => {
+	const choose = (format: string) => {
 		setOpen(false);
-		onSelect?.(format);
+		onFormatSelect?.(format);
 	};
 
 	// Escape closes the menu and moves the focus back to the trigger
@@ -47,7 +47,7 @@ export default function MenuAction({ defaultOpen = false, onSelect }: MenuAction
 			<ul className="menu-action-list">
 				{formats.map((format) => (
 					<li key={format}>
-						<DBButton type="button" variant="ghost" width="full" onClick={() => select(format)}>
+						<DBButton type="button" variant="ghost" width="full" onClick={() => choose(format)}>
 							{`As ${format}`}
 						</DBButton>
 					</li>

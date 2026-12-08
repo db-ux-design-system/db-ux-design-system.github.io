@@ -40,7 +40,7 @@ import { DBButton, DBPopover } from '@db-ux/ngx-core-components';
 export class MenuActionComponent implements OnInit {
 	/** Opens the menu on the first render. */
 	readonly defaultOpen = input(false);
-	readonly select = output<string>();
+	readonly formatSelect = output<string>();
 
 	protected readonly formats = ['JPG', 'PNG'];
 	protected readonly open = signal(false);
@@ -51,7 +51,7 @@ export class MenuActionComponent implements OnInit {
 
 	protected choose(format: string) {
 		this.open.set(false);
-		this.select.emit(format);
+		this.formatSelect.emit(format);
 	}
 
 	// Escape closes the menu and moves the focus back to the trigger

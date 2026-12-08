@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { DBFooter, DBFooterContent, DBFooterMeta, DBLink } from '@db-ux/ngx-core-components';
 
 @Component({
-	selector: 'app-footer',
+	selector: 'app-page-content-footer',
 	standalone: true,
 	imports: [DBFooter, DBFooterContent, DBFooterMeta, DBLink],
 	template: `
@@ -23,4 +23,4 @@ import { DBFooter, DBFooterContent, DBFooterMeta, DBLink } from '@db-ux/ngx-core
 		</db-footer>
 	`,
 })
-export class AppFooterComponent {}
+export class PageContentFooterComponent {}

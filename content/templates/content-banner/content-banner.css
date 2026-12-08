@@ -1,4 +1,5 @@
 .content-banner {
+	/* 64rem has no container token: the largest one, --db-container-3xl, is 48rem */
 	inline-size: min(100%, 64rem);
 }
 
@@ -23,7 +24,7 @@
 
 @media (width >= 48em) {
 	.content-banner-layout {
-		/* minmax(0, …): the visual takes its width from its height (aspect-ratio), which
+		/* minmax(0, 1fr): the visual takes its width from its height (aspect-ratio), which
 		   would otherwise widen its column beyond the banner */
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		align-items: center;

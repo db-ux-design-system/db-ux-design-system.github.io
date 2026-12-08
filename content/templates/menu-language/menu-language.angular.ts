@@ -53,11 +53,14 @@ export class MenuLanguageComponent implements OnInit {
 	readonly defaultLanguage = input('en');
 	/** Opens the menu on the first render. */
 	readonly defaultOpen = input(false);
-	readonly change = output<string>();
+	readonly languageChange = output<string>();
 
 	protected readonly languages = [
 		{ code: 'de', label: 'Deutsch' },
 		{ code: 'en', label: 'English' },
+		{ code: 'es', label: 'Español' },
+		{ code: 'fr', label: 'Français' },
+		{ code: 'it', label: 'Italiano' },
 	];
 	protected readonly open = signal(false);
 	protected readonly language = signal('en');
@@ -73,7 +76,7 @@ export class MenuLanguageComponent implements OnInit {
 	protected choose(code: string) {
 		this.open.set(false);
 		this.language.set(code);
-		this.change.emit(code);
+		this.languageChange.emit(code);
 	}
 
 	// Escape closes the menu and moves the focus back to the trigger

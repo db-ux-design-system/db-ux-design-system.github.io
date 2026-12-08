@@ -7,7 +7,7 @@
 /* Key figure cards side by side, wrapping onto new rows on small screens */
 .page-dashboard-kpis {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--db-container-2xs)), 1fr));
 	gap: var(--db-spacing-fixed-md);
 }
 

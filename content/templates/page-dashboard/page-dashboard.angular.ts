@@ -100,7 +100,7 @@ import { TrainsListComponent } from './trains-list.component';
 			</db-shell-sub-navigation>
 			<db-shell-content>
 				<db-section spacing="none" width="full">
-					<db-stack gap="large" className="page-dashboard-content">
+					<db-stack gap="large" class="page-dashboard-content">
 						<db-stack
 							direction="row"
 							justifyContent="space-between"

@@ -15,7 +15,10 @@
 /* Link groups side by side, as many as fit, one below the other on small screens */
 .footer-social-groups {
 	display: grid;
-	flex: 1 1 36rem;
+	flex: 1 1 var(--db-container-xl);
+
+	/* 10rem has no container token: the smallest one, --db-container-3xs, is 14rem and
+	   would leave room for fewer groups per row than the Figma frame shows */
 	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
 	gap: var(--db-spacing-fixed-lg);
 }

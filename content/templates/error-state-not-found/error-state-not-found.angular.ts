@@ -22,6 +22,7 @@ import {
 				<db-heading-h-2 visualSize="h5">Page not found</db-heading-h-2>
 				<db-paragraph>Sorry, we couldn’t find this page (error 404).</db-paragraph>
 			</db-text-group>
+			<!-- A link, because the action navigates to another page -->
 			<db-link href="/" content="internal">Go to home</db-link>
 		</db-stack>
 	`,

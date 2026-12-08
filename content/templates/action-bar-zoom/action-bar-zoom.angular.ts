@@ -1,10 +1,30 @@
-import { Component, input, output, signal, ViewEncapsulation, type OnInit } from '@angular/core';
+import {
+	afterNextRender,
+	Component,
+	ElementRef,
+	inject,
+	input,
+	output,
+	signal,
+	ViewEncapsulation,
+	type OnInit,
+} from '@angular/core';
 import { DBButton, DBCard, DBStack, DBTooltip } from '@db-ux/ngx-core-components';
 
 const MIN_ZOOM = 50;
 const MAX_ZOOM = 200;
 const STEP = 25;
 const DEFAULT_ZOOM = 100;
+
+// Roving tabindex: only one button of the toolbar is a tab stop, so Tab enters the toolbar
+// on the last focused button. A disabled button can not take the focus, the first enabled
+// one becomes the tab stop instead
+const setTabStop = (toolbar: HTMLElement, active?: EventTarget | null) => {
+	const buttons = Array.from(toolbar.querySelectorAll<HTMLButtonElement>('button'));
+	const enabled = buttons.filter((button) => !button.disabled);
+	const stop = enabled.find((button) => button === active) ?? enabled[0];
+	for (const button of buttons) button.tabIndex = button === stop ? 0 : -1;
+};
 
 @Component({
 	selector: 'app-action-bar-zoom',
@@ -20,8 +40,9 @@ const DEFAULT_ZOOM = 100;
 			elevationLevel="1"
 			spacing="none"
 			(keydown)="handleKeyDown($event)"
+			(focusin)="handleFocusIn($event)"
 		>
-			<db-stack direction="row" gap="none" alignment="center" className="action-bar-zoom-buttons">
+			<db-stack direction="row" gap="none" alignment="center" class="action-bar-zoom-buttons">
 				<!-- aria-disabled keeps the button focusable at the limit, disabled would drop the focus -->
 				<db-button
 					type="button"
@@ -38,7 +59,7 @@ const DEFAULT_ZOOM = 100;
 				<db-button
 					type="button"
 					variant="ghost"
-					className="action-bar-zoom-value"
+					class="action-bar-zoom-value"
 					(click)="apply(defaultValue)"
 				>
 					{{ zoom() }}%<db-tooltip>Reset to {{ defaultValue }}%</db-tooltip>
@@ -71,6 +92,12 @@ export class ActionBarZoomComponent implements OnInit {
 	protected readonly defaultValue = DEFAULT_ZOOM;
 	protected readonly zoom = signal(DEFAULT_ZOOM);
 
+	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+	constructor() {
+		afterNextRender(() => setTabStop(this.host.nativeElement));
+	}
+
 	ngOnInit() {
 		this.zoom.set(this.defaultZoom());
 	}
@@ -83,6 +110,11 @@ export class ActionBarZoomComponent implements OnInit {
 
 	protected change(delta: number) {
 		this.apply(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, this.zoom() + delta)));
+	}
+
+	// The focused button becomes the tab stop, whether reached by arrow key, Tab or click
+	protected handleFocusIn(event: FocusEvent) {
+		setTabStop(event.currentTarget as HTMLElement, event.target);
 	}
 
 	// Arrow keys, Home and End move the focus between the buttons of the toolbar

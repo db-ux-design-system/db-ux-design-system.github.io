@@ -13,10 +13,10 @@ const emit = defineEmits<{ retry: [] }>();
 </script>
 
 <template>
-	<!-- role="alert" announces the error when it replaces the content after a failed request -->
-	<DBStack gap="large" alignment="center" role="alert">
+	<DBStack gap="large" alignment="center">
 		<DBIcon class="error-state-connection-icon" icon="wifi_disabled" weight="48" />
-		<DBTextGroup class="error-state-connection-text" alignment="center">
+		<!-- role="alert" announces the error when it replaces the content after a failed request -->
+		<DBTextGroup class="error-state-connection-text" alignment="center" role="alert">
 			<DBHeadingH2 visual-size="h5">Connection lost</DBHeadingH2>
 			<DBParagraph
 				>We couldn’t connect to the server. Please check your internet connection and try

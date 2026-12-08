@@ -9,7 +9,7 @@ import { DBButton, DBHeadingH1, DBParagraph, DBSection, DBStack } from '@db-ux/n
 	encapsulation: ViewEncapsulation.None,
 	template: `
 		<db-section spacing="large" width="medium">
-			<db-stack className="hero-content" gap="large" alignment="center">
+			<db-stack class="hero-content" gap="large" alignment="center">
 				<db-heading-h-1>Travel across Germany</db-heading-h-1>
 				<db-paragraph size="lg">
 					Plan your journey, book tickets and get live updates in one app.

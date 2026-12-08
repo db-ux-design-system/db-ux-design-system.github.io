@@ -11,6 +11,7 @@ Shown on the Menus page: [EN](../../pages/documentation/templates/menus.mdx), [D
 ## Contracts
 
 - The `height` of 640 px lets the panel open below its trigger at desktop and mobile width. Below that, DB Popover turns it into a scrolling overlay
+- Dismissing a notification moves the focus to the close button of the next notification, or of the previous one when the last was dismissed. Without notifications the heading takes the focus; `focusAfterDismiss` gives it `tabindex="-1"` first. It runs after the re-render: React `useEffect`, Angular `afterNextRender`, Vue `nextTick`. The close buttons get stable ids via `closeButtonId`
 
 <!-- resource-bound:index:start -->
 ## Navigation

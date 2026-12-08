@@ -17,14 +17,14 @@ import {
 	DBStack,
 	DBTooltip,
 } from '@db-ux/ngx-core-components';
-import { AppFooterComponent } from './app-footer.component';
+import { PageContentFooterComponent } from './page-content-footer.component';
 import { FeatureCardsComponent } from './feature-cards.component';
 
 @Component({
 	selector: 'app-page-content',
 	standalone: true,
 	imports: [
-		AppFooterComponent,
+		PageContentFooterComponent,
 		FeatureCardsComponent,
 		DBButton,
 		DBControlPanelActions1,
@@ -64,11 +64,11 @@ import { FeatureCardsComponent } from './feature-cards.component';
 				<db-control-panel-actions-1 actions-1>
 					<db-button type="button" variant="ghost" icon="magnifying_glass" [noText]="true">
 						Search
-						<db-tooltip>Search</db-tooltip>
+						<db-tooltip variant="label">Search</db-tooltip>
 					</db-button>
 					<db-button type="button" variant="ghost" icon="person" [noText]="true">
 						Account
-						<db-tooltip>Account</db-tooltip>
+						<db-tooltip variant="label">Account</db-tooltip>
 					</db-button>
 				</db-control-panel-actions-1>
 				<db-control-panel-actions-2 actions-2>
@@ -91,11 +91,11 @@ import { FeatureCardsComponent } from './feature-cards.component';
 				<db-control-panel-actions-1 actions-1>
 					<db-button type="button" variant="ghost" icon="magnifying_glass" [noText]="true">
 						Search
-						<db-tooltip>Search</db-tooltip>
+						<db-tooltip variant="label">Search</db-tooltip>
 					</db-button>
 					<db-button type="button" variant="ghost" icon="person" [noText]="true">
 						Account
-						<db-tooltip>Account</db-tooltip>
+						<db-tooltip variant="label">Account</db-tooltip>
 					</db-button>
 				</db-control-panel-actions-1>
 				<db-control-panel-actions-2 actions-2>
@@ -104,7 +104,7 @@ import { FeatureCardsComponent } from './feature-cards.component';
 			</db-control-panel-mobile>
 			<db-shell-content>
 				<db-section spacing="medium" width="medium">
-					<db-stack className="page-content-text" gap="medium">
+					<db-stack class="page-content-text" gap="medium">
 						<db-heading-h-1>Plan business travel in one place</db-heading-h-1>
 						<db-paragraph>
 							Book trains, manage travel requests and keep an eye on costs. Everything your team
@@ -114,14 +114,14 @@ import { FeatureCardsComponent } from './feature-cards.component';
 				</db-section>
 				<db-section spacing="medium" width="medium">
 					<db-stack gap="large">
-						<db-stack className="page-content-text" gap="medium">
+						<db-stack class="page-content-text" gap="medium">
 							<db-heading-h-2>What you can do</db-heading-h-2>
 							<db-paragraph>Three features cover most of the daily work.</db-paragraph>
 						</db-stack>
 						<app-feature-cards />
 					</db-stack>
 				</db-section>
-				<app-footer end-slot />
+				<app-page-content-footer end-slot />
 			</db-shell-content>
 		</db-shell>
 	`,

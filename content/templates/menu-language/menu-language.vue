@@ -12,11 +12,14 @@ const props = withDefaults(
 	}>(),
 	{ defaultLanguage: 'en', defaultOpen: false },
 );
-const emit = defineEmits<{ change: [language: string] }>();
+const emit = defineEmits<{ languageChange: [language: string] }>();
 
 const languages = [
 	{ code: 'de', label: 'Deutsch' },
 	{ code: 'en', label: 'English' },
+	{ code: 'es', label: 'Español' },
+	{ code: 'fr', label: 'Français' },
+	{ code: 'it', label: 'Italiano' },
 ];
 const open = ref(props.defaultOpen);
 const language = ref(props.defaultLanguage);
@@ -25,7 +28,7 @@ const current = computed(() => languages.find(({ code }) => code === language.va
 function choose(code: string) {
 	open.value = false;
 	language.value = code;
-	emit('change', code);
+	emit('languageChange', code);
 }
 
 // Escape closes the menu and moves the focus back to the trigger

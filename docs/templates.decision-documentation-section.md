@@ -50,6 +50,7 @@ Related requirements: [REQ-TEMPLATES-001](../requirements/templates.md#req-templ
 ## Figma file
 
 - One page `Templates` with one component `✂️ Templates / <Category>` per family. Each template is a plain frame inside its own slot of the sheet (product owner, 2026-12-08). Users insert the sheet, copy the template out of its slot and paste it; they no longer detach the whole sheet and search for the right frame. Observation: a copy from a slot of an inserted sheet is a frame with the library instances inside, without label or sheet. Observation (2026-12-07): 9 sheets on the page, wide sheets wrap at 3072 px
+- Naming (product owner, 2026-12-08): the template frame is named after the code id (`login-split`), the slot `COPY THIS: <id>`. The pasted frame then carries the code id into the user's file without emoji or instruction; the instruction sits on the slot, which is not copied. Replaces the earlier frame name `✂️ <title>`
 - Templates are not components, neither published nor local: a copied template must not be updated by the library afterwards ([REQ-TEMPLATES-005](../requirements/templates.md#req-templates-005)). A pilot with local template components inside the slots was replaced for this reason
 - Unknown: whether copying from a slot works the same in a consumer file that uses the published library; to be checked once after publishing
 - Frames only for layout, templates use library instances only, no detached or local components ([REQ-TEMPLATES-012](../requirements/templates.md#req-templates-012))

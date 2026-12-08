@@ -10,14 +10,14 @@ const props = withDefaults(
 	}>(),
 	{ defaultOpen: false },
 );
-const emit = defineEmits<{ select: [format: string] }>();
+const emit = defineEmits<{ formatSelect: [format: string] }>();
 
 const formats = ['JPG', 'PNG'];
 const open = ref(props.defaultOpen);
 
 function choose(format: string) {
 	open.value = false;
-	emit('select', format);
+	emit('formatSelect', format);
 }
 
 // Escape closes the menu and moves the focus back to the trigger

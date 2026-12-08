@@ -32,12 +32,14 @@ import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
 - **Split**: Eine Standardaktion direkt anbieten und seltener benötigte Varianten dahinter bündeln
 - **Context**: Aktionen zu einem Element wie einer Datei anbieten, die als einzelne Buttons zu viel Platz brauchen würden
 - **User**: Einstellungen und Abmelden für das Konto der angemeldeten Person anbieten
-- **Language**: Die Sprache eines Interface wechseln
+- **Language**: Die Sprache eines Interface mit drei oder mehr Sprachen wechseln
 - **Notifications**: Benachrichtigungen in einem Panel sammeln, statt sie auf der Seite anzuzeigen
 
 <DBSection spacing="small" width="auto">
 
 ## Varianten
+
+Die Menüs sind aus Popover und Button aufgebaut, weil die Komponente Menu noch im Status Concept ist. Aus demselben Grund besteht Split aus zwei Buttons statt aus einem Split Button.
 
 ### Action
 
@@ -66,6 +68,8 @@ Der Button zeigt den Namen der angemeldeten Person. Abmelden steht am Ende, durc
 ### Language
 
 Der Button zeigt die aktuelle Sprache, die im Menü zusätzlich mit einem Häkchen markiert ist. Jede Sprache steht in ihrer eigenen Sprache. Je nach Platz zeigt der Button nur das Globus-Icon, das Sprachkürzel oder den vollen Namen.
+
+Für zwei Sprachen eignet sich der Language Button auf der Seite [Control Panel Actions](/de/dokumentation/templates/control-panel-actions) besser. Er wechselt mit einem Klick und braucht kein Menü.
 
 <TemplateExample id="menu-language" />
 

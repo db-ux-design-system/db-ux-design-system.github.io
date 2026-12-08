@@ -1,7 +1,7 @@
-/* As many columns of at least 16rem as fit, one column on mobile. */
+/* As many columns of at least --db-container-2xs (16rem) as fit, one column on mobile. */
 .card-section-list {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--db-container-2xs)), 1fr));
 	gap: var(--db-spacing-fixed-md);
 	margin: 0;
 	padding: 0;

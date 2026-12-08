@@ -44,13 +44,15 @@ const trains: Train[] = [
 export default function TrainsList() {
 	return (
 		<DBStack gap="small">
-			<DBHeadingH2 visualSize="h4">Trains in focus</DBHeadingH2>
+			<DBHeadingH2 id="page-dashboard-trains-heading" visualSize="h4">
+				Trains in focus
+			</DBHeadingH2>
 			<DBParagraph size="sm">
 				Selected connections with their current operational status
 			</DBParagraph>
 			{/* A list instead of the Table component: Table is still a concept and templates use
 			    only components that are available in code. Each train is a Card of its own. */}
-			<ul className="page-dashboard-trains" aria-label="Trains in focus">
+			<ul className="page-dashboard-trains" aria-labelledby="page-dashboard-trains-heading">
 				{trains.map(({ connection, load, departure, status }) => (
 					<li key={connection}>
 						<DBCard spacing="small" className="page-dashboard-train">

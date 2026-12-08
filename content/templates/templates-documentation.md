@@ -33,6 +33,7 @@ Larger examples, e.g. page templates, are split like a project would split them:
 | `<part>.angular.ts` | Angular standalone component `app-<part>`. Shown and downloaded as `<part>.component.ts`, imported as `./<part>.component` |
 | `<part>.vue`        | Vue single file component, imported as `./<part>.vue`                                                                      |
 
+- Do not start a part name with `app-`: the selector would become `app-app-<part>`. Prefix generic part names with the id instead, e.g. `page-content-footer` (`app-page-content-footer`), so they do not collide with other examples such as `app-footer-default`
 - Keep the Shell, the Control Panel and the Shell Sub Navigation in the entry file. An Angular host element around them would break the Shell CSS (`.db-shell > * > db-control-panel-desktop`)
 - Splitting must not change the rendered markup of the React file: the preview and the HTML file come from it
 - One CSS file `<id>.css` for all parts
@@ -42,12 +43,20 @@ Larger examples, e.g. page templates, are split like a project would split them:
 - Use only DB UX components (`@db-ux/react-core-components`, `@db-ux/ngx-core-components`, `@db-ux/v-core-components`) and Foundation tokens ([REQ-TEMPLATES-004](../../requirements/templates.md#req-templates-004)). Look up props in the `agent/*.md` files and the `model.d.ts` of the packages. No new visual styles
 - No components with status concept, in code and in Figma ([REQ-TEMPLATES-010](../../requirements/templates.md#req-templates-010)). Check the `status` in the frontmatter of the component page under `content/pages/documentation/components/`. A package may already export a concept component (e.g. `DBTable`); that does not make it usable. Build the part from released components instead and say so on the template page
 - Layout CSS only where no component covers it, with `--db-*` tokens and logical properties (checked by Stylelint). Prefix class names with the id, e.g. `.login-split-visual`, because all examples share the preview bundle
+- Widths and minimum column widths use `--db-container-*` tokens (`3xs` 14rem to `3xl` 48rem). A `rem` value stays only when no token matches the Figma frame, with a comment that says why
+- Breakpoints in `em` with range syntax, mobile below 768 px: `@media (width < 48em)` or `@media (width >= 48em)`. No `px` breakpoints
 - The CSS file is global in every framework: React and Vue import it, Angular uses `styleUrl` with `encapsulation: ViewEncapsulation.None`. Emulated encapsulation would not reach the elements inside DB components
 - Workarounds for Core Components bugs get a comment naming the version, so they can be removed later (e.g. centered headings in a Text Group)
 - English placeholder texts, the same in all frameworks. Realistic, short, no Lorem ipsum
 - Set `type="button"` on every button that does not submit a form. `DBButton` defaults to `submit`
+- Tooltips on icon-only buttons (`noText`) use `variant="label"`, in desktop and mobile variants. The default variant adds `aria-describedby`, so the name is announced twice. A tooltip that adds information to a button with visible text keeps the default variant, e.g. [language-button](language-button/language-button-documentation.md)
+- Read `document` and `window` only in the browser after the first render: React `useEffect`, Angular `afterNextRender`, Vue `onMounted`. Otherwise server-side rendering breaks
+- Toolbars (`role="toolbar"`) have one tab stop (roving tabindex, WAI-ARIA toolbar pattern): the focused button has `tabindex="0"`, all others `-1`. Tab enters the toolbar on the last focused button, arrow keys, Home and End move the focus. A disabled button never stays the tab stop, the first enabled one takes over. Set `tabIndex` on the native buttons via DOM in all frameworks: the Angular `db-button` forwards only `data-*`, `aria-*`, `role`, `title`, `style` and `class` to its native button. Reference: [action-bar-edit](action-bar-edit/action-bar-edit-documentation.md)
+- When an action removes the focused element, move the focus to a sensible neighbour after the re-render, never let it fall back to `<body>`. Reference: [menu-notifications](menu-notifications/menu-notifications-documentation.md)
 - Set explicit `id`s on form fields, so the generated HTML is stable between builds
-- Events: React `onX` props, Angular `output()`, Vue `defineEmits`. Inputs: Angular `input()`, Vue `defineProps`
+- Events: React `onX` props, Angular `output()`, Vue `defineEmits` in camelCase. Inputs: Angular `input()`, Vue `defineProps`
+- Event names say what happened, e.g. `formatSelect`, `languageChange`. Never use a native DOM event name such as `select`, `change`, `click` or `input`: in Angular the listener on the host also receives the bubbling native event of the same name, and in React and Vue the name reads like the native event
+- Angular templates set CSS classes on DB components with `class`, not `className`: every `db-*` component moves `class` to its inner element
 - Props that exist only for the preview (e.g. `defaultOpen` of a dialog) go into `previewProps` of the meta file and must keep a sensible default for real use
 
 ## Rules for the content
@@ -58,6 +67,7 @@ Agreed with the product owner for all templates, in code and in Figma:
 - Ghost buttons in action bars and menus sit side by side without a gap
 - Teasers and short text blocks use a Stack with `gap`. The `textSpacing` of a Text Group is only for long text pages
 - Headings use at least `visualSize="h5"` next to body text. Observation: `h6` (headline-2xs) is 14 px below 768 px, smaller than the 16 px paragraph ([core#624](https://github.com/db-ux-design-system/core/issues/624)). Small `h6` labels above links, e.g. footer groups, are intended
+- Exception: card titles in dense dashboards and lists may use a paragraph size (`p-small`, `p-medium`) when the Card holds a key figure or only `size="sm"` text. They label one Card, not a section of running text, and are never smaller than the text of their Card. The heading level stays semantic for screen reader navigation. Used in [kpi-cards](page-dashboard/kpi-cards-documentation.md) (`p-small` above the large value) and [trains-list](page-dashboard/trains-list-documentation.md) (`p-medium` above `sm` details). Section headings, e.g. "Trains in focus", keep `h5` or larger
 - Open menus and tooltips overlay the template, they never change its layout
 
 ## Preview
@@ -71,8 +81,8 @@ The meta file controls how `/template-preview/<id>` shows the example ([REQ-TEMP
 
 ## Figma
 
-- Every template is a plain frame `✂️ <title of the meta file>` inside its own slot of the sheet `✂️ Templates / <Category>` on the page `Templates` of the file [DB UX – Templates](https://www.figma.com/design/Gjnk5xIEDvubKxXlWRKiHo/DB-UX---Templates). `figmaUrl` in the meta file links the slot
-- Users insert the sheet, copy the template from its slot and paste it: they get exactly the template frame with library instances inside, without label or sheet. The template itself is never a component, so a library update cannot change copied templates ([REQ-TEMPLATES-005](../../requirements/templates.md#req-templates-005))
+- Every template is a plain frame named `<id>` inside its own slot `COPY THIS: <id>` of the sheet `✂️ Templates / <Category>` on the page `Templates` of the file [DB UX – Templates](https://www.figma.com/design/Gjnk5xIEDvubKxXlWRKiHo/DB-UX---Templates). `figmaUrl` in the meta file links the slot
+- Users insert the sheet, copy the template from its slot and paste it: they get exactly the template frame with library instances inside, without label or sheet. The pasted frame keeps the code id as layer name, so Dev Mode shows which code template belongs to it. The slot is not copied, so the instruction in its name stays in the sheet. The label `Code: <id>` above the slot stays, because layer names are not visible on the canvas The template itself is never a component, so a library update cannot change copied templates ([REQ-TEMPLATES-005](../../requirements/templates.md#req-templates-005))
 - Slots of the menus have padding that reserves room for the open menu, because the menus overflow their frame. Other slots have none. New overflowing templates need the same padding
 - The frame mirrors the code 1:1: structure, texts, spacing ([REQ-TEMPLATES-007](../../requirements/templates.md#req-templates-007))
 - Only instances of released library components; frames only for layout; no detached components ([REQ-TEMPLATES-012](../../requirements/templates.md#req-templates-012))

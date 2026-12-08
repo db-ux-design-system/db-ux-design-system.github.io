@@ -6,7 +6,7 @@ import type { ComponentType } from 'react';
  *
  * An example can consist of several files per framework (see templates-documentation.md, "Files of an
  * example"): the entry file `<id>.tsx` / `<id>.angular.ts` / `<id>.vue` and optional
- * parts next to it, e.g. `app-footer.tsx`. One CSS file `<id>.css` is shared by all.
+ * parts next to it, e.g. `page-content-footer.tsx`. One CSS file `<id>.css` is shared by all.
  */
 const reactModules = import.meta.glob<{ default: ComponentType<Record<string, unknown>> }>(
 	'./*/*.tsx',
@@ -19,7 +19,7 @@ const rawSources = import.meta.glob<string>(
 );
 
 export type TemplateFile = {
-	/** File name as used in a project, e.g. `app-footer.component.ts` for Angular. */
+	/** File name as used in a project, e.g. `page-content-footer.component.ts` for Angular. */
 	name: string;
 	code: string;
 	/** Shiki language id. */

@@ -1,6 +1,6 @@
 import { DBFooter, DBFooterContent, DBFooterMeta, DBLink } from '@db-ux/react-core-components';
 
-export default function AppFooter() {
+export default function PageContentFooter() {
 	return (
 		<DBFooter>
 			<DBFooterContent>

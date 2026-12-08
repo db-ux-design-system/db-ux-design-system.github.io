@@ -6,17 +6,17 @@ type MenuSplitProps = {
 	/** Opens the menu on the first render. */
 	defaultOpen?: boolean;
 	onSave?: () => void;
-	onSelect?: (format: string) => void;
+	onFormatSelect?: (format: string) => void;
 };
 
 const formats = ['JPG', 'PNG'];
 
-export default function MenuSplit({ defaultOpen = false, onSave, onSelect }: MenuSplitProps) {
+export default function MenuSplit({ defaultOpen = false, onSave, onFormatSelect }: MenuSplitProps) {
 	const [open, setOpen] = useState(defaultOpen);
 
-	const select = (format: string) => {
+	const choose = (format: string) => {
 		setOpen(false);
-		onSelect?.(format);
+		onFormatSelect?.(format);
 	};
 
 	// Escape closes the menu and moves the focus back to the trigger
@@ -56,7 +56,7 @@ export default function MenuSplit({ defaultOpen = false, onSave, onSelect }: Men
 				<ul className="menu-split-list">
 					{formats.map((format) => (
 						<li key={format}>
-							<DBButton type="button" variant="ghost" width="full" onClick={() => select(format)}>
+							<DBButton type="button" variant="ghost" width="full" onClick={() => choose(format)}>
 								{`Save as ${format}`}
 							</DBButton>
 						</li>

@@ -20,11 +20,13 @@
 }
 
 .login-split-form {
+	/* 30rem has no container token: --db-container-md (28rem) and --db-container-lg (32rem)
+	   would change the form width of the Figma frame */
 	inline-size: min(100%, 30rem);
 }
 
 /* On small screens the image is hidden and the form uses the full width */
-@media (width <= 767px) {
+@media (width < 48em) {
 	.login-split {
 		grid-template-columns: 1fr;
 	}

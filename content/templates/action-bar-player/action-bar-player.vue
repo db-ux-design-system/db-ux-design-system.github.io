@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { DBButton, DBCard, DBStack, DBTooltip } from '@db-ux/v-core-components';
 import './action-bar-player.css';
 
@@ -12,6 +12,27 @@ const playLabel = computed(() => (playing.value ? 'Pause' : 'Play'));
 function toggle() {
 	playing.value = !playing.value;
 	emit('playingChange', playing.value);
+}
+
+const toolbar = ref<{ $el: HTMLElement } | null>(null);
+
+// Roving tabindex: only one button of the toolbar is a tab stop, so Tab enters the toolbar
+// on the last focused button. A disabled button can not take the focus, the first enabled
+// one becomes the tab stop instead
+function setTabStop(element: HTMLElement, active?: EventTarget | null) {
+	const buttons = Array.from(element.querySelectorAll<HTMLButtonElement>('button'));
+	const enabled = buttons.filter((button) => !button.disabled);
+	const stop = enabled.find((button) => button === active) ?? enabled[0];
+	for (const button of buttons) button.tabIndex = button === stop ? 0 : -1;
+}
+
+onMounted(() => {
+	if (toolbar.value) setTabStop(toolbar.value.$el);
+});
+
+// The focused button becomes the tab stop, whether reached by arrow key, Tab or click
+function handleFocusIn(event: FocusEvent) {
+	setTabStop(event.currentTarget as HTMLElement, event.target);
 }
 
 // Arrow keys, Home and End move the focus between the buttons of the toolbar
@@ -34,11 +55,13 @@ function handleKeyDown(event: KeyboardEvent) {
 
 <template>
 	<DBCard
+		ref="toolbar"
 		role="toolbar"
 		aria-label="Player"
 		elevation-level="1"
 		spacing="none"
 		@keydown="handleKeyDown"
+		@focusin="handleFocusIn"
 	>
 		<DBStack direction="row" gap="none" class="action-bar-player-buttons">
 			<DBButton

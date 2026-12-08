@@ -1,5 +1,23 @@
-import { Component, output, signal, ViewEncapsulation } from '@angular/core';
+import {
+	afterNextRender,
+	Component,
+	ElementRef,
+	inject,
+	output,
+	signal,
+	ViewEncapsulation,
+} from '@angular/core';
 import { DBButton, DBCard, DBStack, DBTooltip } from '@db-ux/ngx-core-components';
+
+// Roving tabindex: only one button of the toolbar is a tab stop, so Tab enters the toolbar
+// on the last focused button. A disabled button can not take the focus, the first enabled
+// one becomes the tab stop instead
+const setTabStop = (toolbar: HTMLElement, active?: EventTarget | null) => {
+	const buttons = Array.from(toolbar.querySelectorAll<HTMLButtonElement>('button'));
+	const enabled = buttons.filter((button) => !button.disabled);
+	const stop = enabled.find((button) => button === active) ?? enabled[0];
+	for (const button of buttons) button.tabIndex = button === stop ? 0 : -1;
+};
 
 @Component({
 	selector: 'app-action-bar-player',
@@ -15,8 +33,9 @@ import { DBButton, DBCard, DBStack, DBTooltip } from '@db-ux/ngx-core-components
 			elevationLevel="1"
 			spacing="none"
 			(keydown)="handleKeyDown($event)"
+			(focusin)="handleFocusIn($event)"
 		>
-			<db-stack direction="row" gap="none" className="action-bar-player-buttons">
+			<db-stack direction="row" gap="none" class="action-bar-player-buttons">
 				<db-button
 					type="button"
 					variant="ghost"
@@ -59,9 +78,20 @@ export class ActionBarPlayerComponent {
 
 	protected readonly playing = signal(false);
 
+	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+	constructor() {
+		afterNextRender(() => setTabStop(this.host.nativeElement));
+	}
+
 	protected toggle() {
 		this.playing.set(!this.playing());
 		this.playingChange.emit(this.playing());
+	}
+
+	// The focused button becomes the tab stop, whether reached by arrow key, Tab or click
+	protected handleFocusIn(event: FocusEvent) {
+		setTabStop(event.currentTarget as HTMLElement, event.target);
 	}
 
 	// Arrow keys, Home and End move the focus between the buttons of the toolbar

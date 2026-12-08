@@ -17,6 +17,7 @@ import './error-state-not-found.css';
 			<DBHeadingH2 visual-size="h5">Page not found</DBHeadingH2>
 			<DBParagraph>Sorry, we couldn’t find this page (error 404).</DBParagraph>
 		</DBTextGroup>
+		<!-- A link, because the action navigates to another page -->
 		<DBLink href="/" content="internal">Go to home</DBLink>
 	</DBStack>
 </template>

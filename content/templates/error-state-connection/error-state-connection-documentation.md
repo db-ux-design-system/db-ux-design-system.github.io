@@ -9,6 +9,10 @@ Error state for a lost server connection with an action to load again.
 
 Shown on the Error State page: [EN](../../pages/documentation/templates/error-state.mdx), [DE](../../pages/de/dokumentation/templates/error-state.mdx).
 
+## Contracts
+
+- `role="alert"` sits on the Text Group, not on the Stack: screen readers announce only heading and text, not the button label; keep it in all frameworks
+
 <!-- resource-bound:index:start -->
 ## Navigation
 

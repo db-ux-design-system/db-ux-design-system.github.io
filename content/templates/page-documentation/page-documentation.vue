@@ -52,11 +52,11 @@ const currentGuide = '/guides/expenses';
 				<DBControlPanelActions1>
 					<DBButton type="button" variant="ghost" icon="magnifying_glass" :no-text="true">
 						Search
-						<DBTooltip>Search</DBTooltip>
+						<DBTooltip variant="label">Search</DBTooltip>
 					</DBButton>
 					<DBButton type="button" variant="ghost" icon="person" :no-text="true">
 						Account
-						<DBTooltip>Account</DBTooltip>
+						<DBTooltip variant="label">Account</DBTooltip>
 					</DBButton>
 				</DBControlPanelActions1>
 			</template>
@@ -94,11 +94,11 @@ const currentGuide = '/guides/expenses';
 				<DBControlPanelActions1>
 					<DBButton type="button" variant="ghost" icon="magnifying_glass" :no-text="true">
 						Search
-						<DBTooltip>Search</DBTooltip>
+						<DBTooltip variant="label">Search</DBTooltip>
 					</DBButton>
 					<DBButton type="button" variant="ghost" icon="person" :no-text="true">
 						Account
-						<DBTooltip>Account</DBTooltip>
+						<DBTooltip variant="label">Account</DBTooltip>
 					</DBButton>
 				</DBControlPanelActions1>
 			</template>

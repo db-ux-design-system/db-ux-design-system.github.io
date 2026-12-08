@@ -17,7 +17,7 @@ import {
 	DBStack,
 	DBTooltip,
 } from '@db-ux/v-core-components';
-import AppFooter from './app-footer.vue';
+import PageContentFooter from './page-content-footer.vue';
 import FeatureCards from './feature-cards.vue';
 import './page-content.css';
 </script>
@@ -43,11 +43,11 @@ import './page-content.css';
 				<DBControlPanelActions1>
 					<DBButton type="button" variant="ghost" icon="magnifying_glass" :no-text="true">
 						Search
-						<DBTooltip>Search</DBTooltip>
+						<DBTooltip variant="label">Search</DBTooltip>
 					</DBButton>
 					<DBButton type="button" variant="ghost" icon="person" :no-text="true">
 						Account
-						<DBTooltip>Account</DBTooltip>
+						<DBTooltip variant="label">Account</DBTooltip>
 					</DBButton>
 				</DBControlPanelActions1>
 			</template>
@@ -76,11 +76,11 @@ import './page-content.css';
 				<DBControlPanelActions1>
 					<DBButton type="button" variant="ghost" icon="magnifying_glass" :no-text="true">
 						Search
-						<DBTooltip>Search</DBTooltip>
+						<DBTooltip variant="label">Search</DBTooltip>
 					</DBButton>
 					<DBButton type="button" variant="ghost" icon="person" :no-text="true">
 						Account
-						<DBTooltip>Account</DBTooltip>
+						<DBTooltip variant="label">Account</DBTooltip>
 					</DBButton>
 				</DBControlPanelActions1>
 			</template>
@@ -110,7 +110,7 @@ import './page-content.css';
 				</DBStack>
 			</DBSection>
 			<template #end-slot>
-				<AppFooter />
+				<PageContentFooter />
 			</template>
 		</DBShellContent>
 	</DBShell>

@@ -117,7 +117,7 @@ export default function FooterSocial() {
 										<DBLink
 											href={language.href}
 											lang={language.lang}
-											hrefLang={language.lang}
+											hreflang={language.lang}
 											aria-current={language.current ? 'true' : undefined}
 											showIcon={false}
 										>

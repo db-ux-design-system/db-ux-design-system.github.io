@@ -1,4 +1,4 @@
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, input, output, signal, type OnInit } from '@angular/core';
 import { DBButton, DBCard, DBStack, DBTooltip } from '@db-ux/ngx-core-components';
 
 type View = 'grid' | 'list';
@@ -28,17 +28,22 @@ type View = 'grid' | 'list';
 		</db-card>
 	`,
 })
-export class ViewSwitchComponent {
+export class ViewSwitchComponent implements OnInit {
 	/** View selected initially */
 	readonly view = input<View>('grid');
 	readonly viewChange = output<View>();
 
-	readonly selectedView = linkedSignal(() => this.view());
+	readonly selectedView = signal<View>('grid');
 
 	readonly views = [
 		{ value: 'grid', icon: 'grid', label: 'Grid view' },
 		{ value: 'list', icon: 'list', label: 'List view' },
 	] as const;
+
+	// Copies the initial view once, like React and Vue: later changes of the input do not reset the selection
+	ngOnInit() {
+		this.selectedView.set(this.view());
+	}
 
 	selectView(nextView: View) {
 		this.selectedView.set(nextView);

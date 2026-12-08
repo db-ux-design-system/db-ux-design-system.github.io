@@ -11,6 +11,7 @@ Shown on the Control Panel Actions page: [EN](../../pages/documentation/template
 ## Contracts
 
 - The start value comes from `data-mode` on the page or, without it, from the operating system. Keep this logic identical in all frameworks
+- The start value is read only in the browser, after the first render: React `useEffect`, Angular `afterNextRender`, Vue `onMounted`. Reading `document` or `window` earlier breaks server-side rendering
 
 <!-- resource-bound:index:start -->
 ## Navigation

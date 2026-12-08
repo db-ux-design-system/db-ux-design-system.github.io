@@ -7,27 +7,30 @@ type MenuLanguageProps = {
 	defaultLanguage?: string;
 	/** Opens the menu on the first render. */
 	defaultOpen?: boolean;
-	onChange?: (language: string) => void;
+	onLanguageChange?: (language: string) => void;
 };
 
 const languages = [
 	{ code: 'de', label: 'Deutsch' },
 	{ code: 'en', label: 'English' },
+	{ code: 'es', label: 'Español' },
+	{ code: 'fr', label: 'Français' },
+	{ code: 'it', label: 'Italiano' },
 ];
 
 export default function MenuLanguage({
 	defaultLanguage = 'en',
 	defaultOpen = false,
-	onChange,
+	onLanguageChange,
 }: MenuLanguageProps) {
 	const [open, setOpen] = useState(defaultOpen);
 	const [language, setLanguage] = useState(defaultLanguage);
 	const current = languages.find(({ code }) => code === language);
 
-	const select = (code: string) => {
+	const choose = (code: string) => {
 		setOpen(false);
 		setLanguage(code);
-		onChange?.(code);
+		onLanguageChange?.(code);
 	};
 
 	// Escape closes the menu and moves the focus back to the trigger
@@ -62,7 +65,7 @@ export default function MenuLanguage({
 							lang={code}
 							iconTrailing={code === language ? 'check' : undefined}
 							aria-current={code === language ? 'true' : undefined}
-							onClick={() => select(code)}
+							onClick={() => choose(code)}
 						>
 							{label}
 						</DBButton>

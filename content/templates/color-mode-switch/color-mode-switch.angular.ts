@@ -1,4 +1,4 @@
-import { Component, OnInit, output, signal } from '@angular/core';
+import { afterNextRender, Component, output, signal } from '@angular/core';
 import { DBButton, DBTooltip } from '@db-ux/ngx-core-components';
 
 type ColorMode = 'light' | 'dark';
@@ -22,18 +22,20 @@ type ColorMode = 'light' | 'dark';
 		</db-button>
 	`,
 })
-export class ColorModeSwitchComponent implements OnInit {
+export class ColorModeSwitchComponent {
 	readonly modeChange = output<ColorMode>();
 	readonly mode = signal<ColorMode>('light');
 
+	constructor() {
+		// Read the mode after rendering, the document is not available during server rendering
+		afterNextRender(() => this.mode.set(this.getInitialMode()));
+	}
+
 	/** Mode set on the page, otherwise the mode of the operating system */
-	ngOnInit() {
+	private getInitialMode(): ColorMode {
 		const mode = document.documentElement.dataset['mode'];
-		if (mode === 'light' || mode === 'dark') {
-			this.mode.set(mode);
-		} else {
-			this.mode.set(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-		}
+		if (mode === 'light' || mode === 'dark') return mode;
+		return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 	}
 
 	toggleMode() {

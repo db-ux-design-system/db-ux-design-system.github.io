@@ -67,7 +67,7 @@ import {
 										<db-link
 											[href]="language.href"
 											[attr.lang]="language.lang"
-											[attr.hreflang]="language.lang"
+											[hreflang]="language.lang"
 											[attr.aria-current]="language.current ? 'true' : null"
 											[showIcon]="false"
 											>{{ language.label }}</db-link

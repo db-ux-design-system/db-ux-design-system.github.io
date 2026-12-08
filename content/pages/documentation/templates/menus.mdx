@@ -31,12 +31,14 @@ import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
 - **Split**: Use it when one variant is the default and the others are needed less often
 - **Context**: Use it when an item, for example a file, has several actions that would take up too much space as buttons
 - **User**: Use it when the account of the signed-in person offers settings and sign out
-- **Language**: Use it when the interface is available in several languages
+- **Language**: Use it when the interface is available in three or more languages
 - **Notifications**: Use it when messages are collected in a panel instead of being shown on the page
 
 <DBSection spacing="small" width="auto">
 
 ## Variants
+
+The menus are built from Popover and Button, because the Menu component is still a concept. For the same reason, Split uses two Buttons instead of a Split Button.
 
 ### Action
 
@@ -65,6 +67,8 @@ The button shows the name of the signed-in person. Sign out sits at the end, sep
 ### Language
 
 The button shows the current language, which is also marked with a check icon in the menu. Each language is written in its own language. Depending on the space, the button can show only the globe icon, the language code or the full name.
+
+For two languages, the Language Button on the [Control Panel Actions](/documentation/templates/control-panel-actions) page is better suited. It switches with one click and needs no menu.
 
 <TemplateExample id="menu-language" />
 

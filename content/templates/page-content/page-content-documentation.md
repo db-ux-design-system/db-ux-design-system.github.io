@@ -11,7 +11,7 @@ Shown on the Page Layouts page: [EN](../../pages/documentation/templates/page-la
 
 Parts, imported by the entry file in all frameworks:
 
-- [app-footer](app-footer-documentation.md): the Footer in the End Slot
+- [page-content-footer](page-content-footer-documentation.md): the Footer in the End Slot
 - [feature-cards](feature-cards-documentation.md): the three feature Cards
 
 The Shell, the Control Panel and the Sub Navigation stay in the entry file, see [Several files per framework](../templates-documentation.md#several-files-per-framework).
@@ -20,6 +20,6 @@ The Shell, the Control Panel and the Sub Navigation stay in the entry file, see 
 ## Navigation
 
 - Parent directory [templates/](../templates-documentation.md)
-- Group [app-footer](app-footer-documentation.md) — Part of page-content: the Footer in the End Slot.
 - Group [feature-cards](feature-cards-documentation.md) — Part of page-content: the three feature Cards.
+- Group [page-content-footer](page-content-footer-documentation.md) — Part of page-content: the Footer in the End Slot.
 <!-- resource-bound:index:end -->

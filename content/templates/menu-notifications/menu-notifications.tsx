@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
 	DBButton,
 	DBHeadingH2,
@@ -49,6 +49,24 @@ const initialNotifications: NotificationItem[] = [
 	},
 ];
 
+const closeButtonId = (id: string) => `menu-notifications-close-${id}`;
+
+// After a dismiss the focus moves to the close button of the given notification, or to the
+// heading when none is left, instead of falling back to the page. tabindex -1 lets the heading
+// take the focus without adding it to the tab order
+const focusAfterDismiss = (panel: HTMLElement | null | undefined, nextId?: string) => {
+	const target = panel?.querySelector<HTMLElement>(nextId ? `#${closeButtonId(nextId)}` : 'h2');
+	if (target && !nextId) target.tabIndex = -1;
+	target?.focus();
+};
+
+// The next notification, or the previous one when the last one was dismissed
+const neighbourId = (items: NotificationItem[], id: string) => {
+	const index = items.findIndex((item) => item.id === id);
+	const rest = items.filter((item) => item.id !== id);
+	return rest[Math.min(index, rest.length - 1)]?.id;
+};
+
 export default function MenuNotifications({
 	defaultOpen = false,
 	onMarkAllAsRead,
@@ -56,8 +74,18 @@ export default function MenuNotifications({
 }: MenuNotificationsProps) {
 	const [open, setOpen] = useState(defaultOpen);
 	const [notifications, setNotifications] = useState(initialNotifications);
+	const panel = useRef<HTMLDivElement>(null);
+	// Set by a dismiss and handled after the re-render, when the dismissed item is gone
+	const pendingFocus = useRef<{ nextId?: string } | null>(null);
+
+	useEffect(() => {
+		if (!pendingFocus.current) return;
+		focusAfterDismiss(panel.current, pendingFocus.current.nextId);
+		pendingFocus.current = null;
+	}, [notifications]);
 
 	const dismiss = (id: string) => {
+		pendingFocus.current = { nextId: neighbourId(notifications, id) };
 		setNotifications(notifications.filter((item) => item.id !== id));
 	};
 
@@ -92,7 +120,7 @@ export default function MenuNotifications({
 				</DBButton>
 			}
 		>
-			<DBStack gap="small">
+			<DBStack ref={panel} gap="small">
 				<DBStack direction="row" gap="small" alignment="center" justifyContent="space-between">
 					<DBHeadingH2 visualSize="h6">Notifications</DBHeadingH2>
 					<DBButton type="button" variant="ghost" size="small" onClick={onMarkAllAsRead}>
@@ -109,6 +137,7 @@ export default function MenuNotifications({
 						headline={item.headline}
 						ariaLive="off"
 						closeable
+						closeButtonId={closeButtonId(item.id)}
 						closeButtonText={`Dismiss: ${item.headline}`}
 						onClose={() => dismiss(item.id)}
 					>

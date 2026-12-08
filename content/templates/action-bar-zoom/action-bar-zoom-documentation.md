@@ -9,6 +9,11 @@ Action bar for zooming in 25 % steps from 50 % to 200 %; the value is a text but
 
 Shown on the Action Bar page: [EN](../../pages/documentation/templates/action-bar.mdx), [DE](../../pages/de/dokumentation/templates/action-bar.mdx).
 
+## Contracts
+
+- Keyboard: one tab stop for the whole toolbar (roving tabindex, see [Rules for the code](../templates-documentation.md#rules-for-the-code)), including the value button between Zoom out and Zoom in
+- At 50 % and 200 % the limit button gets `aria-disabled`, not `disabled`: it stays focusable and can remain the tab stop. With `disabled` the first enabled button would take over the tab stop
+
 <!-- resource-bound:index:start -->
 ## Navigation
 

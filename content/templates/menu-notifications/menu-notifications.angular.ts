@@ -1,4 +1,14 @@
-import { Component, input, output, signal, type OnInit } from '@angular/core';
+import {
+	afterNextRender,
+	Component,
+	ElementRef,
+	inject,
+	Injector,
+	input,
+	output,
+	signal,
+	type OnInit,
+} from '@angular/core';
 import {
 	DBButton,
 	DBHeadingH2,
@@ -15,6 +25,24 @@ type NotificationItem = {
 	headline: string;
 	text: string;
 	action?: string;
+};
+
+const closeButtonId = (id: string) => `menu-notifications-close-${id}`;
+
+// After a dismiss the focus moves to the close button of the given notification, or to the
+// heading when none is left, instead of falling back to the page. tabindex -1 lets the heading
+// take the focus without adding it to the tab order
+const focusAfterDismiss = (panel: HTMLElement | null | undefined, nextId?: string) => {
+	const target = panel?.querySelector<HTMLElement>(nextId ? `#${closeButtonId(nextId)}` : 'h2');
+	if (target && !nextId) target.tabIndex = -1;
+	target?.focus();
+};
+
+// The next notification, or the previous one when the last one was dismissed
+const neighbourId = (items: NotificationItem[], id: string) => {
+	const index = items.findIndex((item) => item.id === id);
+	const rest = items.filter((item) => item.id !== id);
+	return rest[Math.min(index, rest.length - 1)]?.id;
 };
 
 @Component({
@@ -57,6 +85,7 @@ type NotificationItem = {
 						[headline]="item.headline"
 						ariaLive="off"
 						[closeable]="true"
+						[closeButtonId]="closeButtonId(item.id)"
 						[closeButtonText]="'Dismiss: ' + item.headline"
 						(close)="dismiss(item.id)"
 					>
@@ -111,12 +140,20 @@ export class MenuNotificationsComponent implements OnInit {
 		},
 	]);
 
+	protected readonly closeButtonId = closeButtonId;
+	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+	private readonly injector = inject(Injector);
+
 	ngOnInit() {
 		this.open.set(this.defaultOpen());
 	}
 
 	protected dismiss(id: string) {
+		const nextId = neighbourId(this.notifications(), id);
 		this.notifications.update((items) => items.filter((item) => item.id !== id));
+		afterNextRender(() => focusAfterDismiss(this.host.nativeElement, nextId), {
+			injector: this.injector,
+		});
 	}
 
 	// Escape closes the panel and moves the focus back to the trigger

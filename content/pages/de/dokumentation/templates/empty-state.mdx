@@ -14,6 +14,7 @@ previewTemplate: 'empty-state-files'
 
 import { DBSection } from '@db-ux/react-core-components';
 import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
 import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
 
 - **Files**: Eine Liste oder Übersicht ohne Elemente darstellen
@@ -38,5 +39,32 @@ import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
 ## FAQ
 
 <QuestionForm componentName="Empty State" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Error State',
+			description:
+				'Meldung für einen Bereich oder eine Seite, die ihren Inhalt wegen eines Fehlers nicht zeigen kann',
+			url: '/de/dokumentation/templates/error-state',
+		},
+		{
+			title: 'Text Group',
+			description: 'Stapelt mehrere Textblöcke mit automatischem Abstand',
+			url: '/de/dokumentation/komponenten/text-group',
+		},
+		{
+			title: 'Button',
+			description: 'Bietet den nächsten Schritt an, z. B. das erste Element anzulegen',
+			url: '/de/dokumentation/komponenten/button',
+		},
+	]}
+/>
 
 </DBSection>
