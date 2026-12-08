@@ -21,6 +21,8 @@ import {
 	type TemplateFile,
 } from '@content/templates/sources';
 import { codeTheme, dbUxDarkCodeTransformer } from '@template/integrations/shiki-transformer.mjs';
+import { withBasePath } from '@template/utils/base-path';
+import { nextTemplateExampleId } from './template-example.id';
 import './TemplateExample.css';
 
 interface Props {
@@ -36,6 +38,10 @@ const isDE = Astro.url.pathname.startsWith('/de/');
 const t = isDE
 	? {
 			preview: `Vorschau: ${meta.title}`,
+			newTabHint: '(öffnet in neuem Tab)',
+			copyFailed: 'Kopieren fehlgeschlagen',
+			htmlNote:
+				'Erzeugt aus dem React-Beispiel. Verknüpfungen, die DB UX Komponenten erst im Browser setzen, fehlen hier, z. B. aria-describedby für Tooltips. Ergänze sie selbst oder verwende die Komponenten eines Frameworks.',
 			desktop: 'Desktop',
 			mobile: 'Mobile',
 			viewport: 'Ansicht',
@@ -55,6 +61,10 @@ const t = isDE
 		}
 	: {
 			preview: `Preview: ${meta.title}`,
+			newTabHint: '(opens in new tab)',
+			copyFailed: 'Copying failed',
+			htmlNote:
+				'Generated from the React example. Links that DB UX components set only in the browser are missing here, e.g. aria-describedby for tooltips. Add them yourself or use the components of a framework.',
 			desktop: 'Desktop',
 			mobile: 'Mobile',
 			viewport: 'Viewport',
@@ -118,9 +128,9 @@ const frameworks = await Promise.all(
 		})),
 );
 
-const src = `/template-preview/${id}`;
-// Unique per page, a template can be embedded more than once.
-const uid = `template-${id}`;
+const src = withBasePath(`/template-preview/${id}`);
+// Unique per page even when a template is embedded more than once
+const uid = nextTemplateExampleId(id);
 ---
 
 <figure
@@ -129,6 +139,7 @@ const uid = `template-${id}`;
 	data-kind={meta.kind}
 	data-height={meta.height ?? (meta.kind === 'page' ? 800 : 0)}
 >
+	<figcaption data-visually-hidden="true">{meta.title}</figcaption>
 	<DBCard spacing="none" className="template-example-card">
 		<div class="template-example-toolbar" data-density="functional">
 			<div class="template-example-viewports" role="group" aria-label={t.viewport}>
@@ -147,11 +158,20 @@ const uid = `template-${id}`;
 						target="_blank"
 						rel="noopener noreferrer"
 						data-content="external"
+						aria-label={`${t.figma}: ${meta.title} ${t.newTabHint}`}
 					>
 						{t.figma}
 					</a>
 				)}
-				<a class="db-link" href={src} target="_blank" data-content="external">
+				{/* The labels name the template, the same link texts repeat for every example.
+				    They start with the visible text, so voice control still matches it. */}
+				<a
+					class="db-link"
+					href={src}
+					target="_blank"
+					data-content="external"
+					aria-label={`${t.newTab}: ${meta.title} ${t.newTabHint}`}
+				>
 					{t.newTab}
 				</a>
 			</div>
@@ -170,6 +190,7 @@ const uid = `template-${id}`;
 		data-template-id={id}
 		data-copy-label={t.copy}
 		data-copied-label={t.copied}
+		data-copy-failed-label={t.copyFailed}
 		data-downloaded-label={t.downloaded}
 	>
 		<div class="template-code-header" data-density="functional">
@@ -267,6 +288,10 @@ const uid = `template-${id}`;
 						aria-label={`${t.code} (${framework.label}, ${file.name})`}
 						hidden={index !== 0 || fileIndex !== 0}
 					>
+						{/* The HTML is rendered without running effects, so runtime wiring is missing */}
+						{framework.key === 'html' && fileIndex === 0 && (
+							<p class="template-code-note">{t.htmlNote}</p>
+						)}
 						<Fragment set:html={file.html} />
 					</div>
 				)),

@@ -22,10 +22,12 @@ export function getStaticPaths() {
 const { id } = Astro.params;
 const meta = templateExamples[id];
 // Component and section templates: `height` is the minimum height including the stage
-// padding (2 × 48 px for components, none for sections), e.g. room for an open menu.
-const stagePadding = meta.kind === 'component' ? 96 : 0;
+// padding, e.g. room for an open menu. Components have the block padding of preview.css
+// (--db-spacing-fixed-2xl on both sides), sections none; the token keeps both in sync.
 const minHeight = meta.height
-	? `min-block-size: ${Math.max(0, meta.height - stagePadding)}px`
+	? meta.kind === 'component'
+		? `min-block-size: max(0px, calc(${meta.height}px - 2 * var(--db-spacing-fixed-2xl)))`
+		: `min-block-size: ${meta.height}px`
 	: undefined;
 ---
 
@@ -48,11 +50,12 @@ const minHeight = meta.height
 			<TemplateRenderer client:load id={id} previewProps={meta.previewProps} />
 		)}
 		{meta.kind === 'section' && (
-			<div class="template-preview-stage" data-kind="section">
+			// main like for components: the preview document needs one main landmark
+			<main class="template-preview-stage" data-kind="section">
 				<div class="template-preview-content" data-template-preview-content style={minHeight}>
 					<TemplateRenderer client:load id={id} previewProps={meta.previewProps} />
 				</div>
-			</div>
+			</main>
 		)}
 		{meta.kind === 'component' && (
 			<main class="template-preview-stage" data-kind="component">

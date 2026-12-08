@@ -1,7 +1,10 @@
 /* Same width as the other visuals of the page (TemplatePreviewVisual) */
 .design-code-visual {
 	container-type: inline-size;
-	inline-size: min(100%, var(--template-visual-max-width, 538px));
+	inline-size: min(
+		100%,
+		var(--template-visual-max-width, var(--template-visual-default-max-width))
+	);
 	margin-inline: auto;
 
 	/* Virtual width of the composition: preview and code at the size of the documentation */

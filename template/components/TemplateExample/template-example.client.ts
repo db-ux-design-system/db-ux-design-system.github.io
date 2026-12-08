@@ -223,19 +223,35 @@ function selectFile(select: HTMLSelectElement): void {
 	if (root && framework) showFile(root, framework, select.value);
 }
 
-/** Announces a short confirmation and shows it on the button for 2 s. */
-function confirm(root: HTMLElement, button: HTMLElement, label: string, icon: string): void {
+const confirmationTimers = new WeakMap<HTMLElement, number>();
+
+/** Announces a short message in the status region and clears it after 2 s. */
+function announce(root: HTMLElement, message: string): void {
 	const status = root.querySelector('.template-code-status');
-	const text = button.textContent ?? '';
-	const previousIcon = button.dataset.icon ?? '';
+	if (!status) return;
+	status.textContent = message;
+	window.setTimeout(() => {
+		if (status.textContent === message) status.textContent = '';
+	}, 2000);
+}
+
+/** Announces a short confirmation and shows it on the button for 2 s. */
+function showConfirmation(root: HTMLElement, button: HTMLElement, label: string): void {
+	// The original label and icon are stored once, so a second click within the 2 s does
+	// not take over the confirmation as the label to restore.
+	button.dataset.label ??= button.textContent ?? '';
+	button.dataset.restoreIcon ??= button.dataset.icon ?? '';
 	button.textContent = label;
 	button.dataset.icon = 'check';
-	if (status) status.textContent = label;
-	window.setTimeout(() => {
-		button.textContent = text;
-		button.dataset.icon = previousIcon || icon;
-		if (status) status.textContent = '';
-	}, 2000);
+	announce(root, label);
+	window.clearTimeout(confirmationTimers.get(button));
+	confirmationTimers.set(
+		button,
+		window.setTimeout(() => {
+			button.textContent = button.dataset.label ?? '';
+			button.dataset.icon = button.dataset.restoreIcon ?? '';
+		}, 2000),
+	);
 }
 
 async function copyCode(button: HTMLElement): Promise<void> {
@@ -245,9 +261,11 @@ async function copyCode(button: HTMLElement): Promise<void> {
 	try {
 		await navigator.clipboard.writeText(code);
 	} catch {
+		// Without the message, users would not know that nothing was copied
+		announce(root, root.dataset.copyFailedLabel ?? '');
 		return;
 	}
-	confirm(root, button, root.dataset.copiedLabel ?? '', 'copy');
+	showConfirmation(root, button, root.dataset.copiedLabel ?? '');
 }
 
 function save(blob: Blob, name: string): void {
@@ -295,7 +313,7 @@ function download(root: HTMLElement, scope: 'file' | 'all'): void {
 			save(createZip(entries), `${id}-${framework}.zip`),
 		);
 	}
-	if (trigger) confirm(root, trigger, root.dataset.downloadedLabel ?? '', 'download');
+	if (trigger) showConfirmation(root, trigger, root.dataset.downloadedLabel ?? '');
 }
 
 function onClick(event: MouseEvent): void {
@@ -358,6 +376,14 @@ function onKeyDown(event: KeyboardEvent): void {
 	trigger.focus();
 }
 
+// The download menu also closes when the focus leaves it, e.g. with Tab
+function onFocusOut(event: FocusEvent): void {
+	const download = (event.target as HTMLElement | null)?.closest('.template-code-download');
+	if (!download || download.contains(event.relatedTarget as Node | null)) return;
+	const root = download.closest('.template-code');
+	if (root) setDownloadMenu(root, false);
+}
+
 let started = false;
 
 export function initTemplateExamples(): void {
@@ -366,6 +392,7 @@ export function initTemplateExamples(): void {
 	document.addEventListener('click', onClick);
 	document.addEventListener('change', onChange);
 	document.addEventListener('keydown', onKeyDown);
+	document.addEventListener('focusout', onFocusOut);
 	const scan = () =>
 		document.querySelectorAll<HTMLElement>('[data-template-example]').forEach((root) => {
 			setupPreview(root);
@@ -376,6 +403,16 @@ export function initTemplateExamples(): void {
 			}
 		});
 	// The Shell mounts the content after this script ran, and the ClientRouter swaps it.
-	new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+	// Mutations come in bursts (tooltips, popovers, Shell), so they are scanned at most once
+	// per frame instead of once per mutation batch.
+	let scheduled = false;
+	new MutationObserver(() => {
+		if (scheduled) return;
+		scheduled = true;
+		window.requestAnimationFrame(() => {
+			scheduled = false;
+			scan();
+		});
+	}).observe(document.body, { childList: true, subtree: true });
 	scan();
 }

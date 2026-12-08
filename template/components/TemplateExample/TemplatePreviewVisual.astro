@@ -6,25 +6,38 @@
  * and its controls must not become tab stops on the page.
  */
 import { templateExamples } from '@content/templates/registry';
+import { withBasePath } from '@template/utils/base-path';
 import './TemplatePreviewVisual.css';
 
-interface Props {
+type Base = {
 	/** Folder name below content/templates. */
 	id: string;
-	/** Accessible name of the picture. Not needed when `decorative` is set. */
-	label?: string;
-	/**
-	 * Hides the picture from assistive technology, e.g. inside a teaser card whose title
-	 * already names the template.
-	 */
-	decorative?: boolean;
 	/**
 	 * Virtual viewport of the preview. `desktop` is 1280 × 800 px for pages and sections.
 	 * `component` is 640 × 400 px, so a single element is shown twice as large. Defaults to
 	 * `component` for examples of kind `component`, otherwise `desktop`.
 	 */
 	viewport?: 'desktop' | 'component';
-}
+};
+
+// Either an accessible name or decorative: a picture without a name would be announced as
+// an unnamed image.
+type Props = Base &
+	(
+		| {
+				/** Accessible name of the picture. */
+				label: string;
+				decorative?: false;
+		  }
+		| {
+				label?: never;
+				/**
+				 * Hides the picture from assistive technology, e.g. inside a teaser card whose
+				 * title already names the template.
+				 */
+				decorative: true;
+		  }
+	);
 
 const { id, label = '', decorative = false } = Astro.props;
 const meta = templateExamples[id];
@@ -37,6 +50,11 @@ const a11y: astroHTML.JSX.HTMLAttributes = decorative
 
 <div class="template-preview-visual" data-viewport={viewport} data-kind={meta.kind} {...a11y}>
 	<div class="template-preview-visual-frame" inert>
-		<iframe src={`/template-preview/${id}`} title={label} loading="lazy" tabindex="-1"></iframe>
+		<iframe
+			src={withBasePath(`/template-preview/${id}`)}
+			title={label}
+			loading="lazy"
+			tabindex="-1"
+		></iframe>
 	</div>
 </div>

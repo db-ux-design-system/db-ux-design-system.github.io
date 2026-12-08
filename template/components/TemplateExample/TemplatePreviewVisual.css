@@ -1,3 +1,9 @@
+/* Default max width of the template visuals, shared with DesignCodeVisual.css (it renders a
+   TemplatePreviewVisual, so this file is always loaded with it) */
+:root {
+	--template-visual-default-max-width: 538px;
+}
+
 .template-preview-visual {
 	inline-size: 100%;
 
@@ -14,7 +20,10 @@
 	   template stays visible at every size. Max width as on the Templates product page,
 	   set --template-visual-max-width: none to fill the available space. */
 	container-type: inline-size;
-	inline-size: min(100%, var(--template-visual-max-width, 538px));
+	inline-size: min(
+		100%,
+		var(--template-visual-max-width, var(--template-visual-default-max-width))
+	);
 	aspect-ratio: 16 / 10;
 	margin-inline: auto;
 	overflow: hidden;
