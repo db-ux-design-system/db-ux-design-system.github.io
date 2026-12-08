@@ -53,9 +53,7 @@ const NavItem = ({
 	// The lock sits in the end slot, which is outside the link and hidden from
 	// assistive technology (DBIcon is aria-hidden). The link carries the hint as
 	// visually hidden text, so it is part of the accessible name.
-	const lockIcon = isProtected ? (
-		<DBIcon icon="lock_closed" style={{ fontSize: '0.75em' }} />
-	) : null;
+	const lockIcon = isProtected ? <DBIcon icon="lock_closed" /> : null;
 	const protectedHint = isProtected ? (
 		<span className="db-visually-hidden">
 			{language === 'de' ? ' (Geschützter Inhalt)' : ' (Protected content)'}

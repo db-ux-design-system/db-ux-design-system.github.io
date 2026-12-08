@@ -252,6 +252,15 @@
 	gap: var(--db-spacing-fixed-xs);
 }
 
+/* Base inset of the item end slot: inline padding and transparent border of
+   the row, so end slot content lines up with the chevrons. The library sets
+   an inset only in the vertical desktop control panel, in the mobile drawer
+   the end slot touches the row edge. */
+.db-control-panel-navigation[data-variant='drilldown']
+	.db-control-panel-navigation-item-end-slot-container {
+	inset-inline-end: calc(var(--db-spacing-fixed-sm) + var(--db-border-width-3xs));
+}
+
 .db-control-panel-navigation:not([data-variant='tree'])
 	:is(menu, ul):has(> .db-control-panel-navigation-item-group)
 	> .db-control-panel-navigation-item
