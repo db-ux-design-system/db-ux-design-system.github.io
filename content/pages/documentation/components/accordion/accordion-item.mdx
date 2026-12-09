@@ -67,18 +67,18 @@ Users decide by the header whether to open an item. The content therefore has to
 
 ### Unavailable items
 
-An accordion item cannot be disabled reliably. The header has no native disabled state, and the keyboard, find in page and `behavior` set to `single` still open the item.
+`disabled` prevents an item from being opened. The header stays focusable but is shown dimmed, the content stays hidden.
 
 <div className="guideline-examples">
 	<GuidelineExample
 		variant="do"
 		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1435&embed-host=share"
-		description="Leave out an unavailable item or state the reason in its content."
+		description="For a disabled item, state the reason next to the accordion, for example with an infotext."
 	/>
 	<GuidelineExample
 		variant="dont"
 		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1490&embed-host=share"
-		description="Don't lock an item with `disabled`. The keyboard and find in page still open it, and the reason stays unclear."
+		description="Don't disable an item without a hint on the reason. The content can't be opened, and users don't learn why."
 	/>
 </div>
 
@@ -122,6 +122,11 @@ An accordion item cannot be disabled reliably. The header has no native disabled
 			title: 'Accordion Item Header',
 			description: 'Header of an accordion item with text, icons and slots',
 			url: '/documentation/components/accordion/accordion-item-header',
+		},
+		{
+			title: 'Infotext',
+			description: 'Compact supporting information or guidance directly in the interface',
+			url: '/documentation/components/infotext',
 		},
 	]}
 />

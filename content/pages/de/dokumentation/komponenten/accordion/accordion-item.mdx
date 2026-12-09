@@ -67,18 +67,18 @@ Nutzer:innen entscheiden anhand des Headers, ob sie ein Item öffnen. Der Inhalt
 
 ### Nicht verfügbare Items
 
-Ein Accordion Item lässt sich nicht zuverlässig deaktivieren. Der Header hat keinen nativen deaktivierten Zustand, Tastatur, Suche auf der Seite und `behavior` mit dem Wert `single` öffnen das Item trotzdem.
+`disabled` verhindert, dass ein Item geöffnet wird. Der Header bleibt fokussierbar, wird aber abgeblendet dargestellt, der Inhalt bleibt verborgen.
 
 <div className="guideline-examples">
 	<GuidelineExample
 		variant="do"
 		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1435&embed-host=share"
-		description="Lass ein nicht verfügbares Item weg oder nenne im Inhalt den Grund."
+		description="Nenne bei einem deaktivierten Item den Grund neben dem Accordion, etwa mit einem Infotext."
 	/>
 	<GuidelineExample
 		variant="dont"
 		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1490&embed-host=share"
-		description="Sperre ein Item nicht über `disabled`. Tastatur und Suche auf der Seite öffnen es trotzdem, und der Grund bleibt unklar."
+		description="Deaktiviere ein Item nicht ohne Hinweis auf den Grund. Der Inhalt lässt sich nicht öffnen, und Nutzer:innen erfahren nicht, warum."
 	/>
 </div>
 
@@ -122,6 +122,11 @@ Ein Accordion Item lässt sich nicht zuverlässig deaktivieren. Der Header hat k
 			title: 'Accordion Item Header',
 			description: 'Header eines Accordion Items mit Text, Icons und Slots',
 			url: '/de/dokumentation/komponenten/accordion/accordion-item-header',
+		},
+		{
+			title: 'Infotext',
+			description: 'Kompakte unterstützende Information oder Hinweise direkt im Interface',
+			url: '/de/dokumentation/komponenten/infotext',
 		},
 	]}
 />
