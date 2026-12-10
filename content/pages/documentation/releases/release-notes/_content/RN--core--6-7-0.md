@@ -15,7 +15,7 @@ date: '2026-12-10'
 #### Deprecated
 
 - Accordion Item: The previous header implementation is deprecated and will be removed in one of the next major releases.
-  - Design: Use the new Accordion Items instead.
+  - Design: You can keep using existing instances. Switch to the new Accordion Items if future updates are relevant to you.
   - Development: Use the new `header` slot instead of `headline` and `headlinePlain`.
 
 ### Development
