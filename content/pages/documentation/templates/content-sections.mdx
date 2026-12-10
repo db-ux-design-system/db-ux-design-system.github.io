@@ -1,0 +1,118 @@
+---
+order: 8
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Content Sections'
+title: 'Content Sections'
+description: 'Sections and blocks for editorial pages that combine headings, texts, visuals and actions in recurring arrangements.'
+align: start
+toc: true
+keywords:
+  [
+    'content section',
+    'hero',
+    'stage',
+    'teaser',
+    'banner',
+    'article',
+    'call to action',
+    'cta',
+    'card section',
+  ]
+previewTemplate: 'hero'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+
+- **Hero**: Use it at the top of a page to name the topic and the main action
+- **Content Section**: Use it to present several topics with a text and a visual each
+- **Content Banner**: Use it to highlight a single topic or offer within a page
+- **Card Section**: Use it to link to related pages with a short description each
+- **Article Card**: Use it to preview an article in a list or an overview
+- **Call to Action**: Use it to move people toward one specific action at the end of a page
+
+<DBSection spacing="small" width="auto">
+
+## Variants
+
+### Hero – Start Page
+
+The start page uses a centered Hero with the main heading of the page and up to two actions.
+
+<TemplateExample id="hero" />
+
+### Hero – Subpage
+
+Subpages use a start-aligned Hero, so the heading lines up with the content below it.
+
+<TemplateExample id="hero-subpage" />
+
+### Content Section
+
+A section heading followed by rows of text and visual. Each row can be flipped, so text and visual alternate from row to row. On mobile, the text always comes first.
+
+<TemplateExample id="content-section" />
+
+### Content Banner
+
+A single topic with text and visual in a Card. The `flip` property moves the visual to the start. On mobile, the visual sits on top.
+
+<TemplateExample id="content-banner" />
+
+### Card Section
+
+A section heading followed by a list of Cards. The list shows as many columns as fit and stacks to one column on mobile.
+
+<TemplateExample id="card-section" />
+
+### Article Card
+
+A Card with a visual, a category Tag, heading, description, date and author.
+
+<TemplateExample id="article-card" />
+
+### Call to Action
+
+A centered heading with a primary and a secondary action in a Card.
+
+<TemplateExample id="cta" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Content Sections" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Section',
+			description: 'Container that sets spacing and maximum width of a content area',
+			url: '/documentation/components/section',
+		},
+		{
+			title: 'Card',
+			description: 'Container that groups related content',
+			url: '/documentation/components/card',
+		},
+		{
+			title: 'Stack',
+			description: 'Layout component for arranging elements in a vertical or horizontal flow',
+			url: '/documentation/components/stack',
+		},
+	]}
+/>
+
+</DBSection>

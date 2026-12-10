@@ -47,8 +47,8 @@ const {
 // the same name they land on. Localised here because the labels are not props.
 const openPageLabel = (title: string) => (isDE ? `Seite ${title} öffnen` : `Open ${title} page`);
 
-// The three available packages, each full width (columns 1). Patterns and Templates follow
-// below as a two-column block, because they are not available yet.
+// The available packages, each full width (columns 1). Patterns follows below with the same
+// layout, marked as not available yet.
 const availableTeasers = [
 	{
 		title: foundationTitle,
@@ -77,6 +77,15 @@ const availableTeasers = [
 		imageWidth: '25' as const,
 		ariaLabel: openPageLabel(extensionsTitle),
 	},
+	{
+		title: templatesTitle,
+		description: templatesText,
+		url: localizeHref('products-and-services/templates'),
+		visual: 'templates' as const,
+		imagePosition: 'right' as const,
+		imageWidth: '25' as const,
+		ariaLabel: openPageLabel(templatesTitle),
+	},
 ];
 
 const comingSoonTeasers = [
@@ -85,18 +94,9 @@ const comingSoonTeasers = [
 		description: patternsText,
 		visual: 'patterns' as const,
 		imagePosition: 'right' as const,
-		imageWidth: '33' as const,
+		imageWidth: '25' as const,
 		disabled: true,
 		ariaLabel: `${patternsTitle} – ${comingSoonLabel}`,
-	},
-	{
-		title: templatesTitle,
-		description: templatesText,
-		visual: 'templates' as const,
-		imagePosition: 'right' as const,
-		imageWidth: '33' as const,
-		disabled: true,
-		ariaLabel: `${templatesTitle} – ${comingSoonLabel}`,
 	},
 ];
 ---
@@ -110,6 +110,6 @@ const comingSoonTeasers = [
 	<SectionTitle title={sectionTitle} description={sectionDescription} />
 	<DBStack gap="large">
 		<TeaserCard teasers={availableTeasers} columns={1} spacing="large" headlineLevel={3} />
-		<TeaserCard teasers={comingSoonTeasers} columns={2} spacing="large" headlineLevel={3} />
+		<TeaserCard teasers={comingSoonTeasers} columns={1} spacing="large" headlineLevel={3} />
 	</DBStack>
 </DBSection>
