@@ -1,0 +1,132 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Header Cell'
+title: 'Table Header Cell'
+description: 'The table header cell holds the title of a column or row. It defines the meaning of the related data cells for users and assistive technologies.'
+shortDescription: 'Cell that holds the title of a column or row.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 7
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Name a column or a row
+- Emphasize sub header cells (None, Weak, Strong)
+- Align with the content of the column
+- Hold additional elements in the children slot, e.g. a Checkbox or a sort control
+
+<DBSection spacing="small" width="auto">
+
+## Guidelines
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Header Alignment
+
+Align the header cell the same way as the data cells in its column. This keeps title and values visually connected.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-154&embed-host=share"
+		description="Align the header cell with the content of its column, e.g. End for numbers."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-157&embed-host=share"
+		description="Don't align the header and data cells of a column differently. The relation between title and values gets lost."
+	/>
+</div>
+
+### Sub Header Emphasis
+
+The emphasis visually distinguishes sub header cells from the main header. It has no semantic meaning, so use one emphasis consistently within a table.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-161&embed-host=share"
+		description="Use the same emphasis for all sub header cells of a table."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-164&embed-host=share"
+		description="Don't mix Weak and Strong in the same sub header row. The difference suggests a hierarchy that doesn't exist."
+	/>
+</div>
+
+### Sorting
+
+The table doesn't sort data by itself. To make a column sortable, implement the sorting and place the sort control in the children slot of the header cell.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4023-9&embed-host=share"
+		description="Place the sort control in the header cell and show the current sort direction."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4023-12&embed-host=share"
+		description="Don't hide the sort direction. Users can't tell how the data is ordered."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Show all Guidelines" expandedText="Hide some Guidelines" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Examples
+
+### Sub Header Emphasis
+
+Sub header cells are available in three emphasis levels. The Zebra variant supports None and Strong only, because Weak can't be distinguished from the gray zebra rows.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-168&embed-host=share"
+		description="None: The default without additional emphasis."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-171&embed-host=share"
+		description="Weak: A subtle background separates the sub header."
+	/>
+</div>
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-174&embed-host=share"
+		description="Strong: A strong background clearly separates the sub header."
+	/>
+</div>
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Development
+
+<ComponentCode
+	storybookOverview="components-dbtable-overview"
+	storybookAnchor="dbtableheadercell"
+/>
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Header Cell" />
+</DBSection>

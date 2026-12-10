@@ -1,0 +1,81 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Footer'
+title: 'Table Footer'
+description: 'The table footer forms the lower area of the table and holds summary rows, e.g. totals. It follows the table body and is optional.'
+shortDescription: 'Area that holds summary rows, e.g. totals.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 6
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Show totals or summaries of the columns
+- Separate summary rows from data rows
+
+<DBSection spacing="small" width="auto">
+
+## Guidelines
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Footer Content
+
+The table footer is meant for rows that summarize the data in the table body. Place Pagination below the table, not in the footer.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-144&embed-host=share"
+		description="Use the table footer for totals or summaries of the columns above."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-147&embed-host=share"
+		description="Don't place regular data rows in the table footer. Assistive technologies treat them as a summary, not as data."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Show all Guidelines" expandedText="Hide some Guidelines" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Development
+
+<ComponentCode storybookOverview="components-dbtable-overview" storybookAnchor="dbtablefooter" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Footer" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Pagination',
+			description: 'Navigation control for moving between the pages of a split data set',
+			url: '/documentation/components/pagination/pagination',
+		},
+	]}
+/>
+</DBSection>

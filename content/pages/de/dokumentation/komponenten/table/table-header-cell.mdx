@@ -1,0 +1,132 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Header Cell'
+title: 'Table Header Cell'
+description: 'Die Table Header Cell enthält den Titel einer Spalte oder Zeile. Sie legt für Nutzende und Assistenztechnologien die Bedeutung der zugehörigen Data Cells fest.'
+shortDescription: 'Zelle mit dem Titel einer Spalte oder Zeile.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 7
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Spalte oder Zeile benennen
+- Sub-Header-Zellen hervorheben (None, Weak, Strong)
+- Am Inhalt der Spalte ausrichten
+- Ergänzende Elemente im Children Slot aufnehmen, z. B. eine Checkbox oder ein Sortier-Element
+
+<DBSection spacing="small" width="auto">
+
+## Richtlinien
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Ausrichtung des Headers
+
+Richte die Header Cell genauso aus wie die Data Cells ihrer Spalte. So bleiben Titel und Werte optisch verbunden.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-154&embed-host=share"
+		description="Richte die Header Cell am Inhalt ihrer Spalte aus, z. B. End für Zahlen."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-157&embed-host=share"
+		description="Richte Header und Data Cells einer Spalte nicht unterschiedlich aus. Der Bezug zwischen Titel und Werten geht sonst verloren."
+	/>
+</div>
+
+### Hervorhebung des Sub Headers
+
+Die Hervorhebung unterscheidet Sub-Header-Zellen optisch von der Hauptkopfzeile. Sie hat keine semantische Bedeutung, verwende daher innerhalb einer Table eine einheitliche Hervorhebung.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-161&embed-host=share"
+		description="Verwende für alle Sub-Header-Zellen einer Table dieselbe Hervorhebung."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-164&embed-host=share"
+		description="Mische Weak und Strong nicht in derselben Sub-Header-Zeile. Der Unterschied suggeriert eine Hierarchie, die es nicht gibt."
+	/>
+</div>
+
+### Sortierung
+
+Die Table sortiert Daten nicht selbst. Um eine Spalte sortierbar zu machen, implementiere die Sortierung und platziere das Sortier-Element im Children Slot der Header Cell.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4023-9&embed-host=share"
+		description="Platziere das Sortier-Element in der Header Cell und zeige die aktuelle Sortierrichtung an."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4023-12&embed-host=share"
+		description="Verstecke die Sortierrichtung nicht. Nutzende erkennen sonst nicht, wie die Daten sortiert sind."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Beispiele
+
+### Hervorhebung des Sub Headers
+
+Sub-Header-Zellen gibt es in drei Stufen der Hervorhebung. Die Variante Zebra unterstützt nur None und Strong, weil sich Weak nicht von den grauen Zebra-Zeilen abhebt.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-168&embed-host=share"
+		description="None: Der Standard ohne zusätzliche Hervorhebung."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-171&embed-host=share"
+		description="Weak: Ein dezenter Hintergrund setzt den Sub Header ab."
+	/>
+</div>
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-174&embed-host=share"
+		description="Strong: Ein kräftiger Hintergrund setzt den Sub Header deutlich ab."
+	/>
+</div>
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Entwicklung
+
+<ComponentCode
+	storybookOverview="components-dbtable-overview"
+	storybookAnchor="dbtableheadercell"
+/>
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Header Cell" />
+</DBSection>

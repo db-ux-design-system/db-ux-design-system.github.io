@@ -1,0 +1,66 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Body'
+title: 'Table Body'
+description: 'Der Table Body enthält die Zeilen mit den eigentlichen Daten. Er liegt zwischen Table Head und dem optionalen Table Footer.'
+shortDescription: 'Bereich mit den Datenzeilen der Table.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 4
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Datenzeilen der Table aufnehmen
+- Daten von Kopf- und Summenzeilen trennen
+
+<DBSection spacing="small" width="auto">
+
+## Richtlinien
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Einheitlicher Spalteninhalt
+
+Jede Spalte sollte nur eine Art von Daten enthalten. So bleiben die Werte über die Zeilen hinweg vergleichbar.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-103&embed-host=share"
+		description="Verwende pro Spalte nur eine Art von Daten, z. B. nur Uhrzeiten oder nur Gleisnummern."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-106&embed-host=share"
+		description="Mische keine unterschiedlichen Datenarten in einer Spalte. Nutzende können die Werte sonst nicht zuverlässig vergleichen."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Entwicklung
+
+<ComponentCode storybookOverview="components-dbtable-overview" storybookAnchor="dbtablebody" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Body" />
+</DBSection>

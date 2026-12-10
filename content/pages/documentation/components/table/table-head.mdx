@@ -1,0 +1,122 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Head'
+title: 'Table Head'
+description: 'The table head holds the header row with the column titles. It defines what each column contains and can show an additional sub header row to group columns.'
+shortDescription: 'Area that holds the header row with the column titles.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 3
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Name the content of each column
+- Group related columns with a sub header row
+- Follow the variant of the table (Flat, Zebra, Spaced)
+- Keep the column titles visible while scrolling
+
+<DBSection spacing="small" width="auto">
+
+## Guidelines
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Column Titles
+
+Column titles help users understand and scan the data. Keep them short and unique within the table.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-79&embed-host=share"
+		description="Use short, unique nouns as column titles, e.g. “Departure” or “Platform”."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-82&embed-host=share"
+		description="Don't use long sentences or the same title in several columns. Users can't tell the columns apart."
+	/>
+</div>
+
+### Sub Header
+
+The sub header row groups related columns under a shared title. Use it only when columns actually belong together.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-86&embed-host=share"
+		description="Use the sub header to group columns that belong together, e.g. planned and actual times."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-89&embed-host=share"
+		description="A sub header for columns without a shared topic adds visual weight without benefit. A single header row is better suited here."
+	/>
+</div>
+
+### Sticky Header
+
+In development, the table head can be set to sticky. The column titles then stay visible while users scroll through long tables.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4023-2&embed-host=share"
+		description="Use the sticky header for long tables, so users can match values to their columns while scrolling."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4023-5&embed-host=share"
+		description="A sticky header adds no benefit in short tables that fit the viewport. Keep the default behavior here."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Show all Guidelines" expandedText="Hide some Guidelines" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Examples
+
+### Sub Header
+
+By default, the table head shows one header row. An additional sub header row can be shown to group columns.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-93&embed-host=share"
+		description="Without Sub Header: One header row with the column titles."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-96&embed-host=share"
+		description="With Sub Header: An additional row groups related columns."
+	/>
+</div>
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Development
+
+<ComponentCode storybookOverview="components-dbtable-overview" storybookAnchor="dbtablehead" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Head" />
+</DBSection>

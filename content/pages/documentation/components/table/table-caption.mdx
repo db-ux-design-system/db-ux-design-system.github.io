@@ -1,0 +1,100 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Caption'
+title: 'Table Caption'
+description: 'The table caption names the table and describes its content. It gives the table an accessible name for assistive technologies and can be shown visibly above the table or for screen readers only.'
+shortDescription: 'Caption that names the table and its content.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 2
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Name the content of the table
+- Provide an accessible name for assistive technologies
+- Show the caption visibly or for screen readers only
+
+<DBSection spacing="small" width="auto">
+
+## Guidelines
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Caption Wording
+
+The caption tells users which data the table contains. Keep it short and specific.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-62&embed-host=share"
+		description="Describe the content of the table in a short, specific caption, e.g. “Departures Frankfurt (Main) Hbf”."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-65&embed-host=share"
+		description="Don't use generic captions like “Table” or “Overview”. They don't help users tell several tables apart."
+	/>
+</div>
+
+### Visible or Screen Reader Caption
+
+Every table needs a caption. Show it visibly when no heading names the table. If a heading directly above already names it, keep the caption for screen readers only.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-69&embed-host=share"
+		description="Show the caption when no heading above the table names its content."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-72&embed-host=share"
+		description="A visible caption that repeats the heading directly above the table adds redundant text. Use the screen reader caption instead."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Show all Guidelines" expandedText="Hide some Guidelines" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Development
+
+<ComponentCode storybookOverview="components-dbtable-overview" storybookAnchor="dbtablecaption" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Caption" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Heading',
+			description:
+				'Structures content with six semantic heading levels, optionally with slots for additional elements',
+			url: '/documentation/components/heading',
+		},
+	]}
+/>
+</DBSection>

@@ -1,0 +1,119 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Data Cell'
+title: 'Table Data Cell'
+description: 'Die Table Data Cell enthält einen einzelnen Wert eines Datensatzes. Sie zeigt Text oder ergänzende Elemente im Children Slot, z. B. eine Badge, ein Icon oder ein Menu.'
+shortDescription: 'Zelle mit einem einzelnen Wert eines Datensatzes.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 8
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Einzelnen Wert eines Datensatzes anzeigen
+- Elemente wie Badge, Tag, Checkbox oder Menu im Children Slot aufnehmen
+- Inhalt horizontal (Start, Center, End) und vertikal (Center, Start) ausrichten
+
+<DBSection spacing="small" width="auto">
+
+## Richtlinien
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Ausrichtung von Zahlen
+
+Richte Zahlen am Ende der Zelle aus. So stehen die Ziffern untereinander und die Werte lassen sich leichter vergleichen.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-181&embed-host=share"
+		description="Richte Zahlen und Beträge am Ende der Zelle aus (Horizontal Alignment: End)."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-184&embed-host=share"
+		description="Richte Zahlen nicht am Anfang aus. Werte unterschiedlicher Länge lassen sich so schwerer vergleichen."
+	/>
+</div>
+
+### Zelleninhalt
+
+Halte den Inhalt einer Zelle auf einen Wert fokussiert. Elemente im Children Slot sollten diesen Wert ergänzen, nicht ersetzen.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-188&embed-host=share"
+		description="Nutze Elemente wie eine Badge oder ein Icon, um den Wert einer Zelle zu ergänzen."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-191&embed-host=share"
+		description="Mehrere interaktive Elemente in einer Zelle sind schwer erreichbar und schwer zu erfassen. Beschränke dich auf ein interaktives Element pro Zelle."
+	/>
+</div>
+
+### Vertikale Ausrichtung
+
+Wenn Zellen einer Zeile unterschiedlich hoch sind, z. B. durch umbrechenden Text, hält die vertikale Ausrichtung die Zeile lesbar. Verwende eine vertikale Ausrichtung pro Table.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-195&embed-host=share"
+		description="Verwende die Ausrichtung Start in Tables, in denen Text über mehrere Zeilen umbricht."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-198&embed-host=share"
+		description="Mit der Ausrichtung Center wirken kurze Werte in Zeilen mit mehrzeiligem Text losgelöst vom Zeilenanfang."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Entwicklung
+
+<ComponentCode
+	storybookOverview="components-dbtable-overview"
+	storybookAnchor="dbtabledatacell"
+/>
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Data Cell" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Badge',
+			description: 'Kurze, kontextbezogene Information wie Status, Kategorie oder Metadaten',
+			url: '/de/dokumentation/komponenten/badge',
+		},
+	]}
+/>
+</DBSection>

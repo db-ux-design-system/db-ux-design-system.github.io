@@ -1,0 +1,82 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Footer'
+title: 'Table Footer'
+description: 'Der Table Footer bildet den unteren Bereich der Table und enthält Summenzeilen, z. B. Gesamtbeträge. Er folgt auf den Table Body und ist optional.'
+shortDescription: 'Bereich mit Summenzeilen, z. B. Gesamtbeträgen.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 6
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Summen oder Zusammenfassungen der Spalten anzeigen
+- Summenzeilen von Datenzeilen trennen
+
+<DBSection spacing="small" width="auto">
+
+## Richtlinien
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Footer-Inhalt
+
+Der Table Footer ist für Zeilen gedacht, die die Daten im Table Body zusammenfassen. Platziere eine Pagination unterhalb der Table, nicht im Footer.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-144&embed-host=share"
+		description="Nutze den Table Footer für Summen oder Zusammenfassungen der Spalten darüber."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-147&embed-host=share"
+		description="Platziere keine regulären Datenzeilen im Table Footer. Assistenztechnologien behandeln sie als Zusammenfassung, nicht als Daten."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Entwicklung
+
+<ComponentCode storybookOverview="components-dbtable-overview" storybookAnchor="dbtablefooter" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Footer" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Pagination',
+			description:
+				'Navigations-Steuerelement zum Blättern zwischen den Seiten eines aufgeteilten Datensatzes',
+			url: '/de/dokumentation/komponenten/pagination/pagination',
+		},
+	]}
+/>
+</DBSection>

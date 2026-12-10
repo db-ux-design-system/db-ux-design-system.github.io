@@ -1,0 +1,122 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Head'
+title: 'Table Head'
+description: 'Der Table Head enthält die Kopfzeile mit den Spaltentiteln. Er legt fest, was jede Spalte enthält, und kann eine zusätzliche Sub-Header-Zeile zeigen, um Spalten zu gruppieren.'
+shortDescription: 'Bereich mit der Kopfzeile und den Spaltentiteln.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 3
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Inhalt jeder Spalte benennen
+- Zusammengehörige Spalten mit einer Sub-Header-Zeile gruppieren
+- Der Variante der Table folgen (Flat, Zebra, Spaced)
+- Spaltentitel beim Scrollen sichtbar halten
+
+<DBSection spacing="small" width="auto">
+
+## Richtlinien
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Spaltentitel
+
+Spaltentitel helfen Nutzenden, die Daten zu verstehen und zu überblicken. Halte sie kurz und innerhalb der Table eindeutig.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-79&embed-host=share"
+		description="Verwende kurze, eindeutige Substantive als Spaltentitel, z. B. „Abfahrt“ oder „Gleis“."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-82&embed-host=share"
+		description="Verwende keine langen Sätze und nicht denselben Titel in mehreren Spalten. Nutzende können die Spalten sonst nicht unterscheiden."
+	/>
+</div>
+
+### Sub Header
+
+Die Sub-Header-Zeile gruppiert zusammengehörige Spalten unter einem gemeinsamen Titel. Setze sie nur ein, wenn die Spalten tatsächlich zusammengehören.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-86&embed-host=share"
+		description="Nutze den Sub Header, um zusammengehörige Spalten zu gruppieren, z. B. geplante und tatsächliche Zeiten."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-89&embed-host=share"
+		description="Ein Sub Header für Spalten ohne gemeinsames Thema erhöht das visuelle Gewicht ohne Nutzen. Eine einzelne Kopfzeile eignet sich hier besser."
+	/>
+</div>
+
+### Sticky Header
+
+In der Entwicklung lässt sich der Table Head sticky setzen. Die Spaltentitel bleiben dann sichtbar, während Nutzende durch lange Tables scrollen.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4023-2&embed-host=share"
+		description="Nutze den Sticky Header für lange Tables, damit Nutzende Werte beim Scrollen ihren Spalten zuordnen können."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4023-5&embed-host=share"
+		description="In kurzen Tables, die in den Viewport passen, bringt ein Sticky Header keinen Vorteil. Behalte hier das Standardverhalten bei."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Alle Richtlinien anzeigen" expandedText="Richtlinien ausblenden" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Beispiele
+
+### Sub Header
+
+Der Table Head zeigt standardmäßig eine Kopfzeile. Zusätzlich lässt sich eine Sub-Header-Zeile anzeigen, um Spalten zu gruppieren.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-93&embed-host=share"
+		description="Ohne Sub Header: Eine Kopfzeile mit den Spaltentiteln."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-96&embed-host=share"
+		description="Mit Sub Header: Eine zusätzliche Zeile gruppiert zusammengehörige Spalten."
+	/>
+</div>
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Entwicklung
+
+<ComponentCode storybookOverview="components-dbtable-overview" storybookAnchor="dbtablehead" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Head" />
+</DBSection>

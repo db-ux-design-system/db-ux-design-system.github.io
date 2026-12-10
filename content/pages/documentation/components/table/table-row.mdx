@@ -1,0 +1,98 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Table Row'
+title: 'Table Row'
+description: 'The table row groups the cells of one data record. It holds header cells or data cells.'
+shortDescription: 'Row that groups the cells of one data record.'
+align: start
+toc: true
+status: 'sub'
+subParent: 'Table'
+order: 5
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Group the cells of one data record
+- Support selection and row actions
+
+<DBSection spacing="small" width="auto">
+
+## Guidelines
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Row Selection
+
+When users can select rows, place a Checkbox in the first cell of each row. Selected rows show the selected state in all cells.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-120&embed-host=share"
+		description="Place a Checkbox in the first cell of each row, and one in the header row to select all rows. In the List mobile variant, the head row holds the Checkbox to select all."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-123&embed-host=share"
+		description="Don't indicate the selection by color alone. Users with limited color perception can't recognize the selected rows."
+	/>
+</div>
+
+### Row Actions
+
+Keep row actions compact and in the same position in every row. Place them in the last column.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-127&embed-host=share"
+		description="Group several row actions in a Menu in the last column."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/S6ADnE0Lz6MruNFdLcLAjg/Doku--Table?node-id=4022-130&embed-host=share"
+		description="Don't place several buttons in each row. The table becomes busy and the data harder to scan."
+	/>
+</div>
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Show all Guidelines" expandedText="Hide some Guidelines" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Development
+
+<ComponentCode storybookOverview="components-dbtable-overview" storybookAnchor="dbtablerow" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Table Row" />
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Checkbox',
+			description: 'Lets users select one or more independent options with clear selection state',
+			url: '/documentation/components/checkbox',
+		},
+	]}
+/>
+</DBSection>
