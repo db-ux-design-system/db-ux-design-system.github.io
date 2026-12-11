@@ -1,0 +1,99 @@
+---
+order: 9
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Page Layouts'
+title: 'Page Layouts'
+description: 'Complete page structures based on the Shell, from a content page to a dashboard.'
+align: start
+toc: true
+keywords:
+  [
+    'page layout',
+    'page type',
+    'shell',
+    'control panel',
+    'sub navigation',
+    'dashboard',
+    'documentation page',
+    'content page',
+  ]
+previewTemplate: 'page-content'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+
+- **Content Page**: Use it for editorial pages with few destinations and a navigation at the top
+- **Vertical Navigation**: Use it for applications with many destinations that need a navigation along the side
+- **Documentation**: Use it for sections with many sub-pages, for example a handbook
+- **Dashboard**: Use it for overviews with key figures and the status of current items
+
+<DBSection spacing="small" width="auto">
+
+## Variants
+
+### Content Page
+
+The Control Panel sits at the top. The content follows in sections, and the Footer sits in the End Slot of the Shell Content.
+
+<TemplateExample id="page-content" />
+
+### Vertical Navigation
+
+The Control Panel sits on the left and uses the Drill Down variant. A Navigation Item Group opens a second level in place of the first one. Users can collapse the Control Panel to give the content more width.
+
+<TemplateExample id="page-vertical-navigation" />
+
+### Documentation
+
+The Control Panel at the top holds the main sections. The Sub Navigation on the left lists the pages of the current section. On mobile, the Sub Navigation is hidden and the pages appear as a second level in the mobile Control Panel.
+
+<TemplateExample id="page-documentation" />
+
+### Dashboard
+
+A Sub Navigation on the left switches between the views of the current area. The content uses the full width of the content area. The page title comes with the actions for the whole page. Cards show the key figures, and a list shows each current item as its own Card with its status. The list replaces a Table, because the Table component is still a concept.
+
+<TemplateExample id="page-dashboard" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Page Layouts" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Shell',
+			description:
+				'Outermost layout structure that combines Control Panel, Sub Navigation and Shell Content',
+			url: '/documentation/components/shell',
+		},
+		{
+			title: 'Control Panel',
+			description: 'Holds the Brand, the main navigation and global actions',
+			url: '/documentation/components/control-panel',
+		},
+		{
+			title: 'Footer',
+			description:
+				'Bottom area of the layout with secondary navigation, legal links and meta information',
+			url: '/documentation/components/footer/footer',
+		},
+	]}
+/>
+
+</DBSection>

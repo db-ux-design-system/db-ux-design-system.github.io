@@ -1,0 +1,150 @@
+---
+/**
+ * Standalone document of one template example, embedded by TemplateExample.astro in an
+ * iframe. Own document, so a full page template (Shell, landmarks, fixed viewport) does
+ * not interfere with the documentation page around it. Excluded from the navigation,
+ * the child page overviews and the sitemap.
+ *
+ * Component and section templates are centered vertically in the iframe, so they stay in
+ * the middle of a preview that is taller than they are. The iframe embedder measures
+ * `[data-template-preview-content]` to know their natural height.
+ *
+ * `?mode=dark` switches the color mode, set before first paint by the inline script.
+ */
+import TemplateRenderer from '@content/templates/TemplateRenderer';
+import { templateExamples } from '@content/templates/registry';
+import './preview.css';
+
+export function getStaticPaths() {
+	return Object.keys(templateExamples).map((id) => ({ params: { id } }));
+}
+
+const { id } = Astro.params;
+const meta = templateExamples[id];
+// Component and section templates: `height` is the minimum height including the stage
+// padding, e.g. room for an open menu. Components have the block padding of preview.css
+// (--db-spacing-fixed-2xl on both sides), sections none; the token keeps both in sync.
+const minHeight = meta.height
+	? meta.kind === 'component'
+		? `min-block-size: max(0px, calc(${meta.height}px - 2 * var(--db-spacing-fixed-2xl)))`
+		: `min-block-size: ${meta.height}px`
+	: undefined;
+---
+
+<!doctype html>
+<html lang="en" data-template-kind={meta.kind}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="robots" content="noindex" />
+		<title>{meta.title} – Template preview</title>
+		<script is:inline>
+			{
+				const mode = new URLSearchParams(location.search).get('mode');
+				if (mode === 'dark' || mode === 'light') document.documentElement.dataset.mode = mode;
+			}
+		</script>
+	</head>
+	<body>
+		{meta.kind === 'page' && (
+			<TemplateRenderer client:load id={id} previewProps={meta.previewProps} />
+		)}
+		{meta.kind === 'section' && (
+			// main like for components: the preview document needs one main landmark
+			<main class="template-preview-stage" data-kind="section">
+				<div class="template-preview-content" data-template-preview-content style={minHeight}>
+					<TemplateRenderer client:load id={id} previewProps={meta.previewProps} />
+				</div>
+			</main>
+		)}
+		{meta.kind === 'component' && (
+			<main class="template-preview-stage" data-kind="component">
+				<div class="template-preview-content" data-template-preview-content style={minHeight}>
+					<TemplateRenderer client:load id={id} previewProps={meta.previewProps} />
+				</div>
+			</main>
+		)}
+		{meta.kind === 'component' && <script is:inline>
+			{
+				// Centers the visible template horizontally, not its layout box: a row Stack fills
+				// the full width. Popovers are left out, so opening or closing a menu never moves
+				// the template. The offset is applied with position: relative, not a transform: an
+				// open DB Popover is positioned fixed by script, and a transform would become its
+				// containing block. After a shift a scroll event on the document lets an open Popover
+				// follow: DB Popover repositions on document scroll, not on window resize.
+				const content = document.querySelector('[data-template-preview-content]');
+				const stage = content?.parentElement;
+				let offsetX = 0;
+				let frame = 0;
+				let rounds = 0;
+				const visibleBox = () => {
+					let left = Infinity;
+					let top = Infinity;
+					let right = -Infinity;
+					let bottom = -Infinity;
+					for (const element of content.querySelectorAll('*')) {
+						if (element.closest('[data-visually-hidden="true"], .db-popover-content, .db-tooltip'))
+							continue;
+						if (
+							element.checkVisibility &&
+							!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+						)
+							continue;
+						// Leaves and buttons: the visible parts, without full-width containers
+						if (element.firstElementChild && element.tagName !== 'BUTTON') continue;
+						const rect = element.getBoundingClientRect();
+						if (rect.width < 2 || rect.height < 2) continue;
+						left = Math.min(left, rect.left);
+						top = Math.min(top, rect.top);
+						right = Math.max(right, rect.right);
+						bottom = Math.max(bottom, rect.bottom);
+					}
+					return left === Infinity ? null : { left, top, right, bottom };
+				};
+				const schedule = () => {
+					if (!frame) frame = requestAnimationFrame(center);
+				};
+				const center = () => {
+					frame = 0;
+					const visible = visibleBox();
+					if (!visible) return;
+					const box = stage.getBoundingClientRect();
+					const style = getComputedStyle(stage);
+					const startX = box.left + parseFloat(style.paddingInlineStart);
+					// Centered when it fits, otherwise aligned to the start of the stage. Only horizontally:
+					// vertically the stage centers the content box, which includes the room for an open
+					// menu, and a vertical shift could make a Popover flip above its trigger.
+					const fitsX =
+						visible.right - visible.left <= box.width - 2 * parseFloat(style.paddingInlineStart);
+					const dx = fitsX
+						? box.left + box.width / 2 - (visible.left + visible.right) / 2
+						: startX - visible.left;
+					if (Math.abs(dx) < 1 || ++rounds > 10) return;
+					offsetX = Math.round(offsetX + dx);
+					content.style.position = 'relative';
+					content.style.insetInlineStart = `${offsetX}px`;
+					document.dispatchEvent(new Event('scroll'));
+					schedule();
+				};
+				const restart = () => {
+					rounds = 0;
+					schedule();
+				};
+				if (content && stage) {
+					new ResizeObserver(restart).observe(stage);
+					// Rendering, opening a menu or changing a value changes what is visible.
+					// The offset on the content itself is not observed.
+					new MutationObserver((records) => {
+						if (records.some((record) => record.target !== content)) restart();
+					}).observe(content, {
+						subtree: true,
+						childList: true,
+						attributes: true,
+						characterData: true,
+					});
+					restart();
+				}
+			}
+		</script>}
+	</body>
+</html>

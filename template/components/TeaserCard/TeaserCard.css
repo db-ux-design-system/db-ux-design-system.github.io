@@ -106,3 +106,35 @@
 		inline-size: 100%;
 	}
 }
+
+/*
+ * Template preview as card visual (Templates overview). The surface is not square like the
+ * other visuals: the 16:10 preview sits on it with some room around, like a screenshot.
+ */
+.teaser-cards .text-image-visual > .teaser-template-surface {
+	/* Fixed height, so the titles of cards in one row stay aligned */
+	flex: none;
+	box-sizing: border-box;
+	inline-size: 100%;
+	aspect-ratio: auto;
+	padding: var(--db-spacing-fixed-lg) var(--db-spacing-fixed-md);
+
+	/* The preview fills the surface, it scales with the card */
+	--template-visual-max-width: none;
+}
+
+/*
+ * Cards with a template preview need more width: at most three columns, each at least
+ * container-xs wide, so the grid switches to two and then one column earlier.
+ */
+.teaser-cards:has(.teaser-template-surface) {
+	grid-template-columns: repeat(
+		auto-fill,
+		minmax(min(100%, max(var(--db-container-xs), (100% - 2 * var(--db-spacing-fixed-md)) / 3)), 1fr)
+	);
+}
+
+/* The card grid gives the image column no extra height either */
+.teaser-cards .text-image-visual:has(> .teaser-template-surface) {
+	flex: none;
+}

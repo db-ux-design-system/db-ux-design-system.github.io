@@ -1,0 +1,69 @@
+---
+order: 2
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Empty State'
+title: 'Empty State'
+description: 'Placeholder for an area without content that explains the situation and offers the next step.'
+align: start
+toc: true
+keywords: ['empty state', 'no results', 'no data', 'placeholder', 'zero state']
+previewTemplate: 'empty-state-files'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+
+- **Files**: Use it when a list or overview has no items yet
+- **Search**: Use it when a search or a filter returns no results
+
+<DBSection spacing="small" width="auto">
+
+## Variants
+
+### Files
+
+<TemplateExample id="empty-state-files" />
+
+### Search
+
+<TemplateExample id="empty-state-search" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Empty State" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Error State',
+			description: 'Message for an area or page that cannot show its content because of an error',
+			url: '/documentation/templates/error-state',
+		},
+		{
+			title: 'Text Group',
+			description: 'Stacks several text blocks with automatic spacing',
+			url: '/documentation/components/text-group',
+		},
+		{
+			title: 'Button',
+			description: 'Offers the next step, for example creating the first item',
+			url: '/documentation/components/button',
+		},
+	]}
+/>
+
+</DBSection>
