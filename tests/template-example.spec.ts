@@ -37,6 +37,20 @@ test('names the example and its links', async ({ page }) => {
 	expect(new Set(ids).size).toBe(ids.length);
 });
 
+test('sets up the previews after a client-side navigation', async ({ page }) => {
+	// The ClientRouter swaps document.body: the previews must be set up on the new page too
+	await page.goto('/documentation/templates');
+	await waitForDBShell(page);
+	await page.locator('a[href$="/documentation/templates/menus"]').first().click();
+	await page.waitForURL(/\/documentation\/templates\/menus$/);
+	const example = page.locator('[data-template-example]').first();
+	await expect(example.locator('.template-code')).toHaveAttribute('data-toggle-ready', 'true');
+	await expect(example.locator('.template-example-frame')).toHaveAttribute(
+		'style',
+		/block-size: \d+px/,
+	);
+});
+
 test('switches between Desktop and Mobile', async ({ page }) => {
 	const example = await openFirstExample(page);
 	const desktop = example.getByRole('button', { name: 'Desktop' });

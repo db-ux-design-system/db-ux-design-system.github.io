@@ -402,17 +402,26 @@ export function initTemplateExamples(): void {
 				updateToggle(code);
 			}
 		});
-	// The Shell mounts the content after this script ran, and the ClientRouter swaps it.
-	// Mutations come in bursts (tooltips, popovers, Shell), so they are scanned at most once
-	// per frame instead of once per mutation batch.
+	// The Shell mounts the content after this script ran. Mutations come in bursts
+	// (tooltips, popovers, Shell), so they are scanned at most once per frame instead of once
+	// per mutation batch.
 	let scheduled = false;
-	new MutationObserver(() => {
+	const observer = new MutationObserver(() => {
 		if (scheduled) return;
 		scheduled = true;
 		window.requestAnimationFrame(() => {
 			scheduled = false;
 			scan();
 		});
-	}).observe(document.body, { childList: true, subtree: true });
-	scan();
+	});
+	// The ClientRouter replaces document.body on every navigation: an observer on the old
+	// body would never see the new previews. So it observes the current body on every page
+	// start. The document listeners above survive the swap.
+	const start = () => {
+		observer.disconnect();
+		observer.observe(document.body, { childList: true, subtree: true });
+		scan();
+	};
+	document.addEventListener('astro:page-load', start);
+	start();
 }

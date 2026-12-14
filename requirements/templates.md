@@ -58,7 +58,7 @@ Every Template in the Figma file is documented on a template page with code. A f
 
 ## REQ-TEMPLATES-009 — Entry points
 
-The Templates teaser on the home page and the Templates entry under Products & Services link to the offering. The Products & Services page leads to the documentation section.
+The Templates teaser on the home page and the Templates entry under Products & Services link to the offering. The documentation section is reached through the documentation navigation; the Products & Services page has no separate call to action for it (product owner, 2026-12-08: the extra section was too much next to the contact section).
 
 <a id="req-templates-010"></a>
 
