@@ -54,6 +54,25 @@
 	gap: var(--db-spacing-fixed-sm);
 }
 
+/* Badge at the end of the title row, like the status badges in the navigation. */
+.teaser-content[data-has-badge='true'] {
+	flex-flow: row wrap;
+	align-items: center;
+}
+
+.teaser-content[data-has-badge='true'] > .teaser-title {
+	flex: 1 1 0;
+	min-inline-size: 0;
+}
+
+.teaser-content[data-has-badge='true'] > .teaser-badge {
+	flex: none;
+}
+
+.teaser-content[data-has-badge='true'] > .teaser-description {
+	flex-basis: 100%;
+}
+
 /*
  * The documentation has two card sizes:
  * - Small card, without image: bold body-md title, body-md text below, gap = card padding.
