@@ -8,22 +8,15 @@ import { getAriaCurrent } from '@template/utils/client.utils.ts';
 import { covers, getFirstChildPath, trimExtension } from '@template/utils/navigation.utils.ts';
 import { useLanguage } from '@template/context/language-context';
 import { toDeSlug, toEnSlug } from '@template/i18n/slug-mapping';
+import { getStatusBadge } from '@template/utils/status-badge';
 
-const getStatusBadge = (status?: string) => {
-	if (!status || status === 'stable') return null;
-
-	const config = {
-		concept: { semantic: 'warning', label: 'Concept' },
-		beta: { semantic: 'informational', label: 'Beta' },
-		deprecated: { semantic: 'critical', label: 'Deprecated' },
-		legacy: { semantic: 'warning', label: 'Legacy' },
-		sub: { semantic: 'neutral', label: 'Sub' },
-	}[status];
+const renderStatusBadge = (status?: string) => {
+	const config = getStatusBadge(status);
 
 	if (!config) return null;
 
 	return (
-		<DBBadge semantic={config.semantic as any} size="small">
+		<DBBadge semantic={config.semantic} size="small">
 			{config.label}
 		</DBBadge>
 	);
@@ -97,7 +90,7 @@ const NavItem = ({
 				icon={icon}
 				key={`router-leaf-${target ?? title}`}
 				disabled={disabled}
-				endSlot={lockIcon || getStatusBadge(status)}
+				endSlot={lockIcon || renderStatusBadge(status)}
 			>
 				<a href={localePath(target)} aria-current={isActive ? 'page' : undefined}>
 					{displayTitle}
@@ -111,7 +104,7 @@ const NavItem = ({
 		return (
 			<DBControlPanelNavigationItemGroup
 				text={displayTitle}
-				endSlot={getStatusBadge(status)}
+				endSlot={renderStatusBadge(status)}
 				key={`router-group-${path ?? title}`}
 				aria-disabled={disabled ? 'true' : undefined}
 				expanded={isActive}
@@ -132,7 +125,7 @@ const NavItem = ({
 			icon={icon}
 			key={`router-leaf-${path ?? title}`}
 			disabled={disabled ? true : undefined}
-			endSlot={lockIcon || getStatusBadge(effectiveStatus)}
+			endSlot={lockIcon || renderStatusBadge(effectiveStatus)}
 		>
 			<a href={localePath(path)} aria-current={getAriaCurrent(localePath(path))}>
 				{displayTitle}
