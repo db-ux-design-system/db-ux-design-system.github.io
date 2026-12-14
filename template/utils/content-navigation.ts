@@ -162,6 +162,7 @@ export function buildAppNavigationFromContent(mobile?: boolean): AppNavigation {
 				'!**/_*.astro',
 				'!**/demo-b2b/**',
 				'!**/demo-b2c/**',
+				'!**/template-preview/**',
 				'!**/de/**',
 			],
 			{ eager: true, query: '?raw&page-frontmatter', import: 'default' },
@@ -173,6 +174,7 @@ export function buildAppNavigationFromContent(mobile?: boolean): AppNavigation {
 				'!**/_*.astro',
 				'!**/demo-b2b/**',
 				'!**/demo-b2c/**',
+				'!**/template-preview/**',
 				'!**/de/**',
 				// The home page carries no nav metadata; excluded so its CSS stays off other pages
 				'!../../content/pages/index.astro',

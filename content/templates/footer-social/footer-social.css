@@ -1,0 +1,36 @@
+/* Brand on the start side, the link groups next to it */
+.footer-social-content {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--db-spacing-fixed-2xl);
+}
+
+.footer-social-brand {
+	display: flex;
+	flex: 0 1 var(--db-container-3xs);
+	flex-direction: column;
+	gap: var(--db-spacing-fixed-xs);
+}
+
+/* Link groups side by side, as many as fit, one below the other on small screens */
+.footer-social-groups {
+	display: grid;
+	flex: 1 1 var(--db-container-xl);
+
+	/* 10rem has no container token: the smallest one, --db-container-3xs, is 14rem and
+	   would leave room for fewer groups per row than the Figma frame shows */
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: var(--db-spacing-fixed-lg);
+}
+
+.footer-social-group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--db-spacing-fixed-md);
+}
+
+/* The Footer lays out navigation lists as a row. A group lists its links vertically. */
+.footer-social-groups .footer-social-group .footer-social-list {
+	flex-direction: column;
+	gap: var(--db-spacing-fixed-sm);
+}

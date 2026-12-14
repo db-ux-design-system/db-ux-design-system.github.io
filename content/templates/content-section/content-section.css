@@ -1,0 +1,23 @@
+/* Text and visual stack on mobile, text first. From tablet width on, they sit side
+   by side; data-flip="true" moves the visual to the start. */
+.content-section-row {
+	display: grid;
+	gap: var(--db-spacing-fixed-lg);
+	align-items: center;
+}
+
+.content-section-visual {
+	aspect-ratio: 16 / 9;
+	background-color: var(--db-adaptive-bg-basic-level-3-default);
+}
+
+@media (width >= 48em) {
+	.content-section-row {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--db-spacing-fixed-xl);
+	}
+
+	.content-section-row[data-flip='true'] .content-section-visual {
+		order: -1;
+	}
+}

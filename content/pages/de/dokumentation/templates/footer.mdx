@@ -1,0 +1,74 @@
+---
+order: 7
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Footer'
+title: 'Footer'
+description: 'Unterer Bereich einer Seite mit gruppierten sekundären Links, dem Copyright-Hinweis und den rechtlichen Links.'
+align: start
+toc: true
+keywords: ['footer', 'fußzeile', 'linkgruppen', 'rechtliche links', 'social media', 'impressum']
+previewTemplate: 'footer-social'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+
+- **Default**: Sekundäre Navigation und rechtliche Informationen am Seitenende anbieten
+- **Social Media**: Zusätzlich auf Social-Media-Kanäle verlinken und eine Sprachauswahl anbieten
+
+<DBSection spacing="small" width="auto">
+
+## Varianten
+
+### Default
+
+Drei Linkgruppen mit je einer Überschrift in Footer Content, der Copyright-Hinweis und die rechtlichen Links in Footer Meta.
+
+<TemplateExample id="footer-default" />
+
+### Social Media
+
+Derselbe Aufbau, ergänzt um die Marke „Deutsche Bahn“ mit einem kurzen Claim, eine Linkgruppe mit den Social-Media-Kanälen und eine Linkgruppe zum Wechseln der Sprache.
+
+<TemplateExample id="footer-social" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Footer" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Footer',
+			description:
+				'Unterer Bereich des Layouts mit sekundärer Navigation, rechtlichen Links und Meta-Informationen',
+			url: '/de/dokumentation/komponenten/footer/footer',
+		},
+		{
+			title: 'Footer Content',
+			description: 'Oberer Bereich des Footers für sekundäre Navigation und weitere Inhalte',
+			url: '/de/dokumentation/komponenten/footer/footer-content',
+		},
+		{
+			title: 'Footer Meta',
+			description: 'Unterer Bereich des Footers für den Copyright-Hinweis und rechtliche Links',
+			url: '/de/dokumentation/komponenten/footer/footer-meta',
+		},
+	]}
+/>
+
+</DBSection>

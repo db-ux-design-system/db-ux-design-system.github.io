@@ -41,6 +41,8 @@ type FrontMatter = {
 	status?: string;
 	category?: string;
 	keywords?: string[];
+	/** Template example id whose live preview is the card visual (Templates overview). */
+	previewTemplate?: string;
 };
 
 type MdModule = {
@@ -73,6 +75,7 @@ const modules = mergePageSources<FrontMatter, MdModule>(
 			'!**/_*.astro',
 			'!**/demo-b2b/**',
 			'!**/demo-b2c/**',
+			'!**/template-preview/**',
 		],
 		{ eager: true, query: '?raw&page-frontmatter', import: 'default' },
 	),
@@ -83,6 +86,7 @@ const modules = mergePageSources<FrontMatter, MdModule>(
 			'!**/_*.astro',
 			'!**/demo-b2b/**',
 			'!**/demo-b2c/**',
+			'!**/template-preview/**',
 			// Home pages are never child pages; excluded so their CSS stays off other pages
 			'!../../../content/pages/index.astro',
 			'!../../../content/pages/de/index.astro',
@@ -121,6 +125,7 @@ const children: {
 	order: number;
 	status?: string;
 	category?: string;
+	previewTemplate?: string;
 	searchText: string;
 }[] = [];
 
@@ -161,6 +166,7 @@ for (const [filePath, mod] of Object.entries(modules)) {
 		order,
 		status: fm.status,
 		category: fm.category,
+		previewTemplate: fm.previewTemplate,
 		searchText: [title, description, fm.category, ...(fm.keywords ?? [])]
 			.filter(Boolean)
 			.join(' ')
@@ -178,16 +184,19 @@ children.sort((a, b) => {
 	return a.title.localeCompare(b.title);
 });
 
-const teasers = children.map(({ title, description, url, status, searchText, category }) => {
-	const badge = showStatusBadges ? getStatusBadge(status) : undefined;
-	return {
-		title,
-		description,
-		...(disabled ? { disabled: true } : { url }),
-		...(searchable ? { searchText, category } : {}),
-		...(badge ? { badge } : {}),
-	};
-});
+const teasers = children.map(
+	({ title, description, url, status, searchText, category, previewTemplate }) => {
+		const badge = showStatusBadges ? getStatusBadge(status) : undefined;
+		return {
+			title,
+			description,
+			...(previewTemplate ? { templatePreview: previewTemplate } : {}),
+			...(disabled ? { disabled: true } : { url }),
+			...(searchable ? { searchText, category } : {}),
+			...(badge ? { badge } : {}),
+		};
+	},
+);
 
 /**
  * Filter tags: the categories of the Learn skill in their fixed order, then any other

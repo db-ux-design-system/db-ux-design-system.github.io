@@ -1,0 +1,68 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+title: 'Templates'
+headline: 'Templates'
+order: 4.5
+align: start
+toc: true
+description: 'Fertige Kombinationen aus Komponenten für wiederkehrende Screens und Bereiche, verfügbar in Figma und als Code.'
+---
+
+import { DBSection, DBNotification, DBLink } from '@db-ux/react-core-components';
+import ChildPageOverview from '@template/components/ChildPageOverview/ChildPageOverview.astro';
+
+Templates kombinieren mehrere Komponenten zu einem Screen oder Bereich, der in vielen Produkten vorkommt, z. B. ein Login, ein Empty State oder ein Dashboard. Sie geben dir einen erprobten Ausgangspunkt, den du an dein Produkt anpasst, statt ihn neu zu bauen.
+
+<DBSection spacing="small" width="auto">
+
+## Alle Templates
+
+<ChildPageOverview parentPath="de/dokumentation/templates" headlineLevel={3} />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Komponenten, Pattern und Templates
+
+- **Komponenten** sind einzelne Bausteine, z. B. Button oder Input
+- **Pattern** beschreiben visuelle Methoden, die über Komponenten hinweg gelten, z. B. den Active State
+- **Templates** sind konkrete Kombinationen aus Komponenten für einen bestimmten Anwendungsfall
+
+Templates nutzen ausschließlich bestehende Komponenten und Foundation-Tokens. Sie führen keine neuen visuellen Stile ein.
+
+{/* prettier-ignore */}
+<DBNotification variant="standalone" semantic="informational">
+	Templates verwenden keine Komponenten im Status Concept, weder in Figma noch im Code. So lässt sich jedes Template 1:1 mit den Komponenten umsetzen, die im Code verfügbar sind.
+</DBNotification>
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Nutzung im Design
+
+Die Templates findest du in der Figma-Datei <DBLink href="https://www.figma.com/design/Gjnk5xIEDvubKxXlWRKiHo/DB-UX---Templates" variant="inline" content="external" target="_blank">DB UX – Templates</DBLink>. Jedes Template besteht aus Instanzen der Komponenten aus den DB UX Figma-Bibliotheken.
+
+1. Füge das Template in deine Datei ein
+2. Ersetze Platzhaltertexte, Bilder und Links durch deine Inhalte
+3. Blende Teile aus, die dein Anwendungsfall nicht braucht, oder entferne sie
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Nutzung in der Entwicklung
+
+Jedes Beispiel auf einer Template-Seite zeigt eine Live-Vorschau und den Code für React, Angular, Vue und HTML. Schalte die Vorschau zwischen Desktop- und Mobile-Breite um, um das Layout zu prüfen. Kopiere den Code in dein Projekt und ersetze Platzhaltertexte, Links und Event-Handler.
+
+**Der Code ist die Referenz.** Die Vorschau rendert den React-Code, der HTML-Code wird daraus erzeugt. Die Figma-Datei kann in Details abweichen.
+
+{/* prettier-ignore */}
+<DBNotification variant="standalone" semantic="warning" headline="Templates werden kopiert, nicht installiert">
+	Sie haben kein Paket, keine feste API und keinen Status. Änderungen an einem Template erreichen dein Projekt nicht über ein Update.
+</DBNotification>
+
+</DBSection>

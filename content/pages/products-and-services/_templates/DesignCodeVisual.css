@@ -1,0 +1,40 @@
+/* Same width as the other visuals of the page (TemplatePreviewVisual) */
+.design-code-visual {
+	container-type: inline-size;
+	inline-size: min(
+		100%,
+		var(--template-visual-max-width, var(--template-visual-default-max-width))
+	);
+	margin-inline: auto;
+
+	/* Virtual width of the composition: preview and code at the size of the documentation */
+	--design-code-canvas: 820px;
+}
+
+/* Laid out at the virtual width and scaled to the frame, so toolbar, preview and code keep
+   their proportions at every size. tan(atan2(a, b)) = a / b also works for lengths. */
+.design-code-visual-canvas {
+	/* stylelint-disable-next-line db-ux/use-sizing -- fixed virtual width of the visual */
+	inline-size: var(--design-code-canvas);
+	zoom: tan(atan2(100cqi, var(--design-code-canvas)));
+	pointer-events: none;
+
+	/* The page preview sits on the stage like in the documentation: full width, no frame */
+	.template-preview-visual {
+		--template-visual-max-width: none;
+	}
+
+	.template-preview-visual-frame {
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	/* An excerpt: no scrolling, the line numbers continue from the file */
+	.template-code-panel pre {
+		overflow: hidden;
+
+		code {
+			counter-reset: template-code-line var(--design-code-start, 0);
+		}
+	}
+}

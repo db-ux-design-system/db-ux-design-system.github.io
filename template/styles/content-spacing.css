@@ -16,6 +16,7 @@
  *   .db-stack            a column stack written in MDX
  *   div without a class  a plain wrapper written in MDX (not an inline grid or flex)
  *   li                   paragraphs and nested lists inside a list item
+ * Template examples (`.template-example`, live preview plus code) count as content blocks.
  * Inside components (cards, grids, row stacks, styled wrappers) the rules do not apply;
  * components space their children themselves, usually with gap.
  * The component playground preview is excluded as a whole: it shows DB UX components
@@ -67,6 +68,7 @@
 		.card-teaser,
 		.card-teaser-row,
 		.component-playground-root,
+		.template-example,
 		astro-island
 	)
 	+ :is(
@@ -84,6 +86,7 @@
 		.card-teaser,
 		.card-teaser-row,
 		.component-playground-root,
+		.template-example,
 		astro-island
 	):where(:not(.db-text-group > *)) {
 	margin-block-start: var(--db-spacing-fixed-md);
@@ -125,6 +128,7 @@
 		.card-teaser,
 		.card-teaser-row,
 		.component-playground-root,
+		.template-example,
 		astro-island
 	)
 	+ :is(h2, h3, h4, h5, h6):where(:not(.db-text-group > *)) {

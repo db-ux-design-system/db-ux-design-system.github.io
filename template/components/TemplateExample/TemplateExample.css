@@ -1,0 +1,259 @@
+.template-example {
+	display: flex;
+	flex-direction: column;
+
+	/* Preview and code form one block: no gap, the card bottom meets the code top */
+	gap: 0;
+
+	/* Spacing to the content around it: content-spacing.css */
+	margin: 0;
+}
+
+/* Card clips its content by default, which cuts off the focus outline of the toolbar
+   controls. The stage clips the scaled preview itself (overflow and radius). */
+
+/* Higher specificity than `.db-card:has(iframe)` in db-ux-overrides.css */
+.db-card.template-example-card {
+	overflow: visible;
+	border-end-start-radius: 0;
+	border-end-end-radius: 0;
+}
+
+.template-example-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--db-spacing-fixed-xs);
+
+	/* Room for the focus outline (2 px at 4 px offset) inside the border */
+	padding: var(--db-spacing-fixed-sm);
+	border-block-end: var(--db-border-width-3xs) solid
+		var(--db-adaptive-on-bg-basic-emphasis-60-default);
+}
+
+.template-example-viewports,
+.template-example-links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--db-spacing-fixed-sm);
+}
+
+.template-example-viewports {
+	gap: var(--db-spacing-fixed-3xs);
+
+	.db-button[aria-pressed='true'] {
+		background-color: var(--db-adaptive-bg-basic-transparent-full-pressed);
+	}
+}
+
+/* Checkerboard-free neutral stage: the iframe brings its own background. The padding
+   keeps the darker stage visible around every template, also around full-width pages.
+   The stage gets its height from the client script (scaled viewport height + padding). */
+.template-example-viewport {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	box-sizing: border-box;
+	overflow: hidden;
+	padding: var(--db-spacing-fixed-md);
+	border-end-start-radius: inherit;
+	border-end-end-radius: inherit;
+	background-color: var(--db-adaptive-bg-basic-level-2-default);
+	min-block-size: var(--db-sizing-xl);
+}
+
+.template-example-frame {
+	flex: none;
+
+	/* The frame is wider than the stage on purpose (real viewport width, scaled down). A
+	   global max size for media would squeeze it back to the stage width. */
+	max-inline-size: none;
+	border: 0;
+	transform-origin: top center;
+}
+
+/* Only page templates bring a surface of their own, the others sit on the stage */
+.template-example[data-kind='page'] .template-example-frame {
+	background-color: var(--db-adaptive-bg-basic-level-1-default);
+}
+
+/* Mobile: two surfaces, so the device width stays visible. The stage gets darker, the
+   frame keeps the stage color of Desktop (pages keep their own surface). */
+.template-example-viewport[data-device='mobile'] {
+	background-color: var(--db-adaptive-bg-basic-level-3-default);
+}
+
+.template-example:not([data-kind='page'])
+	.template-example-viewport[data-device='mobile']
+	.template-example-frame {
+	background-color: var(--db-adaptive-bg-basic-level-2-default);
+}
+
+/* Scaled down: the frame is wider than the stage, it is aligned to the start, so the
+   transform origin and the layout box agree. */
+.template-example-viewport[data-scaled='true'] {
+	justify-content: start;
+
+	.template-example-frame {
+		transform-origin: top left;
+	}
+}
+
+/*
+ * Code block: a header with the framework select and the copy button above the code.
+ * The block sets data-mode="dark", so all DB tokens inside resolve to their dark values
+ * in both color modes, matching the dark syntax theme.
+ */
+.template-code {
+	/* No overflow: hidden, the download menu opens beyond the block. The radius is set on
+	   the header and the code area instead. */
+	border: var(--db-border-width-3xs) solid var(--db-adaptive-on-bg-basic-emphasis-60-default);
+	border-radius: var(--db-border-radius-sm);
+	background-color: var(--db-adaptive-bg-basic-level-1-default);
+	color: var(--db-adaptive-on-bg-basic-emphasis-100-default);
+
+	/* Attached to the preview card: its bottom border is the only dividing line */
+	border-block-start: 0;
+	border-start-start-radius: 0;
+	border-start-end-radius: 0;
+}
+
+.template-code-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--db-spacing-fixed-xs);
+
+	/* Room for the focus outline (2 px at 4 px offset) inside the border */
+	padding: var(--db-spacing-fixed-sm);
+	border-block-end: var(--db-border-width-3xs) solid
+		var(--db-adaptive-on-bg-basic-emphasis-60-default);
+	border-start-start-radius: inherit;
+	border-start-end-radius: inherit;
+	background-color: var(--db-adaptive-bg-basic-level-2-default);
+}
+
+.template-code-selects,
+.template-code-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--db-spacing-fixed-xs);
+}
+
+/* The selects only need the width of their longest option. */
+.template-code-field {
+	inline-size: auto;
+	min-inline-size: var(--db-sizing-3xl);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.template-code-download {
+	position: relative;
+
+	> .db-popover-content {
+		z-index: 2;
+	}
+}
+
+.template-code-download-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--db-spacing-fixed-3xs);
+	min-inline-size: var(--db-container-3xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	/* Menu items are left-aligned, Button centers its content by default */
+	.db-button {
+		justify-content: flex-start;
+	}
+}
+
+.template-code-panel {
+	border-end-start-radius: inherit;
+	border-end-end-radius: inherit;
+}
+
+/* Collapsed: a fixed height, scrollable, with a fade at the bottom; the toggle floats in
+   the bottom end corner. Expanded: the whole file. */
+.template-code-body {
+	position: relative;
+	border-end-start-radius: inherit;
+	border-end-end-radius: inherit;
+
+	/* 240 px, scrollable inside */
+	&[data-expanded='false'] pre {
+		max-block-size: var(--db-sizing-3xl);
+	}
+
+	&[data-expanded='false'][data-overflowing='true']::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		block-size: var(--db-sizing-xl);
+		background: linear-gradient(transparent, var(--db-adaptive-bg-basic-level-1-default));
+		pointer-events: none;
+	}
+
+	/* Room for the toggle below the last line when expanded */
+	&[data-expanded='true'][data-overflowing='true'] pre {
+		padding-block-end: calc(var(--db-sizing-md) + 2 * var(--db-spacing-fixed-sm));
+	}
+}
+
+.template-code-toggle {
+	position: absolute;
+	inset-block-end: var(--db-spacing-fixed-sm);
+	inset-inline-end: var(--db-spacing-fixed-sm);
+	z-index: 1;
+	box-shadow: var(--db-elevation-md);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+/* Note above the generated HTML file, separated from the code like the header */
+.template-code-note {
+	margin: 0;
+	padding: var(--db-spacing-fixed-sm) var(--db-spacing-fixed-md);
+	border-block-end: var(--db-border-width-3xs) solid
+		var(--db-adaptive-on-bg-basic-emphasis-60-default);
+	color: var(--db-adaptive-on-bg-basic-emphasis-80-default);
+	font: var(--db-type-body-sm);
+}
+
+.template-code-panel pre {
+	margin: 0;
+	padding: var(--db-spacing-fixed-sm) var(--db-spacing-fixed-md);
+	border-radius: 0;
+	overflow: auto;
+
+	/* Shiki sets the theme background inline; the block uses the DB surface instead. */
+	background-color: transparent !important;
+
+	/* Line numbers, not part of the copied text (generated content). */
+	code {
+		counter-reset: template-code-line;
+		background-color: transparent;
+	}
+
+	.line::before {
+		counter-increment: template-code-line;
+		content: counter(template-code-line);
+		display: inline-block;
+		inline-size: 3ch;
+		margin-inline-end: var(--db-spacing-fixed-md);
+		color: var(--db-adaptive-on-bg-basic-emphasis-70-default);
+		text-align: end;
+		user-select: none;
+	}
+}
