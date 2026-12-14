@@ -1,0 +1,9 @@
+.hero-content {
+	text-align: center;
+}
+
+/* Core Components 6.5: .db-heading sets text-align: start, which overrides the centered
+   stack as soon as the heading wraps. Remove once fixed in the Core Components. */
+.hero-content .db-heading {
+	text-align: inherit;
+}

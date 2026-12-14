@@ -1,0 +1,14 @@
+.menu-action-list {
+	/* No gap: adjacent ghost buttons leave no unclickable space between them */
+	display: flex;
+	flex-direction: column;
+	min-inline-size: var(--db-container-3xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Menu items are left-aligned, Button centers its content by default */
+.menu-action-list .db-button {
+	justify-content: flex-start;
+}

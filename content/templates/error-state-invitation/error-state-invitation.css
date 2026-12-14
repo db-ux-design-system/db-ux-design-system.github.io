@@ -1,0 +1,18 @@
+/* State icon at 48 px as in Figma. `weight` only selects the stroke of the icon, the size
+   comes from --db-icon-font-size. */
+.error-state-invitation-icon {
+	--db-icon-font-size: var(--db-base-body-icon-font-size-3xl);
+
+	color: var(--db-critical-on-bg-basic-emphasis-80-default);
+}
+
+/* Core Components 6.5: .db-heading sets text-align: start, which overrides the centered
+   Text Group as soon as the heading wraps. Remove once fixed in the Core Components. */
+.error-state-invitation-text .db-heading {
+	text-align: inherit;
+}
+
+/* Short lines are easier to read in a centered message */
+.error-state-invitation-text {
+	max-inline-size: var(--db-container-sm);
+}

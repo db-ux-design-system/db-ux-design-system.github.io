@@ -1,0 +1,41 @@
+.content-banner {
+	/* 64rem has no container token: the largest one, --db-container-3xl, is 48rem */
+	inline-size: min(100%, 64rem);
+}
+
+/* The layout clips the visual to the rounded corners of the Card around it. Visual
+   on top on mobile, side by side from tablet width on. data-flip="true" moves the
+   visual to the start. */
+.content-banner-layout {
+	display: grid;
+	overflow: hidden;
+	border-radius: inherit;
+}
+
+.content-banner-text {
+	padding: var(--db-spacing-fixed-lg);
+}
+
+.content-banner-visual {
+	order: -1;
+	aspect-ratio: 16 / 9;
+	background-color: var(--db-adaptive-bg-basic-level-3-default);
+}
+
+@media (width >= 48em) {
+	.content-banner-layout {
+		/* minmax(0, 1fr): the visual takes its width from its height (aspect-ratio), which
+		   would otherwise widen its column beyond the banner */
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: center;
+	}
+
+	.content-banner-visual {
+		order: 0;
+		block-size: 100%;
+	}
+
+	.content-banner-layout[data-flip='true'] .content-banner-visual {
+		order: -1;
+	}
+}

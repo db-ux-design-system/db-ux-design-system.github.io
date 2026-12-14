@@ -1,0 +1,13 @@
+/* Keeps running text at a readable line length */
+.page-documentation-text {
+	max-inline-size: var(--db-container-2xl);
+}
+
+/* Core Components 6.5: Text Spacing also adds the heading margin above the first heading,
+   so the page starts lower than the Section spacing. Remove once fixed in the Core
+   Components. In Angular, the first child is the host of the heading (display: contents),
+   so the rule also targets the heading inside it. */
+.page-documentation-text > :first-child,
+.page-documentation-text > :first-child > .db-heading {
+	margin-block-start: 0;
+}

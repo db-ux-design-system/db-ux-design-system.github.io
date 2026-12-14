@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import iconDescriptions from '@db-ux/db-theme-icons/build/assets/descriptions.json' with { type: 'json' };
@@ -42,6 +43,9 @@ const getMasks = async (page: Page, path: string): Promise<Locator[]> => {
 	if (path.startsWith('documentation/components')) {
 		masks.push(...(await page.locator('.guideline-example-iframe').all()));
 	}
+	// Live template previews load lazily in iframes, their timing is not deterministic.
+	// The previews themselves are covered by the Axe scan of their own documents below.
+	masks.push(...(await page.locator('.template-example-viewport, .template-preview-visual').all()));
 	if (pageMasks[path]) {
 		masks.push(...(await page.locator(pageMasks[path]).all()));
 	}
@@ -177,8 +181,49 @@ test.describe('Axe Core', () => {
 				disabledRules.push('nested-interactive');
 			}
 
+			// Template previews are separate documents in iframes: a full page template brings
+			// its own main, header and headings. Axe would compare them with the landmarks and
+			// heading levels of the documentation page around them. They are scanned on their
+			// own in "Axe Core – Template previews".
 			const accessibilityScanResults = await new AxeBuilder({ page })
 				.disableRules([...new Set(disabledRules)])
+				.include('html')
+				.exclude('.template-example-frame')
+				.exclude('.template-preview-visual iframe')
+				.analyze();
+
+			expect(accessibilityScanResults.violations).toEqual([]);
+		});
+	}
+});
+
+// One preview document per template example (content/templates/<id>/)
+const templateIds = readdirSync(new URL('../content/templates', import.meta.url), {
+	withFileTypes: true,
+})
+	.filter((entry) => entry.isDirectory())
+	.map((entry) => entry.name);
+
+test.describe('Axe Core – Template previews', () => {
+	for (const id of templateIds) {
+		test(`template-preview/${id}`, async ({ page }) => {
+			await page.goto(`/template-preview/${id}`, { waitUntil: 'networkidle' });
+
+			// Same Shell exception as for the documentation pages
+			const disabledRules = [
+				'aria-required-parent',
+				'aria-required-children',
+				'presentation-role-conflict',
+			];
+			// Component and section templates are fragments of a page, not a page: they have
+			// no h1 and, for sections, no main landmark around them.
+			const kind = await page.locator('html').getAttribute('data-template-kind');
+			if (kind !== 'page') {
+				disabledRules.push('page-has-heading-one', 'landmark-one-main', 'region');
+			}
+
+			const accessibilityScanResults = await new AxeBuilder({ page })
+				.disableRules(disabledRules)
 				.include('html')
 				.analyze();
 

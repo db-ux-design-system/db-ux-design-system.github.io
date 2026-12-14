@@ -20,6 +20,10 @@ code {
 pre {
 	padding: var(--db-spacing-fixed-xs);
 	border-radius: var(--db-border-radius-xs);
+
+	/* Sources are indented with tabs (.editorconfig). The browser default of 8 spreads
+	   nested JSX across the block, 2 matches the indentation width of the code style. */
+	tab-size: 2;
 }
 
 pre > code {

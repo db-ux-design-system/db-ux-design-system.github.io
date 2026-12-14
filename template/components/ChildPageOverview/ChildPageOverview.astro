@@ -1,6 +1,7 @@
 ---
 import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
 import { mergePageSources } from '@template/utils/page-sources';
+import { getStatusBadge } from '@template/utils/status-badge';
 
 interface Props {
 	/** Relative path prefix to filter child pages (e.g. "documentation/releases") */
@@ -9,8 +10,12 @@ interface Props {
 	sortDescending?: boolean;
 	/** Fixed number of columns for the teaser grid */
 	columns?: number;
-	/** Filter by status (e.g. "stable", "beta", "concept"). Shows all when omitted. */
-	status?: string;
+	/**
+	 * Filter by status (e.g. "stable", "beta", "concept"). Shows all when omitted.
+	 * A list shows several statuses in one sorted group, like the navigation does
+	 * for Stable and Beta. Cards whose status is not "stable" then get a status badge.
+	 */
+	status?: string | string[];
 	/** Mark all teasers as disabled (no link, shows "Coming Soon") */
 	disabled?: boolean;
 	/** Heading level for card titles (1–6). Defaults to 2. */
@@ -36,6 +41,8 @@ type FrontMatter = {
 	status?: string;
 	category?: string;
 	keywords?: string[];
+	/** Template example id whose live preview is the card visual (Templates overview). */
+	previewTemplate?: string;
 };
 
 type MdModule = {
@@ -53,6 +60,9 @@ const {
 	searchable = false,
 } = Astro.props;
 const isDE = Astro.url.pathname.startsWith('/de/');
+const statuses = status === undefined ? undefined : Array.isArray(status) ? status : [status];
+// Badges only matter when several statuses share one group; a single-status group has a heading.
+const showStatusBadges = (statuses?.length ?? 0) > 1;
 
 // Glob all content pages eagerly (path relative to this file's location).
 // md/mdx pages are read as frontmatter only, so their components and CSS do not
@@ -65,6 +75,7 @@ const modules = mergePageSources<FrontMatter, MdModule>(
 			'!**/_*.astro',
 			'!**/demo-b2b/**',
 			'!**/demo-b2c/**',
+			'!**/template-preview/**',
 		],
 		{ eager: true, query: '?raw&page-frontmatter', import: 'default' },
 	),
@@ -75,6 +86,7 @@ const modules = mergePageSources<FrontMatter, MdModule>(
 			'!**/_*.astro',
 			'!**/demo-b2b/**',
 			'!**/demo-b2c/**',
+			'!**/template-preview/**',
 			// Home pages are never child pages; excluded so their CSS stays off other pages
 			'!../../../content/pages/index.astro',
 			'!../../../content/pages/de/index.astro',
@@ -113,6 +125,7 @@ const children: {
 	order: number;
 	status?: string;
 	category?: string;
+	previewTemplate?: string;
 	searchText: string;
 }[] = [];
 
@@ -140,7 +153,7 @@ for (const [filePath, mod] of Object.entries(modules)) {
 	if (fm.externalUrl) continue;
 
 	// Filter by status when specified
-	if (status && fm.status !== status) continue;
+	if (statuses && !statuses.includes(fm.status ?? '')) continue;
 
 	const title = fm.title || toTitle(relativePart);
 	const description = fm.shortDescription || fm.description || '';
@@ -153,6 +166,7 @@ for (const [filePath, mod] of Object.entries(modules)) {
 		order,
 		status: fm.status,
 		category: fm.category,
+		previewTemplate: fm.previewTemplate,
 		searchText: [title, description, fm.category, ...(fm.keywords ?? [])]
 			.filter(Boolean)
 			.join(' ')
@@ -170,12 +184,19 @@ children.sort((a, b) => {
 	return a.title.localeCompare(b.title);
 });
 
-const teasers = children.map(({ title, description, url, searchText, category }) => ({
-	title,
-	description,
-	...(disabled ? { disabled: true } : { url }),
-	...(searchable ? { searchText, category } : {}),
-}));
+const teasers = children.map(
+	({ title, description, url, status, searchText, category, previewTemplate }) => {
+		const badge = showStatusBadges ? getStatusBadge(status) : undefined;
+		return {
+			title,
+			description,
+			...(previewTemplate ? { templatePreview: previewTemplate } : {}),
+			...(disabled ? { disabled: true } : { url }),
+			...(searchable ? { searchText, category } : {}),
+			...(badge ? { badge } : {}),
+		};
+	},
+);
 
 /**
  * Filter tags: the categories of the Learn skill in their fixed order, then any other
@@ -273,11 +294,7 @@ const texts = isDE
 				.replace('{shown}', String(teasers.length))
 				.replace('{total}', String(teasers.length))}
 		</p>
-		<TeaserCard
-			teasers={teasers}
-			columns={columns}
-			headlineLevel={headlineLevel}
-		/>
+		<TeaserCard teasers={teasers} columns={columns} headlineLevel={headlineLevel} />
 		<p class="child-page-search-empty" data-child-page-search-empty hidden>
 			{texts.empty}
 		</p>
@@ -285,11 +302,7 @@ const texts = isDE
 )}
 
 {teasers.length > 0 && !searchable && (
-	<TeaserCard
-		teasers={teasers}
-		columns={columns}
-		headlineLevel={headlineLevel}
-	/>
+	<TeaserCard teasers={teasers} columns={columns} headlineLevel={headlineLevel} />
 )}
 
 <style>

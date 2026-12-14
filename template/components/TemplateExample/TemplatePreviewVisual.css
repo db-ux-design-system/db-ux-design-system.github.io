@@ -1,0 +1,57 @@
+/* Default max width of the template visuals, shared with DesignCodeVisual.css (it renders a
+   TemplatePreviewVisual, so this file is always loaded with it) */
+:root {
+	--template-visual-default-max-width: 538px;
+}
+
+.template-preview-visual {
+	inline-size: 100%;
+
+	/* Virtual viewport of the preview */
+	--template-visual-viewport: 1280px;
+}
+
+.template-preview-visual[data-viewport='component'] {
+	--template-visual-viewport: 640px;
+}
+
+.template-preview-visual-frame {
+	/* The frame is the container, so the iframe scales to exactly its width: the whole
+	   template stays visible at every size. Max width as on the Templates product page,
+	   set --template-visual-max-width: none to fill the available space. */
+	container-type: inline-size;
+	inline-size: min(
+		100%,
+		var(--template-visual-max-width, var(--template-visual-default-max-width))
+	);
+	aspect-ratio: 16 / 10;
+	margin-inline: auto;
+	overflow: hidden;
+	border-radius: var(--db-border-radius-sm);
+	box-shadow: var(--db-elevation-md);
+	background-color: var(--db-adaptive-bg-basic-level-1-default);
+	pointer-events: none;
+
+	iframe {
+		display: block;
+		/* stylelint-disable-next-line db-ux/use-sizing -- fixed virtual viewport of the preview */
+		inline-size: var(--template-visual-viewport);
+
+		/* 16:10 like the frame */
+		block-size: calc(var(--template-visual-viewport) * 0.625);
+		max-inline-size: none;
+		border: 0;
+
+		/* Frame width divided by the viewport width as a plain number:
+		   tan(atan2(a, b)) = a / b also works for lengths */
+		zoom: tan(atan2(100cqi, var(--template-visual-viewport)));
+	}
+}
+
+/* Component and section templates sit directly on the surface around them, without the
+   white screen frame of a page */
+.template-preview-visual:not([data-kind='page']) .template-preview-visual-frame {
+	border-radius: 0;
+	box-shadow: none;
+	background-color: transparent;
+}
