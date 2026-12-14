@@ -27,6 +27,8 @@ export function getI18nFallbackPaths() {
 			'../../content/pages/**/*.{md,mdx,astro}',
 			'!../../content/pages/de/**',
 			'!../../content/pages/demo-*/**',
+			// Language-neutral iframe documents of the Templates, no DE counterpart needed
+			'!../../content/pages/template-preview/**',
 			'!../../content/pages/_*/**',
 			'!../../content/pages/**/api/**',
 			'!../../content/pages/**/_*/**',

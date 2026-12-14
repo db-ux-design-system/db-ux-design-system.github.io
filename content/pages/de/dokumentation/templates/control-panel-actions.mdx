@@ -1,0 +1,105 @@
+---
+order: 6
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Control Panel Actions'
+title: 'Control Panel Actions'
+description: 'Kompakte Utility-Aktionen für die Aktionsbereiche des Control Panels: Farbmodus wechseln, Sprache wählen und Ansicht umschalten.'
+align: start
+toc: true
+keywords:
+  [
+    'control panel actions',
+    'dark mode toggle',
+    'farbmodus',
+    'sprachauswahl',
+    'sprach-button',
+    'ansicht umschalten',
+    'rasteransicht',
+    'listenansicht',
+  ]
+previewTemplate: 'view-switch'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+
+- **Color Mode Switch**: Zwischen Light Mode und Dark Mode wechseln lassen
+- **Language Button**: Ein Produkt in zwei Sprachen anbieten
+- **View Switch**: Denselben Inhalt als Raster oder als Liste anzeigen lassen
+
+<DBSection spacing="small" width="auto">
+
+## Varianten
+
+Color Mode Switch und View Switch bestehen aus Buttons, die ihren Zustand mit `aria-pressed` kennzeichnen, weil die Komponenten Toggle Button und Segmented Button noch im Status Concept sind.
+
+### Color Mode Switch
+
+Toggle Button nur mit Icon. Er setzt `data-mode` am Root-Element und startet mit dem Modus der Seite oder, falls keiner gesetzt ist, mit dem des Betriebssystems. Das Mond-Icon steht für Light Mode, das Sonnen-Icon für Dark Mode.
+
+<TemplateExample id="color-mode-switch" />
+
+### Language Button
+
+Button, der zwischen zwei Sprachen umschaltet, hier Englisch und Deutsch. Jeder Klick wechselt zur anderen Sprache. Für mehr als zwei Sprachen eignet sich das Sprachmenü auf der Seite [Menus](/de/dokumentation/templates/menus) besser.
+
+#### Icon und Name der Sprache
+
+Globus-Icon und der Name der aktuellen Sprache, z. B. „English“. Verwende diese Variante, wenn genug Platz ist, der Name braucht keine Erklärung.
+
+<TemplateExample id="language-button" />
+
+#### Kürzel
+
+Das Kürzel der aktuellen Sprache, z. B. `EN`, ohne Icon. Verwende diese Variante bei wenig Platz, z. B. im Control Panel auf Mobile.
+
+<TemplateExample id="language-button-short" />
+
+### View Switch
+
+Zwei Toggle Buttons nur mit Icon in einer Gruppe. Es ist immer genau eine Ansicht ausgewählt.
+
+<TemplateExample id="view-switch" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Control Panel Actions" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Control Panel Actions',
+			description:
+				'Zwei eigenständige Aktionsbereiche für globale und unterstützende Utility-Aktionen im Control Panel',
+			url: '/de/dokumentation/komponenten/control-panel/actions',
+		},
+		{
+			title: 'Button',
+			description:
+				'Löst Aktionen aus und bestätigt Entscheidungen, um Nutzer:innen durch Aufgaben zu leiten',
+			url: '/de/dokumentation/komponenten/button',
+		},
+		{
+			title: 'Tooltip',
+			description:
+				'Kurze, kontextbezogene Information bei Hover oder Fokus ohne Unterbrechung des Ablaufs',
+			url: '/de/dokumentation/komponenten/tooltip',
+		},
+	]}
+/>
+
+</DBSection>

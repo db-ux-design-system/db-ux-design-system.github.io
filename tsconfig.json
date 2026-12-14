@@ -1,6 +1,7 @@
 {
 	"extends": "astro/tsconfigs/strict",
 	"include": ["./content", "./template", "./app.config.ts", "./app.navigation.ts", "./components"],
+	"exclude": ["./content/templates/**/*.angular.ts", "./content/templates/**/*.vue"],
 	"compilerOptions": {
 		"paths": {
 			"@root/*": ["./*"],

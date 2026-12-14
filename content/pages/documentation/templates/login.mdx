@@ -1,0 +1,73 @@
+---
+order: 1
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Login'
+title: 'Login'
+description: 'Form for signing in with email address and password, as a full page or as a dialog.'
+align: start
+toc: true
+keywords: ['login', 'sign in', 'authentication', 'form', 'password']
+previewTemplate: 'login-split'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+
+- **Split**: Use it as the start page of an application that requires a login
+- **Modal Dialog**: Use it when people sign in from an open page without leaving it
+
+<DBSection spacing="small" width="auto">
+
+## Variants
+
+### Split
+
+An image fills the left third of the screen, the form sits centered in the remaining space. On small screens the image is hidden and the form uses the full width.
+
+<TemplateExample id="login-split" />
+
+### Modal Dialog
+
+A button opens the form in a Dialog above the current page. The backdrop keeps the page visible in the background. The preview shows the Dialog already open.
+
+<TemplateExample id="login-dialog" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Login" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Dialog',
+			description: 'Focuses attention on a single task',
+			url: '/documentation/components/dialog/dialog',
+		},
+		{
+			title: 'Input',
+			description: 'Captures short, single-line text entries',
+			url: '/documentation/components/input',
+		},
+		{
+			title: 'Link',
+			description: 'Navigates to other pages, sections or external destinations',
+			url: '/documentation/components/link',
+		},
+	]}
+/>
+
+</DBSection>

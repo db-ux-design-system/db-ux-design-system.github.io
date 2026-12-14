@@ -1,0 +1,189 @@
+---
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Accordion'
+title: 'Accordion'
+description: 'The accordion groups optional details into collapsible sections. Users open only the sections they need, and the page stays compact.'
+shortDescription: 'Collapsible sections for optional details.'
+align: start
+status: 'beta'
+toc: true
+order: 1
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import CollapseButton from '@template/components/CollapseButton/CollapseButton.astro';
+import CollapsibleWrapper from '@template/components/CollapseButton/CollapsibleWrapper.astro';
+import GuidelineExample from '@template/components/GuidelineExample/GuidelineExample.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import ComponentPlayground from '@template/components/ComponentPlayground/ComponentPlaygroundWrapper.astro';
+import ComponentCode from '@template/components/ComponentCode/ComponentCode.astro';
+
+- Present FAQs and help content: users open only what is relevant
+- Hide optional details behind descriptive headers
+- Condense long pages with many sections
+
+<DBSection spacing="small" width="auto">
+
+## Playground
+
+<ComponentPlayground component="accordion" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Guidelines
+
+<CollapsibleWrapper collapsedHeight="320px">
+
+### Usage
+
+The accordion reveals content only on request. It therefore suits content that not every user needs.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=1-1132&embed-host=share"
+		description="Use the accordion for FAQs or details that users open on demand."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=1-1133&embed-host=share"
+		description="Don't use the accordion when all sections need to be visible or compared at the same time. Collapsed content is easily missed, so use sections or cards instead."
+	/>
+</div>
+
+### Heading
+
+The accordion is a compact pattern for expanding and collapsing, not an element of the page structure. The header of an item is exposed as a button and does not appear in the heading structure of the page, so it cannot be reached through it.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-878&embed-host=share"
+		description="Place the accordion below a heading that names the section."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-933&embed-host=share"
+		description="Don't structure the page with accordion items. Their headers are missing from the heading structure and cannot be reached through it."
+	/>
+</div>
+
+### Nesting
+
+An accordion inside another one hides content further. Each level makes content harder to find and the structure harder to follow.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1116&embed-host=share"
+		description="Keep the structure flat, with a single level of items."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1117&embed-host=share"
+		description="Don't nest accordions inside each other. Several levels hide important information and make orientation harder."
+	/>
+</div>
+
+### Variant
+
+`variant` offers `divider` with lines between the items and `card` with a surface per item. One consistent variant keeps a page area calm and easy to scan.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1113&embed-host=share"
+		description="Use only one variant within a page area."
+	/>
+	<GuidelineExample
+		variant="dont"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=3-1114&embed-host=share"
+		description="Don't mix `divider` and `card` within a page area. Mixed variants make scanning harder and weaken the hierarchy."
+	/>
+</div>
+
+### Behavior
+
+`behavior` defines whether several items can be open at the same time. With `multiple`, each item stays open until users close it. With `single`, opening an item closes the others.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		variant="do"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-989&embed-host=share"
+		description="Keep `multiple`, so opened content stays in place."
+	/>
+	<GuidelineExample
+		variant="caution"
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1044&embed-host=share"
+		description="When opening an item closes another one, the content jumps out of view, especially far with screen magnifiers. Choose `single` only when just one item is needed at a time."
+	/>
+</div>
+
+</CollapsibleWrapper>
+
+<CollapseButton collapsedText="Show all Guidelines" expandedText="Hide some Guidelines" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Examples
+
+### Chevron position
+
+`chevronPosition` places the chevron at the same position for all items of an accordion. Both positions are equally valid.
+
+<div className="guideline-examples">
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1100&embed-host=share"
+		description="End: The default: the chevron sits at the end of the header."
+	/>
+	<GuidelineExample
+		figmaUrl="https://embed.figma.com/design/LMNsFNqNZRD6Ey1D1paqCV/Doku--Accordion-%E2%9C%85?node-id=7005-1155&embed-host=share"
+		description="Start: The chevron sits in front of the text, at the start of the header."
+	/>
+</div>
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Development
+
+<ComponentCode storybookOverview="components-dbaccordion-overview" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Accordion" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Section',
+			description: 'Structural container for grouping page content with consistent spacing',
+			url: '/documentation/components/section',
+		},
+		{
+			title: 'Card',
+			description: 'Groups related content into a contained surface for visual structure',
+			url: '/documentation/components/card',
+		},
+	]}
+/>
+
+</DBSection>

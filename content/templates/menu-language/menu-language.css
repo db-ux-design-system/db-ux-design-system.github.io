@@ -1,0 +1,14 @@
+.menu-language-list {
+	/* No gap: adjacent ghost buttons leave no unclickable space between them */
+	display: flex;
+	flex-direction: column;
+	min-inline-size: var(--db-container-3xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Text at the start, check icon of the current language at the end */
+.menu-language-list .db-button {
+	justify-content: space-between;
+}

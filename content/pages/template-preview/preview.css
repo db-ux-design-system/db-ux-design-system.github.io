@@ -1,0 +1,65 @@
+@layer db-ux, db-theme, themes;
+
+@import url('@db-ux/core-components/build/styles/rollup.css') layer(db-ux);
+@import url('@template/styles/v6-preview.css') layer(db-ux);
+@import url('@db-ux/db-theme/build/styles/rollup.css') layer(db-theme);
+@import url('@template/themes/variables.css');
+
+/* Every template fills the iframe: page templates like the Shell in a product, component
+   and section templates as a stage they are centered on. */
+html,
+body {
+	block-size: 100%;
+	margin: 0;
+}
+
+/* Page templates are a whole screen with their own surface. Component and section
+   templates stay transparent, so they sit directly on the darker stage of the embedding
+   page (TemplateExample, TemplatePreviewVisual). */
+html[data-template-kind='page'] body {
+	background-color: var(--db-adaptive-bg-basic-level-1-default);
+}
+
+/* The theme gives the root a surface, which would fill the iframe */
+html:not([data-template-kind='page']) {
+	background-color: transparent;
+}
+
+/* Component templates sit centered on the stage with some room around them, so the
+   preview shows them like in a product. Section templates span the full width and are
+   only centered vertically. The embedder measures the content, not the stage, because
+   the stage is at least as tall as the iframe. The block padding (48 px) leaves room for
+   a tooltip above or below a trigger at the edge, so the iframe never clips it. */
+.template-preview-stage {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	min-block-size: 100%;
+	padding: var(--db-spacing-fixed-2xl) var(--db-spacing-fixed-md);
+}
+
+.template-preview-stage[data-kind='section'] {
+	justify-items: stretch;
+	padding: 0;
+}
+
+/* `height` of the meta file sets a minimum height inline ([id].astro): room below the
+   template, e.g. for an open menu. The template keeps its position at the top of it. */
+
+/* Full width of the stage: templates with a relative width, e.g. min(100%, 64rem), refer
+   to the stage, not to their own content. The template itself stays centered. */
+.template-preview-content {
+	inline-size: 100%;
+	display: grid;
+	align-content: start;
+	justify-items: center;
+}
+
+.template-preview-stage[data-kind='section'] > .template-preview-content {
+	justify-items: stretch;
+}
+
+.template-preview-content > astro-island,
+body > astro-island {
+	display: contents;
+}

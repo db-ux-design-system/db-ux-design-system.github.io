@@ -1,0 +1,74 @@
+---
+order: 7
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Footer'
+title: 'Footer'
+description: 'Bottom area of a page with grouped secondary links, the copyright notice and legal links.'
+align: start
+toc: true
+keywords: ['footer', 'page footer', 'link groups', 'legal links', 'social media', 'imprint']
+previewTemplate: 'footer-social'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+
+- **Default**: Use it when the page needs secondary navigation and legal information
+- **Social Media**: Use it when the product also links to its social media channels and offers a language choice
+
+<DBSection spacing="small" width="auto">
+
+## Variants
+
+### Default
+
+Three link groups with a heading each in Footer Content, the copyright notice and the legal links in Footer Meta.
+
+<TemplateExample id="footer-default" />
+
+### Social Media
+
+The same structure, extended by the brand “Deutsche Bahn” with a short claim, a link group with the social media channels and a link group to switch the language.
+
+<TemplateExample id="footer-social" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Footer" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Related Content
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Footer',
+			description:
+				'Bottom area of the layout with secondary navigation, legal links, and meta information',
+			url: '/documentation/components/footer/footer',
+		},
+		{
+			title: 'Footer Content',
+			description: 'Upper area of the Footer for secondary navigation and further content',
+			url: '/documentation/components/footer/footer-content',
+		},
+		{
+			title: 'Footer Meta',
+			description: 'Lower area of the Footer for the copyright notice and legal links',
+			url: '/documentation/components/footer/footer-meta',
+		},
+	]}
+/>
+
+</DBSection>

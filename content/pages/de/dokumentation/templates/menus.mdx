@@ -1,0 +1,121 @@
+---
+order: 4
+layout: '@template/layouts/documentation'
+sectionSpacing: 'small'
+sectionWidth: 'auto'
+headline: 'Menus'
+title: 'Menus'
+description: 'Liste von Aktionen oder Optionen, die sich über einen Button öffnet und nach einer Auswahl schließt.'
+align: start
+toc: true
+keywords:
+  [
+    'menü',
+    'menu',
+    'dropdown',
+    'aktionsmenü',
+    'kontextmenü',
+    'benutzermenü',
+    'sprachauswahl',
+    'benachrichtigungen',
+    'split button',
+  ]
+previewTemplate: 'menu-action'
+---
+
+import { DBSection } from '@db-ux/react-core-components';
+import TemplateExample from '@template/components/TemplateExample/TemplateExample.astro';
+import QuestionForm from '@template/components/QuestionForm/QuestionForm.astro';
+import TeaserCard from '@template/components/TeaserCard/TeaserCard.astro';
+
+- **Action**: Mehrere Varianten derselben Aktion über einen Button anbieten, z. B. Exportformate
+- **Split**: Eine Standardaktion direkt anbieten und seltener benötigte Varianten dahinter bündeln
+- **Context**: Aktionen zu einem Element wie einer Datei anbieten, die als einzelne Buttons zu viel Platz brauchen würden
+- **User**: Einstellungen und Abmelden für das Konto der angemeldeten Person anbieten
+- **Language**: Die Sprache eines Interface mit drei oder mehr Sprachen wechseln
+- **Notifications**: Benachrichtigungen in einem Panel sammeln, statt sie auf der Seite anzuzeigen
+
+<DBSection spacing="small" width="auto">
+
+## Varianten
+
+Die Menüs sind aus Popover und Button aufgebaut, weil die Komponente Menu noch im Status Concept ist. Aus demselben Grund besteht Split aus zwei Buttons statt aus einem Split Button.
+
+### Action
+
+Der Button benennt die Aktion, das Menü bietet die Varianten an. Jedes Element führt die Aktion direkt aus.
+
+<TemplateExample id="menu-action" />
+
+### Split
+
+Der Haupt-Button führt die Standardaktion aus. Der Icon-Button daneben öffnet die weiteren Varianten.
+
+<TemplateExample id="menu-split" />
+
+### Context
+
+Ein Icon-Button neben dem Element öffnet dessen Aktionen. Ein Divider trennt die destruktive Aktion ab. Sie ist ein Filled Button in der Farbe Critical, damit das Risiko sofort sichtbar ist.
+
+<TemplateExample id="menu-context" />
+
+### User
+
+Der Button zeigt den Namen der angemeldeten Person. Abmelden steht am Ende, durch einen Divider getrennt, als Filled Button in der Farbe Critical.
+
+<TemplateExample id="menu-user" />
+
+### Language
+
+Der Button zeigt die aktuelle Sprache, die im Menü zusätzlich mit einem Häkchen markiert ist. Jede Sprache steht in ihrer eigenen Sprache. Je nach Platz zeigt der Button nur das Globus-Icon, das Sprachkürzel oder den vollen Namen.
+
+Für zwei Sprachen eignet sich der Language Button auf der Seite [Control Panel Actions](/de/dokumentation/templates/control-panel-actions) besser. Er wechselt mit einem Klick und braucht kein Menü.
+
+<TemplateExample id="menu-language" />
+
+### Notifications
+
+Ein Panel mit Überschrift, einer Aktion für alle Elemente und einer Liste von Benachrichtigungen. Jede Benachrichtigung lässt sich schließen und kann eine eigene Aktion haben.
+
+<TemplateExample id="menu-notifications" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## FAQ
+
+<QuestionForm componentName="Menus" />
+
+</DBSection>
+
+<DBSection spacing="small" width="auto">
+
+## Verwandte Inhalte
+
+<TeaserCard
+	teasers={[
+		{
+			title: 'Popover',
+			description: 'Schwebender Container für die Elemente des Menüs',
+			url: '/de/dokumentation/komponenten/popover',
+		},
+		{
+			title: 'Button',
+			description: 'Trigger und Elemente des Menüs',
+			url: '/de/dokumentation/komponenten/button',
+		},
+		{
+			title: 'Notification',
+			description: 'Benachrichtigungen im Panel Notifications',
+			url: '/de/dokumentation/komponenten/notification',
+		},
+		{
+			title: 'Custom Select',
+			description: 'Wählt Werte in einem Formular aus, statt Aktionen auszulösen',
+			url: '/de/dokumentation/komponenten/custom-select',
+		},
+	]}
+/>
+
+</DBSection>

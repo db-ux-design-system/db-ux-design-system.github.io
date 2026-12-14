@@ -1,0 +1,42 @@
+---
+/**
+ * Visual of the Templates product page: templates are built from components, components
+ * from the Foundation. Same building blocks as the Scalable Approach visual of For Product
+ * Management: cards on top, dashed connectors with a moving marker, layer bars below.
+ */
+import { DBIcon } from '@db-ux/react-core-components';
+import '@template/components/ForProductManagementVisuals/ScalableApproachVisual.css';
+import './DesignSystemVisual.css';
+
+const { label } = Astro.props as { label: string };
+
+const isDE = Astro.url.pathname.startsWith('/de/');
+const templates = ['Login', 'Dashboard', 'Footer'];
+const layers = [
+	{ icon: 'grid', label: isDE ? 'Komponenten' : 'Components' },
+	{ icon: 'pen', label: 'Foundation' },
+];
+---
+
+<div class="scalable-approach-visual design-system-visual" role="img" aria-label={label}>
+	<span class="scalable-approach-visual-products">
+		{templates.map((template) => (
+			<span class="scalable-approach-visual-product">{template}</span>
+		))}
+	</span>
+	{layers.map((layer) => (
+		<>
+			<span class="scalable-approach-visual-connectors">
+				{templates.map(() => (
+					<span class="scalable-approach-visual-connector" />
+				))}
+			</span>
+			<span class="scalable-approach-visual-standards">
+				<span class="scalable-approach-visual-icon db-color-red">
+					<DBIcon icon={layer.icon} />
+				</span>
+				<span class="scalable-approach-visual-label">{layer.label}</span>
+			</span>
+		</>
+	))}
+</div>
