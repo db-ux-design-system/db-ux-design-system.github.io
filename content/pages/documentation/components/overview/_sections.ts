@@ -58,6 +58,29 @@ export const SECTIONS: OverviewSection[] = [
 	{ id: 'tooltip', title: 'Tooltip', component: 'tooltip' },
 ];
 
+/*
+ * Status of each component, read from the frontmatter of its English documentation
+ * page so the overview badges cannot drift from the page itself. EN and DE pages
+ * carry the same status. Frontmatter only (`?raw&page-frontmatter`, see
+ * template/integrations/vite-plugin-page-frontmatter.ts), so no page module and its
+ * CSS reach this page. Folder pages (e.g. dialog/) keep their status in index.mdx.
+ */
+const componentPages = import.meta.glob<{ status?: string }>(['../*.mdx', '../*/index.mdx'], {
+	eager: true,
+	query: '?raw&page-frontmatter',
+	import: 'default',
+});
+
+const STATUS_BY_ID: Record<string, string | undefined> = Object.fromEntries(
+	Object.entries(componentPages).map(([path, fm]) => [
+		path.replace(/^\.\.\//, '').replace(/(\/index)?\.mdx$/, ''),
+		fm?.status,
+	]),
+);
+
+/** Status of a section's component, e.g. "stable" or "beta". */
+export const componentStatus = (id: string): string | undefined => STATUS_BY_ID[id];
+
 /** Table-of-contents entries for the page, one per section. */
 export const SECTION_HEADINGS = SECTIONS.map(({ id, title }) => ({
 	depth: 2,

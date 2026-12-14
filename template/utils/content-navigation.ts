@@ -80,7 +80,7 @@ function getOrder(fm: NavigationFrontmatter): number | undefined {
 }
 
 /**
- * Comparator function for sorting navigation items. Items are grouped by status first, with subcomponents listed after the regular status groups; within each group, items are sorted by `order` and then alphabetically by `title`.
+ * Comparator function for sorting navigation items. Items are grouped by status first (stable and beta share one group), with subcomponents listed after the regular status groups; within each group, items are sorted by `order` and then alphabetically by `title`.
  *
  * @param a - The first navigation item.
  * @param b - The second navigation item.
@@ -91,16 +91,18 @@ function compareNav(a: NavigationItem, b: NavigationItem) {
 	// subcomponent pages to interleave with its own top-level status groups. Giving 'sub'
 	// its own trailing band keeps subcomponents grouped after all real status bands.
 	// Other navigation groupings were not affected by the previous grouping.
+	// 'stable' and 'beta' share one band so both are listed together alphabetically;
+	// status badges still mark beta components.
 	const statusPriority: Record<string, number> = {
 		stable: 1,
-		beta: 2,
-		concept: 3,
-		legacy: 4,
-		deprecated: 5,
-		sub: 6,
+		beta: 1,
+		concept: 2,
+		legacy: 3,
+		deprecated: 4,
+		sub: 5,
 	};
-	const aStatus = statusPriority[a.status || 'stable'] ?? 7;
-	const bStatus = statusPriority[b.status || 'stable'] ?? 7;
+	const aStatus = statusPriority[a.status || 'stable'] ?? 6;
+	const bStatus = statusPriority[b.status || 'stable'] ?? 6;
 	if (aStatus !== bStatus) return aStatus - bStatus;
 
 	const ao = a.order ?? Number.MAX_SAFE_INTEGER;
