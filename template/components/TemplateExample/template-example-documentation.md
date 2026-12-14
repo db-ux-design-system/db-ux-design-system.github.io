@@ -1,7 +1,7 @@
 # template-example
 Client behavior of all template examples on a page: preview scale and height, Desktop and Mobile, code selects, copy, download, expand.
 
-- `template-example.client.ts` exports `initTemplateExamples`, called once by the documentation layout. Clicks and changes are delegated to the document; previews are set up when they appear in the DOM (DOM mutations are scanned at most once per frame)
+- `template-example.client.ts` exports `initTemplateExamples`, called once by the documentation layout. Clicks and changes are delegated to the document; previews are set up when they appear in the DOM (DOM mutations are scanned at most once per frame). The observer is restarted on `astro:page-load`, because the ClientRouter replaces `document.body` on every navigation
 - `template-example.id.ts` exports `nextTemplateExampleId`, the element id prefix used by `TemplateExample.astro`. The counter lives in module scope, because Astro runs the frontmatter on every render; ids stay unique when a template is embedded twice on a page
 
 ## Contracts

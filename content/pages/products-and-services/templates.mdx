@@ -29,8 +29,7 @@ sections:
     visual: 'design-system'
 ---
 
-import { DBSection, DBStack } from '@db-ux/react-core-components';
-import { ContentSections, ContactUsSection, SectionTitle } from '@components';
+import { ContentSections, ContactUsSection } from '@components';
 import LoginVisual from './_templates/LoginVisual.astro';
 import DesignCodeVisual from './_templates/DesignCodeVisual.astro';
 import DesignSystemVisual from './_templates/DesignSystemVisual.astro';
@@ -43,18 +42,5 @@ import DesignSystemVisual from './_templates/DesignSystemVisual.astro';
 		'design-system': DesignSystemVisual,
 	}}
 />
-
-<DBSection width="medium" spacing="medium" id="templates--explore-section">
-	<DBStack gap="medium" alignment="center">
-		<SectionTitle
-			layout="stack"
-			title="Explore the templates"
-			description="Previews, code and guidance for every template are in the documentation."
-		/>
-		<a class="db-button" data-variant="brand" href="/documentation/templates">
-			Go to the Templates
-		</a>
-	</DBStack>
-</DBSection>
 
 <ContactUsSection />
