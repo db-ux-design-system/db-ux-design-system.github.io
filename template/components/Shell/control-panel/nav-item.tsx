@@ -8,10 +8,10 @@ import { getAriaCurrent } from '@template/utils/client.utils.ts';
 import { covers, getFirstChildPath, trimExtension } from '@template/utils/navigation.utils.ts';
 import { useLanguage } from '@template/context/language-context';
 import { toDeSlug, toEnSlug } from '@template/i18n/slug-mapping';
-import { getStatusBadge as getStatusBadgeConfig } from '@template/utils/status-badge';
+import { getStatusBadge } from '@template/utils/status-badge';
 
-const getStatusBadge = (status?: string) => {
-	const config = getStatusBadgeConfig(status);
+const renderStatusBadge = (status?: string) => {
+	const config = getStatusBadge(status);
 
 	if (!config) return null;
 
@@ -90,7 +90,7 @@ const NavItem = ({
 				icon={icon}
 				key={`router-leaf-${target ?? title}`}
 				disabled={disabled}
-				endSlot={lockIcon || getStatusBadge(status)}
+				endSlot={lockIcon || renderStatusBadge(status)}
 			>
 				<a href={localePath(target)} aria-current={isActive ? 'page' : undefined}>
 					{displayTitle}
@@ -104,7 +104,7 @@ const NavItem = ({
 		return (
 			<DBControlPanelNavigationItemGroup
 				text={displayTitle}
-				endSlot={getStatusBadge(status)}
+				endSlot={renderStatusBadge(status)}
 				key={`router-group-${path ?? title}`}
 				aria-disabled={disabled ? 'true' : undefined}
 				expanded={isActive}
@@ -125,7 +125,7 @@ const NavItem = ({
 			icon={icon}
 			key={`router-leaf-${path ?? title}`}
 			disabled={disabled ? true : undefined}
-			endSlot={lockIcon || getStatusBadge(effectiveStatus)}
+			endSlot={lockIcon || renderStatusBadge(effectiveStatus)}
 		>
 			<a href={localePath(path)} aria-current={getAriaCurrent(localePath(path))}>
 				{displayTitle}

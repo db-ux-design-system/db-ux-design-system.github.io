@@ -48,7 +48,7 @@ export const SectionHeading = ({
 				<>
 					{/* Between title and link, outside the h2, so the heading and the TOC entry stay the plain component name. */}
 					{badge && (
-						<DBBadge className="overview-heading-badge" semantic={badge.semantic} size="small">
+						<DBBadge semantic={badge.semantic} size="small">
 							{badge.label}
 						</DBBadge>
 					)}

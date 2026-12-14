@@ -178,13 +178,16 @@ children.sort((a, b) => {
 	return a.title.localeCompare(b.title);
 });
 
-const teasers = children.map(({ title, description, url, status, searchText, category }) => ({
-	title,
-	description,
-	...(disabled ? { disabled: true } : { url }),
-	...(searchable ? { searchText, category } : {}),
-	...(showStatusBadges && getStatusBadge(status) ? { badge: getStatusBadge(status) } : {}),
-}));
+const teasers = children.map(({ title, description, url, status, searchText, category }) => {
+	const badge = showStatusBadges ? getStatusBadge(status) : undefined;
+	return {
+		title,
+		description,
+		...(disabled ? { disabled: true } : { url }),
+		...(searchable ? { searchText, category } : {}),
+		...(badge ? { badge } : {}),
+	};
+});
 
 /**
  * Filter tags: the categories of the Learn skill in their fixed order, then any other
