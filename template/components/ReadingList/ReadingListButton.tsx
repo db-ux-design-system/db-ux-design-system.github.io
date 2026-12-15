@@ -83,13 +83,23 @@ const ReadingListButton = ({ size }: { size?: 'small' }) => {
 				setState(false);
 			}
 		};
+		// Since DB UX 6.6 the popover closes on focusout unless it still matches
+		// :focus-within, which is not the case yet while the focus moves from the trigger
+		// to a control inside. The closed popover is hidden, so that control loses the
+		// focus to the page body. A focus move that stays within the reading list
+		// therefore does not reach the library's handler (see also ReadingList.css).
+		const onFocusOutCapture = (event: FocusEvent) => {
+			if (wrapper.contains(event.relatedTarget as Node | null)) event.stopPropagation();
+		};
 		window.addEventListener('keydown', onKeyDown, true);
 		wrapper.addEventListener('mouseleave', onMouseLeave);
 		wrapper.addEventListener('focusout', onFocusOut);
+		wrapper.addEventListener('focusout', onFocusOutCapture, true);
 		return () => {
 			window.removeEventListener('keydown', onKeyDown, true);
 			wrapper.removeEventListener('mouseleave', onMouseLeave);
 			wrapper.removeEventListener('focusout', onFocusOut);
+			wrapper.removeEventListener('focusout', onFocusOutCapture, true);
 		};
 	}, []);
 
