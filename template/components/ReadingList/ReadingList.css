@@ -244,6 +244,18 @@
 	--db-show-popover-visibility: hidden;
 }
 
+/* Since DB UX 6.6 the library shows the popover (display and visibility) only while
+   it matches :hover or :focus-within. When the focus moves from the trigger to a
+   control inside (Tab, or the focus return after the confirmation dialog), neither
+   matches for a moment, and a control that is not shown cannot take the focus: it
+   goes to the page body. While the library keeps the popover open in the top layer,
+   it stays shown. Escape still hides it through the custom property (see above). */
+.rl-popover > .db-popover-content:popover-open {
+	--db-floating-display: block;
+
+	visibility: var(--db-show-popover-visibility, visible);
+}
+
 /* Count badge: the library centers a corner badge on the corner of the button. The
    icon-only button is larger than its icon, so the badge floated beside the icon.
    Moved in, so it overlaps the top end corner of the bookmark glyph slightly. */
