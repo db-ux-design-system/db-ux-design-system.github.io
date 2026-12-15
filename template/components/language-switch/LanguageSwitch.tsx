@@ -18,7 +18,8 @@ const LanguageSwitch = () => {
 					type="button"
 					variant="ghost"
 					icon="globe"
-					aria-label={t('shell.languageSwitch.label')}
+					// The accessible name starts with the visible text (WCAG 2.5.3 Label in Name)
+					aria-label={`${language.toUpperCase()}, ${t('shell.languageSwitch.label')}`}
 				>
 					{language.toUpperCase()}
 				</DBButton>
