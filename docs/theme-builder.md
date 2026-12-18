@@ -378,6 +378,9 @@ Theme-Paket (ZIP oder JSON)
 - `Shift + ⌘ + D` (macOS) oder `Shift + Strg + D` schaltet den Dev Mode um, auch mit Fokus in der Vorschau. Der Zustand bleibt pro Gerät gespeichert (`db-ux-theme-builder:dev-mode`). Nur im Dev Mode gibt es den Button „Kontrast prüfen“ (`eye`).
 - Die Prüfung misst in der Vorschau: Ein unsichtbares Element bekommt `data-color` und `data-mode`, gelesen werden die berechneten Farben der `--db-adaptive-*`-Tokens. Sie zeigt damit die echten Paletten des Themes.
 - Sie zeigt pro Farbe und Modus die Kombinationen der Colors-Guideline, die Palettenstufe jedes Tokens, den Abstand jedes Zustands zu Default und Origin gegen den Hintergrund (nur zur Information, unter 3:1 mit Border).
+- Grenzwerte (WCAG 2.x, AA): Text 4,5:1, Icons 3:1, Hovered und Pressed 1,1:1 bis 1,5:1 zu Default. Geschachtelte Hintergründe prüft sie nicht, jede Fläche liegt auf `bg-basic-level-1-default`.
+- Die Zahl neben einem Token ist die Palettenstufe im gewählten Modus, bei transparenten Flächen mit Deckkraft. `↔` ist der Kontrast einer Hovered- oder Pressed-Fläche zu ihrer Default-Fläche.
+- Der Dialog hat keine erklärenden Texte. Die Erklärung steht hier und im [Decision Record](./theme-builder.decision-state-mapping.md).
 - Sie misst mit dem beschlossenen Mapping Option 2 (siehe [Decision Record](./theme-builder.decision-state-mapping.md)). Option 2 gilt nur am Messelement und im Playground, Vorschau und Export bleiben unverändert. Die Auswahl zwischen aktuellem Mapping, Option 2 und Option 3 ist entfallen, seit Option 2 beschlossen ist.
 - Ein Playground rendert einen Button aus einem Background- und einem Content-Token in einem eigenen kleinen Dokument mit den Styles der Vorschau. Hovered und Pressed sind echte CSS-Zustände.
 

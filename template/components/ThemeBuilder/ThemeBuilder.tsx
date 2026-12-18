@@ -733,7 +733,6 @@ function ContrastPlayground({
 			<h3 id="tb-playground-title" className="tb-usage-title">
 				{m.playgroundTitle}
 			</h3>
-			<p className="tb-hint">{m.playgroundHint}</p>
 			<div className="tb-playground">
 				<iframe
 					ref={frameRef}
@@ -890,7 +889,6 @@ function ContrastDialog({
 			header={<DBDialogHeader closeButtonText={m.contrastClose} text={m.contrastTitle} />}
 		>
 			<DBStack gap="small">
-				<p className="tb-hint">{m.contrastHint}</p>
 				<div className="tb-contrast-controls">
 					<SelectField
 						id="tb-contrast-color"
@@ -913,7 +911,6 @@ function ContrastDialog({
 						onChange={setScheme}
 					/>
 				</div>
-				<p className="tb-hint">{m.contrastMappingHint}</p>
 				{current ? (
 					<ContrastPlayground
 						open={open}
@@ -934,7 +931,6 @@ function ContrastDialog({
 							<h3 id="tb-contrast-palette" className="tb-usage-title">
 								{m.contrastPalette}
 							</h3>
-							<p className="tb-hint">{m.contrastStepHint}</p>
 							<ol className="tb-contrast-palette">
 								{report.palette.map((color, step) => (
 									<li key={step}>

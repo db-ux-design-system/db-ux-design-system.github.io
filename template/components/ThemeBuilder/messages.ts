@@ -144,12 +144,8 @@ const en = {
 	statusClose: 'Close message',
 	contrastTitle: 'Contrast check',
 	contrastClose: 'Close contrast check',
-	contrastHint:
-		'The color combinations of the Colors guideline, measured in the preview (WCAG 2.x, AA). Text needs 4.5:1, icons 3:1. The origin is always exactly the chosen color; against the page it is only shown for information and needs a border below 3:1. Layered backgrounds are not covered.',
 	contrastColor: 'Color',
 	playgroundTitle: 'Playground',
-	playgroundHint:
-		'Hover and press the button to see its states with the current theme, color, mode and mapping. The values below are measured on the chosen surface.',
 	playgroundFrame: 'Button playground',
 	playgroundButton: 'Button',
 	playgroundText: 'Text',
@@ -158,11 +154,7 @@ const en = {
 	playgroundSurface: 'Surface',
 	playgroundBorder: 'Border (emphasis-70)',
 	playgroundStates: { default: 'Default', hovered: 'Hovered', pressed: 'Pressed' },
-	contrastMappingHint:
-		'Mapping (option 2): hovered and pressed share one step. Basic Level 1–3 use step 11 in Light Mode and steps 3, 4 and 1 in Dark Mode. Inverted max/high/low use steps 3, 5 and 6 (light) and 10, 10 and 9 (dark), Vibrant uses step 10. Transparent fills use 16 % (light) and 24 % semi / 18 % full (dark). Origin uses its hovered value for pressed.',
 	contrastPalette: 'Palette and mapping',
-	contrastStepHint:
-		'The number next to a token is the palette step it points at in the selected mode. Transparent fills show the step and its opacity. ↔ is the contrast of a hovered or pressed background to its default one; it has to be 1.1:1 to 1.5:1.',
 	contrastStepTitle: 'Palette step',
 	contrastStateTitle: 'Contrast to default',
 	contrastStateOk: ', within 1.1 to 1.5',
@@ -354,12 +346,8 @@ const de: ThemeBuilderMessages = {
 	statusClose: 'Meldung schließen',
 	contrastTitle: 'Kontrastprüfung',
 	contrastClose: 'Kontrastprüfung schließen',
-	contrastHint:
-		'Die Farbkombinationen der Colors-Guideline, gemessen in der Vorschau (WCAG 2.x, AA). Text braucht 4,5:1, Icons 3:1. Die Origin ist immer genau die gewählte Farbe; gegen den Hintergrund wird sie nur zur Information gezeigt und braucht unter 3:1 eine Border. Geschachtelte Hintergründe sind nicht enthalten.',
 	contrastColor: 'Farbe',
 	playgroundTitle: 'Playground',
-	playgroundHint:
-		'Fahre über den Button und drücke ihn, um seine Zustände mit dem aktuellen Theme, der Farbe, dem Modus und dem Mapping zu sehen. Die Werte darunter sind auf der gewählten Fläche gemessen.',
 	playgroundFrame: 'Button-Playground',
 	playgroundButton: 'Button',
 	playgroundText: 'Text',
@@ -368,11 +356,7 @@ const de: ThemeBuilderMessages = {
 	playgroundSurface: 'Fläche',
 	playgroundBorder: 'Border (emphasis-70)',
 	playgroundStates: { default: 'Default', hovered: 'Hovered', pressed: 'Pressed' },
-	contrastMappingHint:
-		'Mapping (Option 2): Hovered und Pressed teilen sich eine Stufe. Basic Level 1–3 nutzen im Light Mode Stufe 11, im Dark Mode die Stufen 3, 4 und 1. Inverted max/high/low nutzen die Stufen 3, 5 und 6 (light) und 10, 10 und 9 (dark), Vibrant nutzt Stufe 10. Transparente Flächen nutzen 16 % (light) und 24 % semi / 18 % full (dark). Origin nutzt für Pressed seinen Hovered-Wert.',
 	contrastPalette: 'Palette und Mapping',
-	contrastStepHint:
-		'Die Zahl neben einem Token ist die Palettenstufe, auf die es im gewählten Modus zeigt. Transparente Flächen zeigen Stufe und Deckkraft. ↔ ist der Kontrast einer Hovered- oder Pressed-Fläche zu ihrer Default-Fläche; er muss zwischen 1,1:1 und 1,5:1 liegen.',
 	contrastStepTitle: 'Palettenstufe',
 	contrastStateTitle: 'Kontrast zu Default',
 	contrastStateOk: ', im Bereich 1,1 bis 1,5',
