@@ -416,6 +416,12 @@
 	justify-content: space-between;
 }
 
+/* Import dialog: both choices wrap onto separate lines on narrow screens instead of overflowing */
+.tb-import-footer {
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
 /* Contrast check */
 .tb-contrast-controls {
 	display: grid;

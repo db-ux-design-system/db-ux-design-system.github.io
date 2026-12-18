@@ -186,6 +186,11 @@ const en = {
 		unreadable: 'The file could not be read. Choose the ZIP package of a Theme Builder export.',
 		noTheme: 'No Theme Builder theme found in this file.',
 	},
+	importUpdateTitle: 'Update the DB theme?',
+	importUpdateText:
+		'The imported theme uses the origin colors and semantic assignments of the previous DB theme. We recommend updating them to the current DB theme. Your own colors stay as they are. In both cases, the Theme Builder generates the palettes again.',
+	importUpdateApply: 'Update',
+	importUpdateKeep: 'Keep',
 	getCode: 'Get code',
 	hideCode: 'Hide code',
 	previewTitle: 'Live preview of the generated theme',
@@ -389,6 +394,11 @@ const de: ThemeBuilderMessages = {
 			'Die Datei konnte nicht gelesen werden. Wähle das ZIP-Paket eines Theme-Builder-Exports.',
 		noTheme: 'In dieser Datei wurde kein Theme-Builder-Theme gefunden.',
 	},
+	importUpdateTitle: 'DB Theme aktualisieren?',
+	importUpdateText:
+		'Das importierte Theme verwendet die Origin-Farben und semantischen Zuordnungen des bisherigen DB Themes. Wir empfehlen, sie auf das aktuelle DB Theme zu aktualisieren. Deine eigenen Farben bleiben unverändert. Die Paletten berechnet der Theme Builder in beiden Fällen neu.',
+	importUpdateApply: 'Aktualisieren',
+	importUpdateKeep: 'Behalten',
 	getCode: 'Code anzeigen',
 	hideCode: 'Code ausblenden',
 	previewTitle: 'Live-Vorschau des generierten Themes',

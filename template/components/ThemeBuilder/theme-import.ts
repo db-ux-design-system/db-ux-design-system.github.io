@@ -13,6 +13,10 @@
  * only the origin colors are taken over. The
  * builder derives the palette and the hovered state from the origin. Other settings
  * of the current config (radius, fonts, icons, density, mode) stay as they are.
+ *
+ * Old exports always carry every DB color with the origin of the previous DB theme. When the
+ * file still uses such unchanged colors, the result also carries `updated`: the same import
+ * with those colors on the current DB theme. The UI asks which of the two to apply.
  */
 import { readZip } from './unzip.ts';
 import {
@@ -43,6 +47,13 @@ export type ThemeImportResult = {
 	imported: number;
 	/** Names of colors that could not be taken over. */
 	skipped: string[];
+	/**
+	 * Only when the file uses unchanged colors of the previous DB theme and updating them
+	 * changes the result: the import with those colors on the current DB theme. `config` keeps
+	 * every origin from the file. `imported` and `skipped` apply to both, an updated color
+	 * counts as imported.
+	 */
+	updated?: ThemeConfig;
 };
 
 export type ThemeImportError = 'unreadable' | 'noTheme';
@@ -52,7 +63,7 @@ export type ThemeImportOutcome =
 
 type LegacyColor = { origin?: unknown; originDarkDefault?: unknown };
 type LegacyGroup = Record<string, LegacyColor | undefined>;
-type LegacyTheme = {
+export type LegacyTheme = {
 	colors: LegacyGroup;
 	additionalColors?: LegacyGroup;
 	customColors?: LegacyGroup;
@@ -64,6 +75,39 @@ type LegacyTheme = {
  * semantic color that used it (Successful) stays on Green.
  */
 const DROPPED_FAMILIES = new Set(['light-green']);
+
+/**
+ * Origins of the previous DB theme, per family and per main and status color of the old format.
+ * An entry with one of these origins (and no separate dark origin) was never customized, so the
+ * update keeps the current DB default for it instead.
+ *
+ * Sources, all identical: `@db-ux/db-theme` 7.3.1 (`build/styles/_default-properties.scss`,
+ * `--db-<key>-origin-light-default`), the old Theme Builder export `DBTheme.json` and the seeded
+ * origins of `theme.ts` up to commit 009f3fed. Orange has two: `#f39200` in the DB theme and in
+ * the old builder, `#f69400` in the first versions of this builder. Every dark origin of the
+ * previous DB theme equals its light origin. Grey and Lilac only exist in this builder.
+ */
+const PREVIOUS_DB_ORIGINS: Record<string, readonly string[]> = {
+	brand: ['#ec0016'],
+	neutral: ['#646973'],
+	informational: ['#309fd1'],
+	successful: ['#63a615'],
+	warning: ['#f39200'],
+	critical: ['#ec0016'],
+	grey: ['#646973'],
+	yellow: ['#ffd800'],
+	orange: ['#f39200', '#f69400'],
+	red: ['#ec0016'],
+	burgundy: ['#a9455d'],
+	pink: ['#e93e8f'],
+	violet: ['#814997'],
+	blue: ['#1455c0'],
+	cyan: ['#309fd1'],
+	turquoise: ['#00a099'],
+	green: ['#408335'],
+	'light-green': ['#63a615'],
+	lilac: ['#aa99ff'],
+};
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -86,28 +130,53 @@ const darkOf = (color: LegacyColor | undefined, origin: string): string | undefi
 		? color.originDarkDefault.toLowerCase()
 		: undefined;
 
+/** Whether a legacy entry still has the origin of the previous DB theme (hex compared lowercase). */
+const isPreviousDbColor = (key: string, color: LegacyColor | undefined): boolean => {
+	const origin = originOf(color);
+	return (
+		origin !== undefined &&
+		(PREVIOUS_DB_ORIGINS[key]?.includes(origin) ?? false) &&
+		darkOf(color, origin) === undefined
+	);
+};
+
+type LegacyMapping = { config: ThemeConfig; imported: number; skipped: string[] };
+
 /**
  * Maps a parsed legacy theme onto the current config.
  *
  * Primary (brand) and Neutral are no colors of their own here but point at a family. They are
  * handed to `sanitizeConfig` in the old `colors` shape, whose migration moves Neutral into
  * Grey and maps Primary onto the family with the same origin (or a new "Primary" family).
+ *
+ * With `update`, every entry that still has its origin of the previous DB theme
+ * (`PREVIOUS_DB_ORIGINS`) keeps the current DB default: the family keeps its seeded origin,
+ * Primary and Neutral are not overridden and a status color keeps its default family. Only the
+ * customized entries are taken over. Without `update` every origin comes from the file.
  */
-export const legacyToConfig = (legacy: LegacyTheme, current: ThemeConfig): ThemeImportResult => {
+const mapLegacy = (legacy: LegacyTheme, current: ThemeConfig, update: boolean): LegacyMapping => {
 	let imported = 0;
 	const skipped: string[] = [];
+	const unchanged = (key: string, color: LegacyColor | undefined) =>
+		update && isPreviousDbColor(key, color);
 
 	const colors: Record<string, { origin: string; originDark?: string }> = {};
 	for (const key of MAIN_COLOR_KEYS) {
 		const origin = originOf(legacy.colors[key]);
 		if (!origin) continue;
+		imported += 1;
+		if (unchanged(key, legacy.colors[key])) continue;
 		const originDark = darkOf(legacy.colors[key], origin);
 		colors[key] = { origin, ...(originDark ? { originDark } : {}) };
-		imported += 1;
 	}
 
 	// Families start from the defaults, so the result does not depend on earlier edits.
 	const families: FamilyConfig[] = structuredClone(DEFAULT_FAMILIES);
+	// The origin each family has in the file. Status colors and Primary are matched against
+	// these, so they still find the family they pointed at when its origin was updated.
+	const fileOrigins = new Map<FamilyConfig, string>(
+		families.map((family) => [family, family.origin]),
+	);
 	const setOrigin = (family: FamilyConfig, origin: string, originDark?: string) => {
 		family.origin = origin;
 		// A new origin defines the ramp, so a fitted hue and saturation are dropped
@@ -124,11 +193,16 @@ export const legacyToConfig = (legacy: LegacyTheme, current: ThemeConfig): Theme
 			skipped.push(key);
 			continue;
 		}
-		setOrigin(family, origin, darkOf(entry, origin));
 		imported += 1;
+		fileOrigins.set(family, origin);
+		if (unchanged(key, entry)) continue;
+		setOrigin(family, origin, darkOf(entry, origin));
 	}
 	// A custom color that is exactly an existing family (same origin, same dark origin) is a
-	// meaning, not a new color: it becomes a semantic color pointing at that family.
+	// meaning, not a new color: it becomes a semantic color pointing at that family. It is
+	// compared with the origins the families have now, not with the file: after the update a
+	// custom color with an origin of the previous DB theme (e.g. the old Blue) matches no family
+	// any more and becomes a family of its own, so it keeps exactly its color.
 	const customSemantics: CustomSemantic[] = [];
 	for (const [name, entry] of Object.entries(group(legacy.customColors))) {
 		const origin = originOf(entry);
@@ -150,26 +224,42 @@ export const legacyToConfig = (legacy: LegacyTheme, current: ThemeConfig): Theme
 			imported += 1;
 			continue;
 		}
-		families.push({
+		const family: FamilyConfig = {
 			key: familyKeyFromName(name),
 			name: name.trim().slice(0, 40),
 			builtin: false,
 			origin,
 			...(originDark ? { originDark } : {}),
 			direction: 'auto',
-		});
+		};
+		families.push(family);
+		fileOrigins.set(family, origin);
 		imported += 1;
 	}
+	const familyWithFileOrigin = (origin: string | undefined) =>
+		families.find((family) => !family.neutral && fileOrigins.get(family) === origin);
 
 	// The status colors are aliases as well. A legacy status color is mapped onto the family
-	// with the same origin; without a match the default alias stays. Primary and Neutral are
-	// left out here, the migration in `sanitizeConfig` assigns them.
+	// with the same origin in the file; without a match the default alias stays. With `update`
+	// an unchanged status color keeps its default family. A customized one that uses the origin
+	// of another DB family of the previous theme (e.g. Warning on the old Cyan) points at that
+	// family and so gets its current origin. Without `update` the file origins are the family
+	// origins, so this is the same as matching the families directly.
 	const semantic: Partial<Record<SemanticKey, string>> = {};
 	for (const key of STATUS_COLOR_KEYS) {
-		const origin = originOf(legacy.colors[key]);
-		semantic[key] =
-			families.find((family) => !family.neutral && family.origin === origin)?.key ??
-			defaultFamilyFor(key, families);
+		semantic[key] = unchanged(key, legacy.colors[key])
+			? defaultFamilyFor(key, families)
+			: (familyWithFileOrigin(originOf(legacy.colors[key]))?.key ??
+				defaultFamilyFor(key, families));
+	}
+	// Primary follows the same rule when its family got the current DB origin: it points at that
+	// family instead of becoming a "Primary" family with the old origin. In every other case the
+	// migration in `sanitizeConfig` assigns Primary and Neutral.
+	const brand = colors.brand;
+	const brandFamily = update && brand && !brand.originDark && familyWithFileOrigin(brand.origin);
+	if (brandFamily && brandFamily.origin !== brand.origin) {
+		delete colors.brand;
+		semantic.brand = brandFamily.key;
 	}
 
 	return {
@@ -184,6 +274,18 @@ export const legacyToConfig = (legacy: LegacyTheme, current: ThemeConfig): Theme
 		imported,
 		skipped,
 	};
+};
+
+/**
+ * Maps a parsed legacy theme onto the current config, with every origin from the file. When
+ * the file uses unchanged colors of the previous DB theme, `updated` carries the variant with
+ * those colors on the current DB theme (see `mapLegacy`). It is left out when both variants
+ * are the same, e.g. for a fully custom theme.
+ */
+export const legacyToConfig = (legacy: LegacyTheme, current: ThemeConfig): ThemeImportResult => {
+	const kept = mapLegacy(legacy, current, false);
+	const { config: updated } = mapLegacy(legacy, current, true);
+	return JSON.stringify(updated) === JSON.stringify(kept.config) ? kept : { ...kept, updated };
 };
 
 const parseJson = (bytes: Uint8Array): unknown => {

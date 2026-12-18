@@ -324,10 +324,20 @@ Theme-Paket (ZIP oder JSON)
 - `light-green` wird beim Import nicht als Familie übernommen. Das Design System reduziert die Grüntöne auf einen, Successful bleibt auf Green. Light Green bleibt im Export als deprecated Alias von Green erhalten (siehe [ADR 16](#adr-16-das-theme-funktioniert-auch-im-bisherigen-system)).
 - Eine alte Custom Color, die exakt einer Familie entspricht (gleicher Origin und Dark-Origin), wird eine eigene semantische Farbe statt einer doppelten Familie (siehe [ADR 15](#adr-15-eigene-semantische-farben-zeigen-auf-eine-familie)).
 - Andere Einstellungen der aktuellen Konfiguration (Radius, Schriften, Icons, Dichte, Modus) bleiben beim alten Format erhalten.
+- Alte Exporte enthalten immer alle DB-Farben mit den Origins des bisherigen DB Themes. Enthält eine Datei im alten Format (oder `theme.tokens.json` ohne eingebettete Konfiguration) solche unveränderten Farben, fragt der Builder vor dem Übernehmen: „Aktualisieren“ oder „Behalten“. Schließen des Dialogs bricht den Import ab.
+  - Aktualisieren: Unveränderte Familien, Primary, Neutral und Statusfarben bekommen die aktuellen DB-Defaults (`FAMILIES`, `SEMANTIC_DEFAULTS`). Angepasste Farben werden übernommen.
+  - Behalten: Alle Origins kommen aus der Datei, wie vor der Frage.
+  - „Unverändert“ heißt: Der Origin steht in `PREVIOUS_DB_ORIGINS` (`theme-import.ts`) und es gibt keinen abweichenden Dark-Origin. Hex-Werte werden kleingeschrieben verglichen. Quelle der Tabelle: `@db-ux/db-theme` 7.3.1 (`_default-properties.scss`), `DBTheme.json` des alten Builders und die Origins in `theme.ts` bis Commit `009f3fed`. Orange hat zwei Werte (`#f39200`, `#f69400`).
+  - Eine angepasste Statusfarbe oder Primary wird mit den Origins aus der Datei verglichen. Zeigt sie auf eine alte DB-Farbe (z. B. Warning auf das alte Cyan), zeigt sie auf diese Familie und bekommt deren aktuellen Origin.
+  - Custom Colors werden mit den Origins verglichen, die die Familien nach dem Aktualisieren haben. Eine Custom Color mit einem alten DB-Origin (z. B. `fahrrad` = altes Blue) wird dann eine eigene Familie und behält ihre Farbe.
+  - Die Frage erscheint nur, wenn sich beide Varianten unterscheiden. Exporte mit eingebetteter Konfiguration und komplett eigene Themes werden ohne Frage übernommen. Die Anzahl der importierten Farben ist in beiden Varianten gleich, eine aktualisierte Farbe zählt als importiert.
 
-**Begründung:** Bestehende Themes sollen ohne Handarbeit in das neue Modell kommen. Die eingebettete Konfiguration ist die einzige Form, die Namen, gelöschte Familien und Einstellungen erhält.
+**Begründung:** Bestehende Themes sollen ohne Handarbeit in das neue Modell kommen. Die eingebettete Konfiguration ist die einzige Form, die Namen, gelöschte Familien und Einstellungen erhält. Ein alter Export kann nicht unterscheiden, ob eine DB-Farbe bewusst gewählt oder nur nicht geändert wurde. Deshalb entscheidet die Person beim Import, statt dass der Builder automatisch aktualisiert.
 
-**Folgen:** Observation: Das Paket „DB NemoTheme September 2025“ ergibt 25 Farben, davon 24 Familien und eine semantische Farbe (`fahrrad` → Blue). Die übrigen zwölf Custom Colors weichen vom Origin ihrer Familie ab und bleiben eigene Familien.
+**Folgen:**
+
+- Observation: Das Paket „DB NemoTheme September 2025“ ergibt 25 Farben, davon 24 Familien und eine semantische Farbe (`fahrrad` → Blue). Die übrigen zwölf Custom Colors weichen vom Origin ihrer Familie ab und bleiben eigene Familien. Mit „Aktualisieren“ wird `fahrrad` eine eigene Familie mit `#1455c0`, Informational zeigt auf Blue und Warning auf Yellow.
+- Exporte mit eingebetteter Konfiguration aus der Zeit vor den harmonisierten Origins tragen noch die alten DB-Origins. Sie werden ohne Frage exakt wiederhergestellt.
 
 ### ADR 15: Eigene semantische Farben zeigen auf eine Familie
 

@@ -73,7 +73,7 @@ import {
 } from './preview-runtime.ts';
 import { configFromUrl, shareSearchParams, storePreset } from './preset-store.ts';
 import { createZip } from './zip.ts';
-import { importTheme } from './theme-import.ts';
+import { importTheme, type ThemeImportResult } from './theme-import.ts';
 import {
 	inStateRange,
 	mappingOverrides,
@@ -336,6 +336,46 @@ function IntroDialog({
 					{m.introLearn}
 				</DBLink>
 			</DBStack>
+		</DBDialog>
+	);
+}
+
+/**
+ * Asked before an import that still uses colors of the previous DB theme: update them to the
+ * current DB theme or keep every color from the file. Closing the dialog without a choice
+ * cancels the import, the current theme stays as it is.
+ */
+function ImportUpdateDialog({
+	open,
+	m,
+	onChoose,
+	onClose,
+}: {
+	open: boolean;
+	m: ThemeBuilderMessages;
+	onChoose: (update: boolean) => void;
+	onClose: () => void;
+}) {
+	return (
+		<DBDialog
+			open={open}
+			onClose={onClose}
+			className="tb-import-dialog"
+			containerSize="medium"
+			header={<DBDialogHeader closeButtonText={m.cancel} text={m.importUpdateTitle} />}
+			footer={
+				// The labels are long; without wrapping they push the dialog wider than its container
+				<DBDialogFooter className="tb-import-footer">
+					<DBButton variant="ghost" type="button" onClick={() => onChoose(false)}>
+						{m.importUpdateKeep}
+					</DBButton>
+					<DBButton variant="brand" type="button" onClick={() => onChoose(true)}>
+						{m.importUpdateApply}
+					</DBButton>
+				</DBDialogFooter>
+			}
+		>
+			<p>{m.importUpdateText}</p>
 		</DBDialog>
 	);
 }
@@ -1422,6 +1462,8 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	// Same for the dialog of the added semantic colors
 	const [semanticDialog, setSemanticDialog] = useState<{ key?: string } | null>(null);
 	const importInputRef = useRef<HTMLInputElement>(null);
+	// An import that uses colors of the previous DB theme waits here until the user has chosen
+	const [pendingImport, setPendingImport] = useState<ThemeImportResult | null>(null);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 	const rootRef = useRef<HTMLDivElement>(null);
 
@@ -1552,8 +1594,16 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 			setStatus(m.importErrors[outcome.error], 'critical');
 			return;
 		}
-		setConfig(outcome.config);
-		setStatus(m.importDone(outcome.imported, outcome.skipped));
+		if (outcome.updated) {
+			setPendingImport(outcome);
+			return;
+		}
+		applyImport(outcome, false);
+	};
+
+	const applyImport = (result: ThemeImportResult, update: boolean) => {
+		setConfig(update && result.updated ? result.updated : result.config);
+		setStatus(m.importDone(result.imported, result.skipped));
 	};
 
 	const copyText = async (text: string, message: string) => {
@@ -1873,6 +1923,15 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	return (
 		<>
 			<IntroDialog m={m} learnHref={learnHref} onClosed={refreshPreviewScroll} />
+			<ImportUpdateDialog
+				open={pendingImport !== null}
+				m={m}
+				onChoose={(update) => {
+					if (pendingImport) applyImport(pendingImport, update);
+					setPendingImport(null);
+				}}
+				onClose={() => setPendingImport(null)}
+			/>
 			<div ref={rootRef} className="theme-builder">
 				{wrapSettings(
 					<aside className="tb-controls" aria-label={m.settings}>
