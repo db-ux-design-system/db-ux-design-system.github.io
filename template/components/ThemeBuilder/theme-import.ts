@@ -14,16 +14,16 @@
  */
 import { readZip } from './unzip.ts';
 import {
-	COLOR_KEYS,
 	DEFAULT_FAMILIES,
+	defaultFamilyFor,
 	familyKeyFromName,
 	isHex,
+	MAIN_COLOR_KEYS,
 	sanitizeConfig,
-	semanticFallback,
 	SEMANTIC_KEYS,
+	STATUS_COLOR_KEYS,
 	THEME_CONFIG_EXTENSION,
 	validateFamilyName,
-	type ColorConfig,
 	type FamilyConfig,
 	type SemanticKey,
 	type ThemeConfig,
@@ -77,42 +77,51 @@ const group = (value: unknown): LegacyGroup => (isRecord(value) ? (value as Lega
 const originOf = (color: LegacyColor | undefined): string | undefined =>
 	isHex(color?.origin) ? color.origin.toLowerCase() : undefined;
 
-/** Maps a parsed legacy theme onto the current config. */
+/** The dark origin of a legacy color, when it differs from its light origin. */
+const darkOf = (color: LegacyColor | undefined, origin: string): string | undefined =>
+	isHex(color?.originDarkDefault) && color.originDarkDefault.toLowerCase() !== origin
+		? color.originDarkDefault.toLowerCase()
+		: undefined;
+
+/**
+ * Maps a parsed legacy theme onto the current config.
+ *
+ * Primary (brand) and Neutral are no colors of their own here but point at a family. They are
+ * handed to `sanitizeConfig` in the old `colors` shape, whose migration moves Neutral into
+ * Grey and maps Primary onto the family with the same origin (or a new "Primary" family).
+ */
 export const legacyToConfig = (legacy: LegacyTheme, current: ThemeConfig): ThemeImportResult => {
 	let imported = 0;
 	const skipped: string[] = [];
 
-	// Main colors. A separate dark origin is only supported for Primary (brand).
-	const colors = { ...current.colors };
-	for (const key of ['brand', 'neutral'] as const) {
+	const colors: Record<string, { origin: string; originDark?: string }> = {};
+	for (const key of MAIN_COLOR_KEYS) {
 		const origin = originOf(legacy.colors[key]);
 		if (!origin) continue;
-		const dark = isHex(legacy.colors[key]?.originDarkDefault)
-			? legacy.colors[key]!.originDarkDefault.toLowerCase()
-			: undefined;
-		const next: ColorConfig = { origin, direction: 'auto' };
-		if (key === 'brand' && dark && dark !== origin) next.originDark = dark;
-		colors[key] = next;
+		const originDark = darkOf(legacy.colors[key], origin);
+		colors[key] = { origin, ...(originDark ? { originDark } : {}) };
 		imported += 1;
 	}
 
 	// Families start from the defaults, so the result does not depend on earlier edits.
-	const families: FamilyConfig[] = DEFAULT_FAMILIES.map((family) => ({ ...family }));
+	const families: FamilyConfig[] = structuredClone(DEFAULT_FAMILIES);
+	const setOrigin = (family: FamilyConfig, origin: string, originDark?: string) => {
+		family.origin = origin;
+		// A new origin defines the ramp, so a fitted hue and saturation are dropped
+		family.h = undefined;
+		family.s = undefined;
+		if (originDark) family.originDark = originDark;
+		else delete family.originDark;
+	};
 	for (const [key, entry] of Object.entries(group(legacy.additionalColors))) {
 		const origin = originOf(entry);
 		if (!origin || DROPPED_FAMILIES.has(key)) continue;
 		const family = families.find((candidate) => candidate.key === key);
 		if (!family) {
-			// e.g. `light-green`: the key is taken by the design system and has no family here
 			skipped.push(key);
 			continue;
 		}
-		if (family.origin !== origin) {
-			// A new origin defines the ramp, so the fitted hue and saturation are dropped
-			family.origin = origin;
-			family.h = undefined;
-			family.s = undefined;
-		}
+		setOrigin(family, origin, darkOf(entry, origin));
 		imported += 1;
 	}
 	for (const [name, entry] of Object.entries(group(legacy.customColors))) {
@@ -122,23 +131,27 @@ export const legacyToConfig = (legacy: LegacyTheme, current: ThemeConfig): Theme
 			skipped.push(name);
 			continue;
 		}
+		const originDark = darkOf(entry, origin);
 		families.push({
 			key: familyKeyFromName(name),
 			name: name.trim().slice(0, 40),
 			builtin: false,
 			origin,
+			...(originDark ? { originDark } : {}),
 			direction: 'auto',
 		});
 		imported += 1;
 	}
 
-	// Semantic colors are aliases here. A legacy semantic color is mapped onto the family with
-	// the same origin; without a match the default alias stays.
-	const semantic = {} as Record<SemanticKey, string>;
-	for (const key of SEMANTIC_KEYS) {
+	// The status colors are aliases as well. A legacy status color is mapped onto the family
+	// with the same origin; without a match the default alias stays. Primary and Neutral are
+	// left out here, the migration in `sanitizeConfig` assigns them.
+	const semantic: Partial<Record<SemanticKey, string>> = {};
+	for (const key of STATUS_COLOR_KEYS) {
 		const origin = originOf(legacy.colors[key]);
 		semantic[key] =
-			families.find((family) => family.origin === origin)?.key ?? semanticFallback(key, families);
+			families.find((family) => !family.neutral && family.origin === origin)?.key ??
+			defaultFamilyFor(key, families);
 	}
 
 	return {
@@ -201,7 +214,7 @@ const tokensToLegacy = (value: unknown): LegacyTheme | undefined => {
 		};
 	};
 	if (!read('brand')) return undefined;
-	const main = new Set<string>([...COLOR_KEYS, ...SEMANTIC_KEYS]);
+	const main = new Set<string>(SEMANTIC_KEYS);
 	const known = new Set(DEFAULT_FAMILIES.map((family) => family.key));
 	const legacy: LegacyTheme = { colors: {}, additionalColors: {}, customColors: {} };
 	for (const key of Object.keys(value.colors)) {
@@ -256,7 +269,7 @@ export const importTheme = async (
 		if (parsed.kind === 'legacy') return { ok: true, ...legacyToConfig(parsed.legacy, current) };
 		// The embedded config is a complete theme, so it replaces the current one
 		const config = sanitizeConfig(parsed.config);
-		return { ok: true, config, imported: COLOR_KEYS.length + config.families.length, skipped: [] };
+		return { ok: true, config, imported: config.families.length, skipped: [] };
 	} catch {
 		return { ok: false, error: 'unreadable' };
 	}

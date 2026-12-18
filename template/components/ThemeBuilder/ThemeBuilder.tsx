@@ -1,4 +1,5 @@
 import {
+	type CSSProperties,
 	type ReactElement,
 	type ReactNode,
 	useCallback,
@@ -32,12 +33,13 @@ import {
 	buildTheme,
 	DEFAULT_CONFIG,
 	familyKeyFromName,
+	defaultFamilyFor,
 	SEMANTIC_KEYS,
-	semanticFallback,
 	validateFamilyName,
 	FONTS,
 	ICON_LIBRARIES,
 	isHex,
+	NEUTRAL_RAMP_SATURATION,
 	PRESETS,
 	RADII,
 	shuffleConfig,
@@ -47,14 +49,13 @@ import {
 	toStyleDictionary,
 	toThemeCss,
 	type ColorConfig,
-	type ColorKey,
 	type FamilyConfig,
 	type FamilyKey,
 	type SemanticKey,
 	type Preset,
 	type ThemeConfig,
 } from './theme.ts';
-import type { ColorMode } from './color/palette-rule.ts';
+import { hsluvOf, type ColorMode } from './color/palette-rule.ts';
 import {
 	asView,
 	createPreviewHash,
@@ -98,7 +99,7 @@ const useMediaQuery = (query: string): boolean => {
 };
 
 /** The sections of the settings panel; one is open at a time. */
-type SettingsSection = 'colors' | 'semantic' | 'families' | 'shape';
+type SettingsSection = 'semantic' | 'families' | 'shape';
 
 /** The ZIP files in display order, with a short label for the file select. */
 const CODE_FILE_ORDER: readonly CodeFileKey[] = [
@@ -401,6 +402,7 @@ function HexField({
 	invalidMessage,
 	onChange,
 	trailing,
+	actionCount = 1,
 }: {
 	id: string;
 	label: string;
@@ -410,6 +412,8 @@ function HexField({
 	onChange: (value: string) => void;
 	/** Optional controls inside the input at its end, shown on hover, e.g. edit and remove. */
 	trailing?: ReactNode;
+	/** Number of buttons in `trailing`, so the input reserves room for them. */
+	actionCount?: number;
 }) {
 	const [draft, setDraft] = useState(value);
 	useEffect(() => setDraft(value), [value]);
@@ -417,7 +421,10 @@ function HexField({
 	return (
 		<>
 			{/* The swatch sits inside the input, in front of the hex value */}
-			<div className={trailing ? 'tb-color-row tb-color-row-actions' : 'tb-color-row'}>
+			<div
+				className={trailing ? 'tb-color-row tb-color-row-actions' : 'tb-color-row'}
+				style={trailing ? ({ '--tb-action-count': actionCount } as CSSProperties) : undefined}
+			>
 				<DBInput
 					id={id}
 					label={label}
@@ -451,6 +458,39 @@ function HexField({
 	);
 }
 
+/**
+ * A small icon-only action inside a hex field, e.g. edit, dark origin, saturation cap, remove.
+ * Its label always shows as a tooltip.
+ */
+function FieldToggleButton({
+	icon,
+	label,
+	onClick,
+	size = 'small',
+}: {
+	icon: string;
+	label: string;
+	onClick: () => void;
+	/** `small` inside an input (the default), `medium` next to one. */
+	size?: 'small' | 'medium';
+}) {
+	return (
+		<DBButton
+			className="tb-field-toggle"
+			variant="ghost"
+			size={size}
+			icon={icon}
+			noText
+			type="button"
+			onClick={onClick}
+		>
+			{label}
+			{/* End-aligned below the button, so it stays inside the settings panel */}
+			<DBTooltip placement="bottom-end">{label}</DBTooltip>
+		</DBButton>
+	);
+}
+
 function ColorField({
 	id,
 	name,
@@ -461,6 +501,8 @@ function ColorField({
 	allowDarkOrigin,
 	onOriginChange,
 	onDarkOriginChange,
+	allowSaturationCap,
+	onSaturationCapChange,
 	onRemove,
 	removeLabel,
 	onEdit,
@@ -471,10 +513,13 @@ function ColorField({
 	mode: ColorMode;
 	m: ThemeBuilderMessages;
 	lang: ThemeBuilderLang;
-	/** Primary offers a separate dark-mode origin; the other colors do not. */
+	/** Offers a separate dark-mode origin. */
 	allowDarkOrigin?: boolean;
 	onOriginChange: (value: string) => void;
 	onDarkOriginChange?: (value: string | undefined) => void;
+	/** Offers a ramp-saturation cap (opt-in per family; the built-in Grey starts with it on). */
+	allowSaturationCap?: boolean;
+	onSaturationCapChange?: (value: number | undefined) => void;
 	/** Families can be removed; the icon button sits inside the color input. */
 	onRemove?: () => void;
 	removeLabel?: string;
@@ -483,6 +528,13 @@ function ColorField({
 }) {
 	const contrastOk = mode.contrastOnOrigin >= 4.5;
 	const hasDark = color.originDark != null;
+	const hasSaturationCap = color.saturationCap != null;
+	const actionCount = [
+		onEdit,
+		allowDarkOrigin && !hasDark,
+		allowSaturationCap && !hasSaturationCap,
+		onRemove,
+	].filter(Boolean).length;
 
 	return (
 		<div
@@ -502,75 +554,88 @@ function ColorField({
 				pickerLabel={m.colorPicker(name)}
 				invalidMessage={m.hexInvalid}
 				onChange={onOriginChange}
+				actionCount={actionCount}
 				trailing={
-					<>
-						{onEdit ? (
-							<DBButton
-								className="tb-color-edit"
-								variant="ghost"
-								size="small"
-								icon="pen"
-								noText
-								type="button"
-								onClick={onEdit}
-							>
-								{m.editFamilyLabel(name)}
-								<DBTooltip placement="top">{m.editFamilyLabel(name)}</DBTooltip>
-							</DBButton>
-						) : null}
-						{onRemove ? (
-							<DBButton
-								className="tb-color-remove"
-								variant="ghost"
-								size="small"
-								icon="cross"
-								noText
-								type="button"
-								onClick={onRemove}
-							>
-								{removeLabel}
-								<DBTooltip placement="top">{removeLabel}</DBTooltip>
-							</DBButton>
-						) : null}
-					</>
+					actionCount === 0 ? undefined : (
+						<>
+							{onEdit ? (
+								<FieldToggleButton icon="pen" label={m.editFamilyLabel(name)} onClick={onEdit} />
+							) : null}
+							{allowDarkOrigin && !hasDark ? (
+								<FieldToggleButton
+									icon="moon"
+									label={m.addDarkOrigin}
+									onClick={() => onDarkOriginChange?.(color.origin)}
+								/>
+							) : null}
+							{allowSaturationCap && !hasSaturationCap ? (
+								<FieldToggleButton
+									icon="water_drop"
+									label={m.addSaturationCap}
+									onClick={() => onSaturationCapChange?.(NEUTRAL_RAMP_SATURATION)}
+								/>
+							) : null}
+							{onRemove ? (
+								<FieldToggleButton icon="bin" label={removeLabel ?? ''} onClick={onRemove} />
+							) : null}
+						</>
+					)
 				}
 			/>
-			{allowDarkOrigin ? (
-				hasDark ? (
-					<>
-						<HexField
-							id={`tb-${id}-hex-dark`}
-							label={m.originDark(name)}
-							value={color.originDark ?? color.origin}
-							pickerLabel={m.colorPickerDark(name)}
-							invalidMessage={m.hexInvalid}
-							onChange={(value) => onDarkOriginChange?.(value)}
-						/>
-						<DBButton
-							wrap={false}
-							variant="ghost"
-							size="small"
-							icon="cross"
-							width="full"
-							type="button"
+			{allowDarkOrigin && hasDark ? (
+				<HexField
+					id={`tb-${id}-hex-dark`}
+					label={m.originDark(name)}
+					value={color.originDark ?? color.origin}
+					pickerLabel={m.colorPickerDark(name)}
+					invalidMessage={m.hexInvalid}
+					onChange={(value) => onDarkOriginChange?.(value)}
+					trailing={
+						<FieldToggleButton
+							icon="bin"
+							label={m.removeDarkOrigin}
 							onClick={() => onDarkOriginChange?.(undefined)}
-						>
-							{m.removeDarkOrigin}
-						</DBButton>
-					</>
-				) : (
-					<DBButton
-						wrap={false}
-						variant="ghost"
-						size="small"
-						icon="plus"
-						width="full"
-						type="button"
-						onClick={() => onDarkOriginChange?.(color.origin)}
+						/>
+					}
+				/>
+			) : null}
+			{allowSaturationCap && hasSaturationCap ? (
+				<div className="tb-color-row">
+					<DBInput
+						id={`tb-${id}-saturation`}
+						className="tb-saturation-input"
+						label={m.saturationCap}
+						invalidMessage={m.saturationCapInvalid}
+						type="number"
+						min={0}
+						max={100}
+						step={1}
+						// The tooltip is aria-hidden, so the input references its text directly
+						ariaDescribedBy={`tb-${id}-saturation-hint`}
+						value={String(Math.round(color.saturationCap ?? 0))}
+						onChange={(event) => {
+							const next = Number(event.target.value);
+							if (Number.isFinite(next)) {
+								onSaturationCapChange?.(Math.max(0, Math.min(100, next)));
+							}
+						}}
 					>
-						{m.addDarkOrigin}
-					</DBButton>
-				)
+						{/*
+						 * The hint sits in a tooltip on the input instead of a permanent message below
+						 * it, so the field stays compact. It shows on hover and, via ThemeBuilder.css,
+						 * on keyboard focus of the input.
+						 */}
+						<DBTooltip id={`tb-${id}-saturation-hint`} placement="bottom-start">
+							{m.saturationCapHint}
+						</DBTooltip>
+					</DBInput>
+					<FieldToggleButton
+						icon="bin"
+						size="medium"
+						label={m.removeSaturationCap}
+						onClick={() => onSaturationCapChange?.(undefined)}
+					/>
+				</div>
 			) : null}
 			<ol className="tb-ramp" aria-hidden="true">
 				{mode.palette.map((value, index) => (
@@ -595,7 +660,7 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	// The open settings section. One at a time, controlled here so every item's state
 	// matches what is shown (see the accordion below).
-	const [openSection, setOpenSection] = useState<SettingsSection | null>('colors');
+	const [openSection, setOpenSection] = useState<SettingsSection | null>('semantic');
 	const sectionProps = (section: SettingsSection) => ({
 		open: openSection === section,
 		onToggle: (open: boolean) => setOpenSection(open ? section : null),
@@ -702,24 +767,6 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 		}));
 	}, []);
 
-	const updateColor = useCallback((key: ColorKey, patch: Partial<ColorConfig>) => {
-		setConfig((previous) => {
-			const current = previous.colors[key];
-			const originChanged = patch.origin != null && patch.origin !== current.origin;
-			return {
-				...previous,
-				preset: 'custom',
-				colors: {
-					...previous.colors,
-					// A new origin defines the ramp, so the fitted h/s of a preset are dropped
-					[key]: originChanged
-						? { ...current, ...patch, h: undefined, s: undefined }
-						: { ...current, ...patch },
-				},
-			};
-		});
-	}, []);
-
 	// Imports a theme package of the old or the new Theme Builder (ZIP or its JSON file)
 	const importFile = async (file: File) => {
 		const outcome = await importTheme(file, config);
@@ -804,10 +851,15 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 			families: previous.families.map((family) => {
 				if (family.key !== key) return family;
 				const originChanged = patch.origin != null && patch.origin !== family.origin;
-				// A new origin defines the ramp, so the fitted h/s of the built-in family are dropped
-				return originChanged
-					? { ...family, ...patch, h: undefined, s: undefined }
-					: { ...family, ...patch };
+				if (!originChanged) return { ...family, ...patch };
+				// A family with a saturation cap keeps it instead of deriving the ramp from the
+				// origin as-is, so a strongly tinted origin (e.g. #090F1B) does not tint the steps
+				// beyond the cap. On an origin change the hue follows the new origin, the cap stays.
+				if (family.saturationCap != null) {
+					return { ...family, ...patch, h: hsluvOf(patch.origin as string).h };
+				}
+				// A new origin defines the ramp, so the fitted h/s of the family are dropped
+				return { ...family, ...patch, h: undefined, s: undefined };
 			}),
 		}));
 	};
@@ -873,38 +925,43 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	};
 
 	const removeFamily = (key: FamilyKey) => {
-		setConfig((previous) => ({
-			...previous,
-			preset: 'custom',
-			families: previous.families.filter((family) => family.key !== key),
-			// Semantic colors that used the removed family fall back to their default family,
-			// or to the first remaining one when the default is gone as well
-			semantic: Object.fromEntries(
-				SEMANTIC_KEYS.map((semanticKey) => [
-					semanticKey,
-					previous.semantic[semanticKey] === key
-						? semanticFallback(
-								semanticKey,
-								previous.families.filter((family) => family.key !== key),
-							)
-						: previous.semantic[semanticKey],
-				]),
-			) as ThemeConfig['semantic'],
-		}));
+		setConfig((previous) => {
+			// The last family stays, so every semantic color still has one to point at
+			if (previous.families.length <= 1) return previous;
+			const families = previous.families.filter((family) => family.key !== key);
+			return {
+				...previous,
+				preset: 'custom',
+				families,
+				// Colors that used the removed family fall back to their default, or to the first
+				// remaining family when that default was removed as well
+				semantic: Object.fromEntries(
+					SEMANTIC_KEYS.map((semanticKey) => [
+						semanticKey,
+						previous.semantic[semanticKey] === key
+							? defaultFamilyFor(semanticKey, families)
+							: previous.semantic[semanticKey],
+					]),
+				) as ThemeConfig['semantic'],
+			};
+		});
 	};
 
-	const renderColor = (key: ColorKey) => (
-		<ColorField
+	const renderSemantic = (key: SemanticKey) => (
+		<SemanticField
 			key={key}
-			id={key}
-			name={m.colorNames[key]}
-			color={config.colors[key]}
-			mode={theme.modes[key]}
+			semanticKey={key}
+			family={config.semantic[key]}
+			families={config.families}
+			palette={theme.familyModes[config.semantic[key]]?.palette ?? []}
 			m={m}
-			lang={lang}
-			allowDarkOrigin={key === 'brand'}
-			onOriginChange={(origin) => updateColor(key, { origin })}
-			onDarkOriginChange={(originDark) => updateColor(key, { originDark })}
+			onChange={(family) =>
+				setConfig((previous) => ({
+					...previous,
+					preset: 'custom',
+					semantic: { ...previous.semantic, [key]: family },
+				}))
+			}
 		/>
 	);
 
@@ -960,32 +1017,10 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 							 * keeps its own state open, so the next click on it did nothing.
 							 */}
 							<DBAccordion variant="divider">
-								<DBAccordionItem headline={m.colors} {...sectionProps('colors')}>
-									<DBStack gap="small">
-										{renderColor('brand')}
-										{renderColor('neutral')}
-									</DBStack>
-								</DBAccordionItem>
 								<DBAccordionItem headline={m.semanticColors} {...sectionProps('semantic')}>
 									<DBStack gap="small">
 										<p className="tb-hint">{m.semanticHint}</p>
-										{SEMANTIC_KEYS.map((key) => (
-											<SemanticField
-												key={key}
-												semanticKey={key}
-												family={config.semantic[key]}
-												families={config.families}
-												palette={theme.familyModes[config.semantic[key]]?.palette ?? []}
-												m={m}
-												onChange={(family) =>
-													setConfig((previous) => ({
-														...previous,
-														preset: 'custom',
-														semantic: { ...previous.semantic, [key]: family },
-													}))
-												}
-											/>
-										))}
+										{SEMANTIC_KEYS.map(renderSemantic)}
 									</DBStack>
 								</DBAccordionItem>
 								<DBAccordionItem headline={m.colorFamilies} {...sectionProps('families')}>
@@ -1000,8 +1035,20 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 													mode={theme.familyModes[family.key]}
 													m={m}
 													lang={lang}
+													allowDarkOrigin
 													onOriginChange={(origin) => updateFamily(family.key, { origin })}
 													onEdit={() => setFamilyDialog({ key: family.key })}
+													onDarkOriginChange={(originDark) =>
+														updateFamily(family.key, { originDark })
+													}
+													allowSaturationCap
+													onSaturationCapChange={(saturationCap) =>
+														updateFamily(family.key, {
+															saturationCap,
+															// Keep the hue bound to the current origin so the field only moves chroma
+															h: saturationCap != null ? hsluvOf(family.origin).h : undefined,
+														})
+													}
 													onRemove={
 														config.families.length > 1 ? () => removeFamily(family.key) : undefined
 													}

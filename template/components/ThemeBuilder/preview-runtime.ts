@@ -73,11 +73,8 @@ const renderPalettes = (
 ): void => {
 	const container = doc.querySelector<HTMLElement>('[data-tb-palettes]');
 	if (!container) return;
-	const groups = [
-		{ key: 'brand', label: 'Primary' },
-		{ key: 'neutral', label: 'Neutral' },
-		...config.families.map(({ key, name }) => ({ key, label: name })),
-	];
+	// Primary and neutral are aliases of a family, so the families cover every palette
+	const groups = config.families.map(({ key, name }) => ({ key, label: name }));
 	const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string) => {
 		const node = doc.createElement(tag);
 		node.className = className;
@@ -106,7 +103,7 @@ const renderPalettes = (
 		// preview mode (a separate dark origin shows in dark mode); the light values are
 		// the fallback when a family defines no scheme-aware variable.
 		const chips = element('div', 'tb-origin-chips');
-		for (const state of ['default', 'hovered', 'pressed']) {
+		for (const state of ['default', 'hovered']) {
 			const chip = element('span', 'db-tag tb-origin-tag');
 			chip.dataset['emphasis'] = 'strong';
 			chip.style.setProperty(
@@ -120,7 +117,23 @@ const renderPalettes = (
 			chip.textContent = `origin ${state}`;
 			chips.append(chip);
 		}
-		// Order: headline, origin tags, then the palette swatches below
+		// Vibrant tags next to the origin tags. Vibrant is the same in light and dark mode and
+		// carries its own on-color (black).
+		for (const state of ['default', 'hovered']) {
+			const chip = element('span', 'db-tag tb-origin-tag');
+			chip.dataset['emphasis'] = 'strong';
+			chip.style.setProperty(
+				'--tb-chip-bg',
+				`var(--db-${key}-vibrant-${state}, ${tokens[`--db-${key}-vibrant-${state}`] ?? 'transparent'})`,
+			);
+			chip.style.setProperty(
+				'--tb-chip-fg',
+				`var(--db-${key}-on-vibrant-default, ${tokens[`--db-${key}-on-vibrant-default`] ?? '#000000'})`,
+			);
+			chip.textContent = `vibrant ${state}`;
+			chips.append(chip);
+		}
+		// Order: headline, origin + vibrant tags, then the palette swatches below
 		group.append(title, chips, list);
 		fragment.append(group);
 	}
