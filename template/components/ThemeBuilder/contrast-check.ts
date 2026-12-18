@@ -9,6 +9,7 @@
  * on the probe, so the check shows that mapping, not the one the components render today.
  */
 import { contrast } from './color/palette-rule.ts';
+import { ADAPTIVE_COLOR_TOKENS } from './color/adaptive-tokens.ts';
 
 export type Scheme = 'light' | 'dark';
 
@@ -28,89 +29,23 @@ type Column = { token: string; min: number; informative?: boolean };
 /** Every background is painted over `bg-basic-level-1-default`, so transparent fills count. */
 type Row = { token: string };
 
-/*
- * The check measures the accepted mapping "option 2" (docs/theme-builder.decision-state-mapping.md):
- * hovered and pressed share one step, which is clearly visible but never as dark as today's
- * pressed step, so all text and icon tokens keep their contrast.
- */
-
-/** Palette steps of the shared hovered/pressed state per basic level, light and dark. */
-export const REVISED_LEVEL_STEPS: Record<1 | 2 | 3, { light: number; dark: number }> = {
-	1: { light: 11, dark: 3 },
-	2: { light: 11, dark: 4 },
-	3: { light: 11, dark: 1 },
-};
-
-/** Shared hovered/pressed step of the inverted backgrounds, close to their default step. */
-export const REVISED_INVERTED_STEPS: Record<
-	'max' | 'high' | 'low',
-	{ light: number; dark: number }
-> = {
-	max: { light: 3, dark: 10 },
-	high: { light: 5, dark: 10 },
-	low: { light: 6, dark: 9 },
-};
-/** Shared hovered/pressed step of `bg-vibrant` (light and dark), next to the default step 9. */
-export const REVISED_VIBRANT_STEP = 10;
-
 /**
- * Shared opacity of hovered/pressed transparent fills (light: step 6, dark: step 9), per kind:
- * `full` starts from 0 %, so it needs less opacity than `semi` for the same state contrast.
+ * The `--db-adaptive-*` declarations of the mapping "option 2" on an element with
+ * `data-color=<key>`: the background states of the export (`ADAPTIVE_COLOR_TOKENS`), each
+ * hovered value also as pressed, and the hovered origin as pressed. The export already uses
+ * them for custom colors; for the colors of the DB theme they follow with
+ * `@db-ux/core-foundations` (todo K1), so the check shows that state today.
  */
-export type TransparentAlpha = Record<'semi' | 'full', { light: number; dark: number }>;
-export const REVISED_TRANSPARENT_ALPHA: TransparentAlpha = {
-	semi: { light: 0.16, dark: 0.24 },
-	full: { light: 0.16, dark: 0.18 },
-};
-
-/**
- * The overrides of option 2, as `--db-adaptive-*` declarations on the measured element. Basic
- * levels, transparent fills, inverted and vibrant get one shared step for hovered and pressed,
- * close to the default (1.1:1 to 1.5:1); origin uses its hovered value for pressed as well.
- */
-export const revisedOverrides = (key: string): Record<string, string> => {
-	const alpha = REVISED_TRANSPARENT_ALPHA;
-	const ld = (light: string, dark: string) => `light-dark(${light}, ${dark})`;
-	const step = (n: number) => `var(--db-${key}-${n})`;
+export const mappingOverrides = (key: string): Record<string, string> => {
 	const overrides: Record<string, string> = {};
-	for (const level of [1, 2, 3] as const) {
-		const { light, dark } = REVISED_LEVEL_STEPS[level];
-		for (const state of ['hovered', 'pressed']) {
-			overrides[`bg-basic-level-${level}-${state}`] = ld(step(light), step(dark));
-		}
+	for (const [suffix, value] of ADAPTIVE_COLOR_TOKENS) {
+		if (!suffix.startsWith('bg-') || !suffix.endsWith('-hovered')) continue;
+		overrides[`--db-adaptive-${suffix}`] = value(key);
+		overrides[`--db-adaptive-${suffix.slice(0, -'hovered'.length)}pressed`] = value(key);
 	}
-	const mix = (n: number, alpha: number) =>
-		`color-mix(in srgb, transparent ${Math.round((1 - alpha) * 100)}%, ${step(n)})`;
-	for (const kind of ['semi', 'full'] as const) {
-		for (const state of ['hovered', 'pressed']) {
-			overrides[`bg-basic-transparent-${kind}-${state}`] = ld(
-				mix(6, alpha[kind].light),
-				mix(9, alpha[kind].dark),
-			);
-		}
-	}
-	// Vibrant: today hovered jumps from step 9 to 12; a shared step 10 keeps it closer
-	for (const state of ['hovered', 'pressed']) {
-		overrides[`bg-vibrant-${state}`] = ld(step(REVISED_VIBRANT_STEP), step(REVISED_VIBRANT_STEP));
-	}
-	for (const [level, { light, dark }] of Object.entries(REVISED_INVERTED_STEPS)) {
-		for (const state of ['hovered', 'pressed']) {
-			overrides[`bg-inverted-contrast-${level}-${state}`] = ld(step(light), step(dark));
-		}
-	}
-	// The origin states come from the generator; pressed uses the hovered origin
-	overrides['origin-pressed'] = `var(--db-${key}-origin-hovered)`;
+	overrides['--db-adaptive-origin-pressed'] = `var(--db-${key}-origin-hovered)`;
 	return overrides;
 };
-
-/** The `--db-adaptive-*` declarations of option 2 on an element with `data-color=<key>`. */
-export const mappingOverrides = (key: string): Record<string, string> =>
-	Object.fromEntries(
-		Object.entries(revisedOverrides(key)).map(([suffix, value]) => [
-			`--db-adaptive-${suffix}`,
-			value,
-		]),
-	);
 
 export type ContrastSectionId = 'basic' | 'transparent' | 'inverted' | 'vibrant' | 'origin';
 

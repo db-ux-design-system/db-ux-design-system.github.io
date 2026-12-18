@@ -3,7 +3,7 @@
 Record of which palette steps the backgrounds and their interaction states use, so that every theme meets WCAG and every state stays visible but subtle.
 
 Status: accepted
-Scope: target mapping of the adaptive background and state tokens, checked in the contrast check of the Theme Builder (Dev Mode). Not yet applied to the Theme Builder export, `@db-ux/core-foundations` or the Figma variables.
+Scope: mapping of the adaptive background and state tokens. Applied to the Theme Builder export for custom colors and to the contrast check (Dev Mode). `@db-ux/core-foundations` adopts it for the built-in colors in a change released together with the Theme Builder (todo K1). Not yet applied to the Figma variables.
 Question: Which steps should `bg-basic`, `bg-basic-transparent`, `bg-inverted`, `bg-vibrant` and `origin` use for default, hovered and pressed, so that all text and icon promises hold for any theme and the states differ from default by a similar amount?
 Current conclusion: Option 2. Hovered and pressed share one step close to the default. With it, all 18 colors of the DB preset meet every combination in Light Mode and Dark Mode (95 of 95 per color). Accepted by Tobias Oberpaul on 2026-12-18 for the Theme Builder; adoption by the design system team is open.
 
@@ -39,7 +39,7 @@ Default steps stay as today. Hovered and pressed share one step.
 | `bg-vibrant`                | 9 → 10                           | 9 → 10                          |
 | `origin`                    | generated, pressed = hovered     | generated, pressed = hovered    |
 
-The steps live in `REVISED_LEVEL_STEPS`, `REVISED_INVERTED_STEPS`, `REVISED_VIBRANT_STEP` and `REVISED_TRANSPARENT_ALPHA` in `template/components/ThemeBuilder/contrast-check.ts`. The hovered origin comes from the generator, which aims at 1.3:1 (`HOVER_MIN_CONTRAST` in `color/palette-rule.ts`).
+The steps live in `OPTION2_LEVEL_STEPS`, `OPTION2_INVERTED_STEPS`, `OPTION2_VIBRANT_STEP` and `OPTION2_TRANSPARENT_ALPHA` in `template/components/ThemeBuilder/color/adaptive-tokens.ts`. The export and the contrast check both read them from there. The foreground tokens stay as in `@db-ux/core-foundations` 6.7. The hovered origin comes from the generator, which aims at 1.3:1 (`HOVER_MIN_CONTRAST` in `color/palette-rule.ts`).
 
 ## Findings
 

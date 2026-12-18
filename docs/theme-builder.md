@@ -6,7 +6,7 @@ Stand: Branch `feat/themebuilder-legacy-upload`. Er enthält `feature/neutral-an
 
 ## Entscheidungen in eigenen Records
 
-- [Mapping der Zustände](./theme-builder.decision-state-mapping.md) – `accepted`; lesen, wenn sich Stufen von Hintergründen oder Zuständen ändern oder die Frage ist, warum Hovered und Pressed eine gemeinsame Stufe haben. Gilt bisher nur in der Kontrastprüfung.
+- [Mapping der Zustände](./theme-builder.decision-state-mapping.md) – `accepted`; lesen, wenn sich Stufen von Hintergründen oder Zuständen ändern oder die Frage ist, warum Hovered und Pressed eine gemeinsame Stufe haben. Gilt im Export für eigene Farben und in der Kontrastprüfung, für die eingebauten Farben mit K1.
 
 ## Offene Aufgaben
 
@@ -137,7 +137,7 @@ Theme-Paket (ZIP oder JSON)
 
 **Folgen:**
 
-- Die adaptiven Tokens eigener Farben (`adaptive-tokens.ts`) wählen ihre Hovered-Stufen noch nach der alten Regel mit mindestens 1,5:1. Sie liegen damit zum Teil über 1,5 (z. B. 1,98:1 bei `level-3-hovered`). Das Ziel-Mapping steht im [Decision Record](./theme-builder.decision-state-mapping.md) und ist noch nicht umgesetzt.
+- Die adaptiven Tokens eigener Farben (`adaptive-tokens.ts`) folgen Option 2 aus dem [Decision Record](./theme-builder.decision-state-mapping.md). Die alte Regel mit mindestens 1,5:1 für Hovered-Hintergründe gilt nicht mehr.
 - Ein Hovered-Origin näher am Default hält On-Origin eher bei 4,5:1. Die Lücke aus der WCAG-Analyse (On-Origin auf Hovered unter 4,5:1 bei 17 von 408 Eingabefarben) ist mit 1,3 nicht neu gerechnet.
 
 ### ADR 6: On-Origin ist immer reines Weiß oder Schwarz
@@ -381,7 +381,7 @@ Theme-Paket (ZIP oder JSON)
 - Grenzwerte (WCAG 2.x, AA): Text 4,5:1, Icons 3:1, Hovered und Pressed 1,1:1 bis 1,5:1 zu Default. Geschachtelte Hintergründe prüft sie nicht, jede Fläche liegt auf `bg-basic-level-1-default`.
 - Die Zahl neben einem Token ist die Palettenstufe im gewählten Modus, bei transparenten Flächen mit Deckkraft. `↔` ist der Kontrast einer Hovered- oder Pressed-Fläche zu ihrer Default-Fläche.
 - Der Dialog hat keine erklärenden Texte. Die Erklärung steht hier und im [Decision Record](./theme-builder.decision-state-mapping.md).
-- Sie misst mit dem beschlossenen Mapping Option 2 (siehe [Decision Record](./theme-builder.decision-state-mapping.md)). Option 2 gilt nur am Messelement und im Playground, Vorschau und Export bleiben unverändert. Die Auswahl zwischen aktuellem Mapping, Option 2 und Option 3 ist entfallen, seit Option 2 beschlossen ist.
+- Sie misst mit dem beschlossenen Mapping Option 2 (siehe [Decision Record](./theme-builder.decision-state-mapping.md)). Die Werte kommen aus `ADAPTIVE_COLOR_TOKENS`, also aus derselben Tabelle wie der Export. Für die eingebauten Farben setzt die Prüfung sie am Messelement und im Playground, bis `@db-ux/core-foundations` Option 2 ausliefert (K1). Die Auswahl zwischen aktuellem Mapping, Option 2 und Option 3 ist entfallen, seit Option 2 beschlossen ist.
 - Ein Playground rendert einen Button aus einem Background- und einem Content-Token in einem eigenen kleinen Dokument mit den Styles der Vorschau. Hovered und Pressed sind echte CSS-Zustände.
 
 **Folgen:** Der Playground übernimmt die Styles beim Öffnen und bei jeder Theme-Änderung neu. Er wird mit der Seite angelegt; ohne das zeigte er die Werte des DB Themes, bevor die Vorschau ihr Theme hatte.
@@ -404,7 +404,7 @@ Theme-Paket (ZIP oder JSON)
 
 - Das JSON-Format des Exports hat sich geändert: `config.colors` entfällt, dafür gibt es Familien und Zuordnungen. Observation: Der „DB Custom Color Importer“ (figma-hub, Branch `fix(db-custom-color-importer)--optimizing-naming`, PR #498) liest nur die Gruppe `colors` von `theme.tokens.json`. Das Feld `$extensions` stört ihn nicht. Ob er Pressed-Kopien, eigene semantische Farben und `light-green` so übernimmt wie gewünscht, ist nicht geprüft.
 - Löscht man Red, bleibt Primary gültig. Das DB Theme liefert aber weiter seine eigenen `--db-red-*`-Tokens.
-- Das Ziel-Mapping der Zustände ([Decision Record](./theme-builder.decision-state-mapping.md)) gilt nur in der Kontrastprüfung. Übernahme in Export, `@db-ux/core-foundations` und Figma ist offen.
+- Das Ziel-Mapping der Zustände ([Decision Record](./theme-builder.decision-state-mapping.md)) gilt im Export für eigene Farben und in der Kontrastprüfung. Die eingebauten Farben bekommen es mit `@db-ux/core-foundations` (K1), das gleichzeitig mit diesem PR erscheint. Figma ist offen (F1).
 - In Figma gibt es `db-light-green` noch als eigene Farbe. Es soll dort als deprecated markiert werden und auf `db-green` zeigen.
 - Der Generator `New-Foundation/color-generator/palette-rule.js` ist die Quelle der Palettenregel. Er liegt nicht in diesem Repository. Abweichungen von ihm stehen im Kopf von `color/palette-rule.ts`.
 - Ob das DB Theme `--db-grey-*` ausliefert, ist nicht geprüft. Der Builder erzeugt die Tokens selbst.

@@ -131,13 +131,13 @@ Observation: Der Importer liest nur die Gruppe `colors`, `$extensions` stört ih
 
 ## Theme Builder (dieses Repository)
 
-### T1: Option 2 in den Export übernehmen
+### T1: Option 2 in den Export übernehmen (erledigt)
 
-**Was:** Den Export auf Option 2 umstellen: Für eigene Farben in `color/adaptive-tokens.ts`. Für die eingebauten Farben, solange [K1](#k1-mapping-option-2-übernehmen) fehlt, durch Überschreiben der Hintergrund-Tokens (etwa 30 Tokens pro Farbe).
+**Was:** Eigene Farben, Light Green und eigene semantische Farben werden mit Option 2 exportiert (`color/adaptive-tokens.ts`). Die Vordergrund-Tokens entsprechen `@db-ux/core-foundations` 6.7. Die eingebauten Farben überschreibt der Export nicht. Sie bekommen Option 2 mit [K1](#k1-mapping-option-2-übernehmen).
 
-**Warum:** Eigene Farben nutzen heute das Builder-Mapping mit Hovered ab 1,5:1. Es liegt zum Teil über 1,5 (z. B. 1,98:1 bei `level-3-hovered`) und verfehlt Textkontraste (z. B. `emphasis-80` auf `level-3-hovered` mit 2,81:1).
+**Warum so:** Dieser PR und K1 erscheinen gleichzeitig. Ein Überschreiben der eingebauten Farben im Export wäre danach doppelt.
 
-**Abhängig von:** der Entscheidung, ob der Builder das Mapping der Components überschreiben soll oder auf K1 wartet.
+**Offen:** Bis K1 erscheint, zeigt die Vorschau die eingebauten Farben mit dem bisherigen Mapping. Die Kontrastprüfung zeigt sie schon mit Option 2. Nach dem Update von `@db-ux/core-foundations` in diesem Repository kann die Kontrastprüfung ohne eigene Overrides messen (`mappingOverrides` in `contrast-check.ts`).
 
 ### T2: On-Origin auf dem Hovered-Origin absichern
 
