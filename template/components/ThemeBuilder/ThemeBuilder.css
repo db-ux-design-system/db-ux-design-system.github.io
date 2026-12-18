@@ -453,6 +453,10 @@
 			var(--db-adaptive-on-bg-basic-emphasis-60-default);
 	}
 
+	& td[data-informative] .tb-contrast-value {
+		color: var(--db-adaptive-on-bg-basic-emphasis-80-default);
+	}
+
 	& td[data-pass='false'] .tb-contrast-value {
 		color: var(--db-critical-on-bg-basic-emphasis-80-default);
 		font-weight: 700;
@@ -500,4 +504,8 @@
 	block-size: var(--db-sizing-sm);
 	border: var(--db-border-width-3xs) solid var(--db-adaptive-on-bg-basic-emphasis-60-default);
 	border-radius: var(--db-border-radius-xs);
+}
+
+.tb-contrast-note {
+	font-style: italic;
 }

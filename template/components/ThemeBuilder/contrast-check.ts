@@ -16,7 +16,11 @@ export type Scheme = 'light' | 'dark';
 export const MIN_TEXT = 4.5;
 export const MIN_NON_TEXT = 3;
 
-type Column = { token: string; min: number };
+/**
+ * `informative` columns are shown but not counted: the origin is always exactly the chosen
+ * color, so it does not have to reach 3:1 against the page. Below it, a border is needed.
+ */
+type Column = { token: string; min: number; informative?: boolean };
 /** Every background is painted over `bg-basic-level-1-default`, so transparent fills count. */
 type Row = { token: string };
 
@@ -121,8 +125,9 @@ export const CONTRAST_SECTIONS: readonly SectionSpec[] = [
 		rows: withStates('origin'),
 		columns: [
 			{ token: 'on-origin-default', min: MIN_TEXT },
-			// The origin as a UI element (e.g. a button) against the page background
-			{ token: 'bg-basic-level-1-default', min: MIN_NON_TEXT },
+			// The origin as a UI element against the page background: informative only. Below 3:1
+			// the element needs a border (e.g. on-bg-basic-emphasis-70).
+			{ token: 'bg-basic-level-1-default', min: MIN_NON_TEXT, informative: true },
 		],
 	},
 ];
@@ -135,6 +140,8 @@ export type ContrastCell = {
 	ratio: number;
 	min: number;
 	pass: boolean;
+	/** Shown for information, not counted (see `Column.informative`). */
+	informative: boolean;
 };
 /**
  * Where a token points in the palette of its color: a step (`6`), a step with opacity
@@ -282,9 +289,12 @@ export const measureContrast = (
 					const ratio = contrast(fgColor, bgColor);
 					const min = section.rowMin?.(row.token) ?? column.min;
 					const pass = ratio >= min;
-					checked += 1;
-					if (!pass) failed += 1;
-					return { fg: column.token, fgColor, bgColor, ratio, min, pass };
+					const informative = column.informative === true;
+					if (!informative) {
+						checked += 1;
+						if (!pass) failed += 1;
+					}
+					return { fg: column.token, fgColor, bgColor, ratio, min, pass, informative };
 				});
 				return { bg: row.token, bgRef: refOf(rawBg, row.token), cells };
 			});

@@ -625,7 +625,11 @@ function ContrastDialog({
 												</th>
 												{row.cells.map((cell, index) =>
 													cell ? (
-														<td key={index} data-pass={cell.pass}>
+														<td
+															key={index}
+															data-pass={cell.informative ? undefined : cell.pass}
+															data-informative={cell.informative || undefined}
+														>
 															<span
 																className="tb-contrast-swatch"
 																style={{ backgroundColor: cell.bgColor, color: cell.fgColor }}
@@ -635,12 +639,22 @@ function ContrastDialog({
 															</span>
 															<span className="tb-contrast-value">
 																{formatNumber(cell.ratio, lang)}:1{' '}
-																<span aria-hidden="true">{cell.pass ? '✓' : '✗'}</span>
-																<span className="db-visually-hidden">
-																	{cell.pass
-																		? m.contrastMeets(formatNumber(cell.min, lang, 1))
-																		: m.contrastBelow(formatNumber(cell.min, lang, 1))}
-																</span>
+																{cell.informative ? (
+																	cell.pass ? null : (
+																		<span className="tb-contrast-note">
+																			{m.contrastBorderNeeded}
+																		</span>
+																	)
+																) : (
+																	<>
+																		<span aria-hidden="true">{cell.pass ? '✓' : '✗'}</span>
+																		<span className="db-visually-hidden">
+																			{cell.pass
+																				? m.contrastMeets(formatNumber(cell.min, lang, 1))
+																				: m.contrastBelow(formatNumber(cell.min, lang, 1))}
+																		</span>
+																	</>
+																)}
 															</span>
 														</td>
 													) : (

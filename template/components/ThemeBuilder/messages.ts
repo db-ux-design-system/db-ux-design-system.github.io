@@ -138,7 +138,7 @@ const en = {
 	contrastTitle: 'Contrast check',
 	contrastClose: 'Close contrast check',
 	contrastHint:
-		'The color combinations of the Colors guideline, measured in the preview (WCAG 2.x, AA). Text needs 4.5:1, icons and other non-text elements 3:1. Layered backgrounds are not covered.',
+		'The color combinations of the Colors guideline, measured in the preview (WCAG 2.x, AA). Text needs 4.5:1, icons 3:1. The origin is always exactly the chosen color; against the page it is only shown for information and needs a border below 3:1. Layered backgrounds are not covered.',
 	contrastColor: 'Color',
 	contrastRevised: 'Revised mapping (option 2)',
 	contrastCurrentHint:
@@ -157,7 +157,7 @@ const en = {
 		transparent: 'Transparent backgrounds, over Level 1',
 		inverted: 'Inverted (contrast-low: icons only)',
 		vibrant: 'Vibrant',
-		origin: 'Origin (against Level 1: non-text)',
+		origin: 'Origin (against Level 1: for information, border below 3:1)',
 	} satisfies Record<ContrastSectionId, string>,
 	contrastSummary: (passed: number, checked: number) =>
 		`${passed} of ${checked} combinations meet WCAG AA.`,
@@ -166,6 +166,7 @@ const en = {
 	contrastMeets: (min: string) => `meets ${min}:1`,
 	contrastBelow: (min: string) => `below ${min}:1`,
 	contrastNotApplicable: 'Not checked',
+	contrastBorderNeeded: 'add a border',
 	contrastUnavailable: 'The preview is still loading. Open the check again in a moment.',
 	copyLink: 'Copy link',
 	linkCopied: 'Link copied to clipboard.',
@@ -331,7 +332,7 @@ const de: ThemeBuilderMessages = {
 	contrastTitle: 'Kontrastprüfung',
 	contrastClose: 'Kontrastprüfung schließen',
 	contrastHint:
-		'Die Farbkombinationen der Colors-Guideline, gemessen in der Vorschau (WCAG 2.x, AA). Text braucht 4,5:1, Icons und andere Nicht-Text-Elemente 3:1. Geschachtelte Hintergründe sind nicht enthalten.',
+		'Die Farbkombinationen der Colors-Guideline, gemessen in der Vorschau (WCAG 2.x, AA). Text braucht 4,5:1, Icons 3:1. Die Origin ist immer genau die gewählte Farbe; gegen den Hintergrund wird sie nur zur Information gezeigt und braucht unter 3:1 eine Border. Geschachtelte Hintergründe sind nicht enthalten.',
 	contrastColor: 'Farbe',
 	contrastRevised: 'Überarbeitetes Mapping (Option 2)',
 	contrastCurrentHint:
@@ -350,7 +351,7 @@ const de: ThemeBuilderMessages = {
 		transparent: 'Transparente Hintergründe, über Level 1',
 		inverted: 'Inverted (contrast-low: nur Icons)',
 		vibrant: 'Vibrant',
-		origin: 'Origin (gegen Level 1: Nicht-Text)',
+		origin: 'Origin (gegen Level 1: zur Information, unter 3:1 mit Border)',
 	},
 	contrastSummary: (passed: number, checked: number) =>
 		`${passed} von ${checked} Kombinationen erfüllen WCAG AA.`,
@@ -359,6 +360,7 @@ const de: ThemeBuilderMessages = {
 	contrastMeets: (min: string) => `erfüllt ${min}:1`,
 	contrastBelow: (min: string) => `unter ${min}:1`,
 	contrastNotApplicable: 'Nicht geprüft',
+	contrastBorderNeeded: 'Border ergänzen',
 	contrastUnavailable: 'Die Vorschau lädt noch. Öffne die Prüfung gleich noch einmal.',
 	copyLink: 'Link kopieren',
 	linkCopied: 'Link in die Zwischenablage kopiert.',
