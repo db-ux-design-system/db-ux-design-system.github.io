@@ -68,6 +68,7 @@ import {
 import { configFromUrl, shareSearchParams, storePreset } from './preset-store.ts';
 import { createZip } from './zip.ts';
 import { importTheme } from './theme-import.ts';
+import { measureContrast, type ContrastReport, type Scheme } from './contrast-check.ts';
 import {
 	themeBuilderMessages,
 	type ThemeBuilderLang,
@@ -408,6 +409,175 @@ function FamilyDialog({
 						onChange={(event) => setOrigin(event.target.value.toLowerCase())}
 					/>
 				</div>
+			</DBStack>
+		</DBDialog>
+	);
+}
+
+/** Short column label of a foreground token, e.g. `on-bg-basic-emphasis-80-default` → `emphasis-80`. */
+const contrastLabel = (token: string): string =>
+	token
+		.replace(/^on-bg-basic-/, '')
+		.replace(/^on-bg-/, 'on-')
+		.replace(/-default$/, '');
+
+/** Row label of a background token, e.g. `bg-basic-level-2-hovered` → `level-2-hovered`. */
+const contrastRowLabel = (token: string): string =>
+	token
+		.replace(/^bg-basic-/, '')
+		.replace(/^bg-inverted-/, '')
+		.replace(/^bg-/, '');
+
+type ContrastColor = { key: string; label: string };
+
+/**
+ * Shows the color combinations of the Colors guideline for one color and their contrast. The
+ * values are measured in the preview, so they match what the components render.
+ */
+function ContrastDialog({
+	open,
+	onClose,
+	colors,
+	mode,
+	getDocument,
+	revision,
+	m,
+	lang,
+}: {
+	open: boolean;
+	onClose: () => void;
+	colors: ContrastColor[];
+	mode: Scheme;
+	/** The preview document that carries the current theme. */
+	getDocument: () => Document | null | undefined;
+	/** Changes whenever the theme changes, so the values are measured again. */
+	revision: string;
+	m: ThemeBuilderMessages;
+	lang: ThemeBuilderLang;
+}) {
+	const [colorKey, setColorKey] = useState(colors[0]?.key ?? 'brand');
+	const [scheme, setScheme] = useState<Scheme>(mode);
+	const [reports, setReports] = useState<Record<string, ContrastReport>>({});
+
+	// Every time the dialog opens it starts in the mode of the preview
+	useEffect(() => {
+		if (open) setScheme(mode);
+	}, [open, mode]);
+
+	useEffect(() => {
+		if (!open) return;
+		// The preview applies a new theme asynchronously (postMessage), so measure a moment later
+		const timeout = window.setTimeout(() => {
+			const doc = getDocument();
+			if (!doc?.body) {
+				setReports({});
+				return;
+			}
+			setReports(
+				Object.fromEntries(colors.map(({ key }) => [key, measureContrast(doc, key, scheme)])),
+			);
+		}, 150);
+		return () => window.clearTimeout(timeout);
+	}, [open, scheme, revision, colors, getDocument]);
+
+	const current = colors.some(({ key }) => key === colorKey) ? colorKey : colors[0]?.key;
+	const report = current ? reports[current] : undefined;
+
+	return (
+		<DBDialog
+			id="tb-contrast-panel"
+			className="tb-contrast-dialog"
+			open={open}
+			onClose={onClose}
+			containerSize="large"
+			header={<DBDialogHeader closeButtonText={m.contrastClose} text={m.contrastTitle} />}
+		>
+			<DBStack gap="small">
+				<p className="tb-hint">{m.contrastHint}</p>
+				<div className="tb-contrast-controls">
+					<SelectField
+						id="tb-contrast-color"
+						label={m.contrastColor}
+						value={current ?? ''}
+						options={colors.map(({ key, label }) => {
+							const failed = reports[key]?.failed ?? 0;
+							return { value: key, label: failed > 0 ? m.contrastIssues(label, failed) : label };
+						})}
+						onChange={setColorKey}
+					/>
+					<SelectField
+						id="tb-contrast-mode"
+						label={m.mode}
+						value={scheme}
+						options={(['light', 'dark'] as const).map((value) => ({
+							value,
+							label: m.modes[value],
+						}))}
+						onChange={setScheme}
+					/>
+				</div>
+				{report ? (
+					<>
+						<DBInfotext size="small" semantic={report.failed === 0 ? 'successful' : 'critical'}>
+							{m.contrastSummary(report.checked - report.failed, report.checked)}
+						</DBInfotext>
+						{report.sections.map((section) => (
+							<section key={section.id} className="tb-contrast-section">
+								<h3 className="tb-usage-title">{m.contrastSections[section.id]}</h3>
+								<table className="tb-contrast-table">
+									<caption className="db-visually-hidden">{m.contrastSections[section.id]}</caption>
+									<thead>
+										<tr>
+											<th scope="col">{m.contrastBackground}</th>
+											{section.columns.map((column) => (
+												<th key={column} scope="col">
+													<code>{contrastLabel(column)}</code>
+												</th>
+											))}
+										</tr>
+									</thead>
+									<tbody>
+										{section.rows.map((row) => (
+											<tr key={row.bg}>
+												<th scope="row">
+													<code>{contrastRowLabel(row.bg)}</code>
+												</th>
+												{row.cells.map((cell, index) =>
+													cell ? (
+														<td key={index} data-pass={cell.pass}>
+															<span
+																className="tb-contrast-swatch"
+																style={{ backgroundColor: cell.bgColor, color: cell.fgColor }}
+																aria-hidden="true"
+															>
+																Aa
+															</span>
+															<span className="tb-contrast-value">
+																{formatNumber(cell.ratio, lang)}:1{' '}
+																<span aria-hidden="true">{cell.pass ? '✓' : '✗'}</span>
+																<span className="db-visually-hidden">
+																	{cell.pass
+																		? m.contrastMeets(formatNumber(cell.min, lang, 1))
+																		: m.contrastBelow(formatNumber(cell.min, lang, 1))}
+																</span>
+															</span>
+														</td>
+													) : (
+														<td key={index} aria-label={m.contrastNotApplicable}>
+															–
+														</td>
+													),
+												)}
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</section>
+						))}
+					</>
+				) : (
+					<p className="tb-hint">{m.contrastUnavailable}</p>
+				)}
 			</DBStack>
 		</DBDialog>
 	);
@@ -776,6 +946,7 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	const [config, setConfig] = useState<ThemeConfig>(getInitialConfig);
 	const [view, setView] = useState<PreviewView>(getInitialView);
 	const [codeOpen, setCodeOpen] = useState(false);
+	const [contrastOpen, setContrastOpen] = useState(false);
 	const [codeFile, setCodeFile] = useState<CodeFileKey>('theme.css');
 	const isCompact = useMediaQuery(COMPACT_QUERY);
 	const [settingsOpen, setSettingsOpen] = useState(false);
@@ -1173,6 +1344,18 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 			panel
 		);
 
+	// Colors of the contrast check: the semantic colors first, then the families
+	const contrastColors = useMemo<ContrastColor[]>(
+		() => [
+			...SEMANTIC_KEYS.map((key) => ({ key, label: m.semanticNames[key] })),
+			...config.customSemantics.map(({ key, name }) => ({ key, label: name })),
+			...config.families.map((family) => ({ key: family.key, label: familyLabel(family, m) })),
+		],
+		[config.customSemantics, config.families, m],
+	);
+	const contrastRevision = useMemo(() => JSON.stringify(config), [config]);
+	const getPreviewDocument = useCallback(() => iframeRef.current?.contentDocument, []);
+
 	const presetOptions: { value: Preset; label: string }[] = [
 		...PRESETS.map((value) => ({ value, label: m.presets[value] })),
 		...(config.preset === 'custom' ? [{ value: 'custom' as const, label: m.presets.custom }] : []),
@@ -1445,6 +1628,22 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 							<DBButton
 								wrap={false}
 								variant="ghost"
+								icon="eye"
+								noText={true}
+								type="button"
+								aria-haspopup="dialog"
+								aria-controls="tb-contrast-panel"
+								onClick={() => {
+									setSettingsOpen(false);
+									setContrastOpen(true);
+								}}
+							>
+								{m.contrastCheck}
+								<DBTooltip>{m.contrastCheck}</DBTooltip>
+							</DBButton>
+							<DBButton
+								wrap={false}
+								variant="ghost"
 								icon={config.mode === 'dark' ? 'sun' : 'moon'}
 								noText={true}
 								type="button"
@@ -1479,6 +1678,17 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 					/>
 				</div>
 			</div>
+
+			<ContrastDialog
+				open={contrastOpen}
+				onClose={() => setContrastOpen(false)}
+				colors={contrastColors}
+				mode={config.mode}
+				getDocument={getPreviewDocument}
+				revision={contrastRevision}
+				m={m}
+				lang={lang}
+			/>
 
 			<DBDialog
 				id="tb-code-panel"

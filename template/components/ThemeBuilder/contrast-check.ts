@@ -1,0 +1,198 @@
+/**
+ * Contrast check of the generated theme (WCAG 2.x).
+ *
+ * The combinations are the ones the Colors guideline promises (foundation/colors): text tokens
+ * reach 4.5:1 on their backgrounds, icon tokens 3:1. The colors are measured in the preview
+ * document instead of being derived from the tokens: a hidden probe gets `data-color` and
+ * `data-mode` and reads the computed value of each `--db-adaptive-*` token. So the check shows
+ * what the components actually render, with the design system's own mapping for its colors and
+ * the generated rules for custom colors.
+ */
+import { contrast } from './color/palette-rule.ts';
+
+export type Scheme = 'light' | 'dark';
+
+/** WCAG 2.x AA: text 4.5:1, icons and other non-text elements 3:1. */
+export const MIN_TEXT = 4.5;
+export const MIN_NON_TEXT = 3;
+
+type Column = { token: string; min: number };
+/** Every background is painted over `bg-basic-level-1-default`, so transparent fills count. */
+type Row = { token: string };
+
+export type ContrastSectionId = 'basic' | 'transparent' | 'inverted' | 'vibrant' | 'origin';
+
+type SectionSpec = {
+	id: ContrastSectionId;
+	rows: Row[];
+	columns: Column[];
+	/** Overrides the minimum for single rows, e.g. icons only on `bg-inverted-contrast-low`. */
+	rowMin?: (row: string) => number | undefined;
+};
+
+const STATES = ['default', 'hovered', 'pressed'] as const;
+const withStates = (base: string): Row[] => STATES.map((state) => ({ token: `${base}-${state}` }));
+
+const EMPHASIS: Column[] = [
+	{ token: 'on-bg-basic-emphasis-100-default', min: MIN_TEXT },
+	{ token: 'on-bg-basic-emphasis-90-default', min: MIN_TEXT },
+	{ token: 'on-bg-basic-emphasis-80-default', min: MIN_TEXT },
+	{ token: 'on-bg-basic-emphasis-70-default', min: MIN_NON_TEXT },
+];
+
+export const CONTRAST_SECTIONS: readonly SectionSpec[] = [
+	{
+		id: 'basic',
+		rows: [1, 2, 3].flatMap((level) => withStates(`bg-basic-level-${level}`)),
+		columns: EMPHASIS,
+	},
+	{
+		id: 'transparent',
+		rows: ['semi', 'full'].flatMap((kind) => withStates(`bg-basic-transparent-${kind}`)),
+		columns: EMPHASIS,
+	},
+	{
+		id: 'inverted',
+		rows: ['max', 'high', 'low'].flatMap((level) => withStates(`bg-inverted-contrast-${level}`)),
+		columns: [{ token: 'on-bg-inverted-default', min: MIN_TEXT }],
+		// Only icons may sit on contrast-low
+		rowMin: (row) => (row.startsWith('bg-inverted-contrast-low') ? MIN_NON_TEXT : undefined),
+	},
+	{
+		id: 'vibrant',
+		rows: withStates('bg-vibrant'),
+		columns: [{ token: 'on-bg-vibrant-default', min: MIN_TEXT }],
+	},
+	{
+		id: 'origin',
+		rows: withStates('origin'),
+		columns: [
+			{ token: 'on-origin-default', min: MIN_TEXT },
+			// The origin as a UI element (e.g. a button) against the page background
+			{ token: 'bg-basic-level-1-default', min: MIN_NON_TEXT },
+		],
+	},
+];
+
+export type ContrastCell = {
+	fg: string;
+	/** Measured colors as hex (transparent fills already painted over their base). */
+	fgColor: string;
+	bgColor: string;
+	ratio: number;
+	min: number;
+	pass: boolean;
+};
+export type ContrastRow = { bg: string; cells: (ContrastCell | undefined)[] };
+export type ContrastSection = {
+	id: ContrastSectionId;
+	columns: string[];
+	rows: ContrastRow[];
+};
+export type ContrastReport = {
+	sections: ContrastSection[];
+	checked: number;
+	failed: number;
+};
+
+type Rgba = [number, number, number, number];
+
+/** Parses the computed `color` of the probe: `rgb()`, `rgba()` or `color(srgb …)`. */
+const parseColor = (value: string): Rgba | undefined => {
+	const rgb = value.match(
+		/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/,
+	);
+	if (rgb) {
+		const alpha = rgb[4] === undefined ? 1 : parseAlpha(rgb[4]);
+		return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), alpha];
+	}
+	const srgb = value.match(
+		/^color\(\s*srgb\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/,
+	);
+	if (srgb) {
+		const alpha = srgb[4] === undefined ? 1 : parseAlpha(srgb[4]);
+		return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255, alpha];
+	}
+	return undefined;
+};
+const parseAlpha = (value: string): number =>
+	value.endsWith('%') ? Number(value.slice(0, -1)) / 100 : Number(value);
+
+/** Paints a (possibly transparent) color over an opaque base. */
+const paint = ([r, g, b, a]: Rgba, base: Rgba): Rgba => [
+	r * a + base[0] * (1 - a),
+	g * a + base[1] * (1 - a),
+	b * a + base[2] * (1 - a),
+	1,
+];
+
+const toHex = ([r, g, b]: Rgba): string =>
+	`#${[r, g, b]
+		.map((c) =>
+			Math.round(Math.max(0, Math.min(255, c)))
+				.toString(16)
+				.padStart(2, '0'),
+		)
+		.join('')}`;
+
+/**
+ * Measures every combination of the guideline for one color in one scheme. `doc` is the
+ * preview document, which already carries the current theme.
+ */
+export const measureContrast = (
+	doc: Document,
+	colorKey: string,
+	scheme: Scheme,
+): ContrastReport => {
+	const container = doc.createElement('div');
+	container.dataset.color = colorKey;
+	container.dataset.mode = scheme;
+	container.setAttribute('aria-hidden', 'true');
+	container.style.cssText =
+		'position:absolute;inline-size:0;block-size:0;overflow:hidden;visibility:hidden';
+	const probe = doc.createElement('span');
+	container.append(probe);
+	doc.body.append(container);
+
+	const view = doc.defaultView;
+	const read = (token: string): Rgba | undefined => {
+		probe.style.color = `var(--db-adaptive-${token})`;
+		const value = view?.getComputedStyle(probe).color ?? '';
+		return parseColor(value);
+	};
+
+	try {
+		const base = read('bg-basic-level-1-default');
+		const opaqueBase: Rgba = base ? paint(base, [255, 255, 255, 1]) : [255, 255, 255, 1];
+		let checked = 0;
+		let failed = 0;
+		const sections = CONTRAST_SECTIONS.map((section): ContrastSection => {
+			const rows = section.rows.map((row): ContrastRow => {
+				const rawBg = read(row.token);
+				const bg = rawBg ? paint(rawBg, opaqueBase) : undefined;
+				const cells = section.columns.map((column) => {
+					// The non-text origin check only applies to the default state
+					if (column.token === 'bg-basic-level-1-default' && !row.token.endsWith('-default')) {
+						return undefined;
+					}
+					const rawFg = read(column.token);
+					if (!bg || !rawFg) return undefined;
+					const fg = paint(rawFg, bg);
+					const fgColor = toHex(fg);
+					const bgColor = toHex(bg);
+					const ratio = contrast(fgColor, bgColor);
+					const min = section.rowMin?.(row.token) ?? column.min;
+					const pass = ratio >= min;
+					checked += 1;
+					if (!pass) failed += 1;
+					return { fg: column.token, fgColor, bgColor, ratio, min, pass };
+				});
+				return { bg: row.token, cells };
+			});
+			return { id: section.id, columns: section.columns.map(({ token }) => token), rows };
+		});
+		return { sections, checked, failed };
+	} finally {
+		container.remove();
+	}
+};

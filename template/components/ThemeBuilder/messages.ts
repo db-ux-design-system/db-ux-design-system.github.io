@@ -9,6 +9,7 @@ import type {
 	SemanticKey,
 } from './theme.ts';
 import type { PreviewView } from './preview-runtime.ts';
+import type { ContrastSectionId } from './contrast-check.ts';
 
 const en = {
 	settings: 'Theme settings',
@@ -133,6 +134,28 @@ const en = {
 	modes: { light: 'Light Mode', dark: 'Dark Mode' } satisfies Record<Mode, string>,
 	shuffle: 'Shuffle',
 	reset: 'Reset',
+	contrastCheck: 'Check contrast',
+	contrastTitle: 'Contrast check',
+	contrastClose: 'Close contrast check',
+	contrastHint:
+		'The color combinations of the Colors guideline, measured in the preview (WCAG 2.x, AA). Text needs 4.5:1, icons and other non-text elements 3:1. Layered backgrounds are not covered.',
+	contrastColor: 'Color',
+	contrastBackground: 'Background',
+	contrastSections: {
+		basic: 'Basic backgrounds',
+		transparent: 'Transparent backgrounds, over Level 1',
+		inverted: 'Inverted (contrast-low: icons only)',
+		vibrant: 'Vibrant',
+		origin: 'Origin (against Level 1: non-text)',
+	} satisfies Record<ContrastSectionId, string>,
+	contrastSummary: (passed: number, checked: number) =>
+		`${passed} of ${checked} combinations meet WCAG AA.`,
+	contrastIssues: (label: string, count: number) =>
+		`${label} (${count} ${count === 1 ? 'issue' : 'issues'})`,
+	contrastMeets: (min: string) => `meets ${min}:1`,
+	contrastBelow: (min: string) => `below ${min}:1`,
+	contrastNotApplicable: 'Not checked',
+	contrastUnavailable: 'The preview is still loading. Open the check again in a moment.',
 	copyLink: 'Copy link',
 	linkCopied: 'Link copied to clipboard.',
 	importTheme: 'Import theme',
@@ -293,6 +316,28 @@ const de: ThemeBuilderMessages = {
 	modes: { light: 'Light Mode', dark: 'Dark Mode' },
 	shuffle: 'Zufällig',
 	reset: 'Zurücksetzen',
+	contrastCheck: 'Kontrast prüfen',
+	contrastTitle: 'Kontrastprüfung',
+	contrastClose: 'Kontrastprüfung schließen',
+	contrastHint:
+		'Die Farbkombinationen der Colors-Guideline, gemessen in der Vorschau (WCAG 2.x, AA). Text braucht 4,5:1, Icons und andere Nicht-Text-Elemente 3:1. Geschachtelte Hintergründe sind nicht enthalten.',
+	contrastColor: 'Farbe',
+	contrastBackground: 'Hintergrund',
+	contrastSections: {
+		basic: 'Basic-Hintergründe',
+		transparent: 'Transparente Hintergründe, über Level 1',
+		inverted: 'Inverted (contrast-low: nur Icons)',
+		vibrant: 'Vibrant',
+		origin: 'Origin (gegen Level 1: Nicht-Text)',
+	},
+	contrastSummary: (passed: number, checked: number) =>
+		`${passed} von ${checked} Kombinationen erfüllen WCAG AA.`,
+	contrastIssues: (label: string, count: number) =>
+		`${label} (${count} ${count === 1 ? 'Problem' : 'Probleme'})`,
+	contrastMeets: (min: string) => `erfüllt ${min}:1`,
+	contrastBelow: (min: string) => `unter ${min}:1`,
+	contrastNotApplicable: 'Nicht geprüft',
+	contrastUnavailable: 'Die Vorschau lädt noch. Öffne die Prüfung gleich noch einmal.',
 	copyLink: 'Link kopieren',
 	linkCopied: 'Link in die Zwischenablage kopiert.',
 	importTheme: 'Theme importieren',
