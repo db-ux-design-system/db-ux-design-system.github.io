@@ -20,6 +20,59 @@ type Column = { token: string; min: number };
 /** Every background is painted over `bg-basic-level-1-default`, so transparent fills count. */
 type Row = { token: string };
 
+/**
+ * Mapping variant of the check. `current` is what the components render today. `revised` is
+ * the proposal "option 2": hovered and pressed share one step, which is clearly visible but
+ * never as dark as today's pressed step, so all text and icon tokens keep their contrast.
+ */
+export type ContrastMapping = 'current' | 'revised';
+
+/** Palette steps of the shared hovered/pressed state per basic level, light and dark. */
+export const REVISED_LEVEL_STEPS: Record<1 | 2 | 3, { light: number; dark: number }> = {
+	1: { light: 11, dark: 4 },
+	2: { light: 11, dark: 4 },
+	3: { light: 11, dark: 0 },
+};
+/** Shared opacity of hovered/pressed transparent fills (light: step 6, dark: step 9). */
+export const REVISED_TRANSPARENT_ALPHA = { light: 0.16, dark: 0.24 };
+
+/**
+ * The overrides of option 2, as `--db-adaptive-*` declarations on the measured element. Basic
+ * levels and transparent fills get their shared step; inverted, vibrant and origin use their
+ * hovered value for pressed as well.
+ */
+export const revisedOverrides = (key: string): Record<string, string> => {
+	const ld = (light: string, dark: string) => `light-dark(${light}, ${dark})`;
+	const step = (n: number) => `var(--db-${key}-${n})`;
+	const overrides: Record<string, string> = {};
+	for (const level of [1, 2, 3] as const) {
+		const { light, dark } = REVISED_LEVEL_STEPS[level];
+		for (const state of ['hovered', 'pressed']) {
+			overrides[`bg-basic-level-${level}-${state}`] = ld(step(light), step(dark));
+		}
+	}
+	const mix = (n: number, alpha: number) =>
+		`color-mix(in srgb, transparent ${Math.round((1 - alpha) * 100)}%, ${step(n)})`;
+	for (const kind of ['semi', 'full']) {
+		for (const state of ['hovered', 'pressed']) {
+			overrides[`bg-basic-transparent-${kind}-${state}`] = ld(
+				mix(6, REVISED_TRANSPARENT_ALPHA.light),
+				mix(9, REVISED_TRANSPARENT_ALPHA.dark),
+			);
+		}
+	}
+	for (const base of [
+		'bg-inverted-contrast-max',
+		'bg-inverted-contrast-high',
+		'bg-inverted-contrast-low',
+		'bg-vibrant',
+		'origin',
+	]) {
+		overrides[`${base}-pressed`] = `var(--db-${key}-${base}-hovered)`;
+	}
+	return overrides;
+};
+
 export type ContrastSectionId = 'basic' | 'transparent' | 'inverted' | 'vibrant' | 'origin';
 
 type SectionSpec = {
@@ -158,6 +211,7 @@ export const measureContrast = (
 	doc: Document,
 	colorKey: string,
 	scheme: Scheme,
+	mapping: ContrastMapping = 'current',
 ): ContrastReport => {
 	const container = doc.createElement('div');
 	container.dataset.color = colorKey;
@@ -165,6 +219,12 @@ export const measureContrast = (
 	container.setAttribute('aria-hidden', 'true');
 	container.style.cssText =
 		'position:absolute;inline-size:0;block-size:0;overflow:hidden;visibility:hidden';
+	// Inline declarations win over the data-color rule, so option 2 only affects this element
+	if (mapping === 'revised') {
+		for (const [suffix, value] of Object.entries(revisedOverrides(colorKey))) {
+			container.style.setProperty(`--db-adaptive-${suffix}`, value);
+		}
+	}
 	const probe = doc.createElement('span');
 	container.append(probe);
 	doc.body.append(container);

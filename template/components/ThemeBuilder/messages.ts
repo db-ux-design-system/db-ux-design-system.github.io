@@ -140,6 +140,13 @@ const en = {
 	contrastHint:
 		'The color combinations of the Colors guideline, measured in the preview (WCAG 2.x, AA). Text needs 4.5:1, icons and other non-text elements 3:1. Layered backgrounds are not covered.',
 	contrastColor: 'Color',
+	contrastRevised: 'Revised mapping (option 2)',
+	contrastCurrentHint:
+		'Current mapping: what the components render today, with separate hovered and pressed steps.',
+	contrastRevisedHint:
+		'Option 2: hovered and pressed share one step. Basic Level 1–3 use step 11 in Light Mode and steps 4, 4 and 0 in Dark Mode. Transparent fills use 16 % (light) and 24 % (dark). Inverted, Vibrant and Origin use their hovered value for pressed.',
+	contrastCompare: (variant: 'current' | 'revised', passed: number, checked: number) =>
+		`${variant === 'revised' ? 'Option 2' : 'Current mapping'}: ${passed} of ${checked}.`,
 	contrastPalette: 'Palette and mapping',
 	contrastStepHint:
 		'The number next to a token is the palette step it points at in the selected mode. Transparent fills show the step and its opacity.',
@@ -326,6 +333,13 @@ const de: ThemeBuilderMessages = {
 	contrastHint:
 		'Die Farbkombinationen der Colors-Guideline, gemessen in der Vorschau (WCAG 2.x, AA). Text braucht 4,5:1, Icons und andere Nicht-Text-Elemente 3:1. Geschachtelte Hintergründe sind nicht enthalten.',
 	contrastColor: 'Farbe',
+	contrastRevised: 'Überarbeitetes Mapping (Option 2)',
+	contrastCurrentHint:
+		'Aktuelles Mapping: das, was die Komponenten heute rendern, mit getrennten Stufen für Hovered und Pressed.',
+	contrastRevisedHint:
+		'Option 2: Hovered und Pressed teilen sich eine Stufe. Basic Level 1–3 nutzen im Light Mode Stufe 11, im Dark Mode die Stufen 4, 4 und 0. Transparente Flächen nutzen 16 % (light) und 24 % (dark). Inverted, Vibrant und Origin nutzen für Pressed ihren Hovered-Wert.',
+	contrastCompare: (variant: 'current' | 'revised', passed: number, checked: number) =>
+		`${variant === 'revised' ? 'Option 2' : 'Aktuelles Mapping'}: ${passed} von ${checked}.`,
 	contrastPalette: 'Palette und Mapping',
 	contrastStepHint:
 		'Die Zahl neben einem Token ist die Palettenstufe, auf die es im gewählten Modus zeigt. Transparente Flächen zeigen Stufe und Deckkraft.',

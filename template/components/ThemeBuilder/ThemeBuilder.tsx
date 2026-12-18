@@ -23,6 +23,7 @@ import {
 	DBLink,
 	DBSelect,
 	DBStack,
+	DBSwitch,
 	DBTabItem,
 	DBTabList,
 	DBTabs,
@@ -70,6 +71,7 @@ import { createZip } from './zip.ts';
 import { importTheme } from './theme-import.ts';
 import {
 	measureContrast,
+	type ContrastMapping,
 	type ContrastReport,
 	type PaletteRef,
 	type Scheme,
@@ -490,7 +492,12 @@ function ContrastDialog({
 }) {
 	const [colorKey, setColorKey] = useState(colors[0]?.key ?? 'brand');
 	const [scheme, setScheme] = useState<Scheme>(mode);
-	const [reports, setReports] = useState<Record<string, ContrastReport>>({});
+	const [mapping, setMapping] = useState<ContrastMapping>('current');
+	// Both mappings are measured, so the summary can compare them
+	const [reports, setReports] = useState<Record<ContrastMapping, Record<string, ContrastReport>>>({
+		current: {},
+		revised: {},
+	});
 
 	// Every time the dialog opens it starts in the mode of the preview
 	useEffect(() => {
@@ -503,18 +510,23 @@ function ContrastDialog({
 		const timeout = window.setTimeout(() => {
 			const doc = getDocument();
 			if (!doc?.body) {
-				setReports({});
+				setReports({ current: {}, revised: {} });
 				return;
 			}
-			setReports(
-				Object.fromEntries(colors.map(({ key }) => [key, measureContrast(doc, key, scheme)])),
-			);
+			const measure = (variant: ContrastMapping) =>
+				Object.fromEntries(
+					colors.map(({ key }) => [key, measureContrast(doc, key, scheme, variant)]),
+				);
+			setReports({ current: measure('current'), revised: measure('revised') });
 		}, 150);
 		return () => window.clearTimeout(timeout);
 	}, [open, scheme, revision, colors, getDocument]);
 
 	const current = colors.some(({ key }) => key === colorKey) ? colorKey : colors[0]?.key;
-	const report = current ? reports[current] : undefined;
+	const report = current ? reports[mapping][current] : undefined;
+	const other = current
+		? reports[mapping === 'current' ? 'revised' : 'current'][current]
+		: undefined;
 
 	return (
 		<DBDialog
@@ -533,7 +545,7 @@ function ContrastDialog({
 						label={m.contrastColor}
 						value={current ?? ''}
 						options={colors.map(({ key, label }) => {
-							const failed = reports[key]?.failed ?? 0;
+							const failed = reports[mapping][key]?.failed ?? 0;
 							return { value: key, label: failed > 0 ? m.contrastIssues(label, failed) : label };
 						})}
 						onChange={setColorKey}
@@ -549,10 +561,25 @@ function ContrastDialog({
 						onChange={setScheme}
 					/>
 				</div>
+				<DBSwitch
+					label={m.contrastRevised}
+					checked={mapping === 'revised'}
+					onChange={(event) => setMapping(event.target.checked ? 'revised' : 'current')}
+				/>
+				<p className="tb-hint">
+					{mapping === 'revised' ? m.contrastRevisedHint : m.contrastCurrentHint}
+				</p>
 				{report ? (
 					<>
 						<DBInfotext size="small" semantic={report.failed === 0 ? 'successful' : 'critical'}>
 							{m.contrastSummary(report.checked - report.failed, report.checked)}
+							{other
+								? ` ${m.contrastCompare(
+										mapping === 'current' ? 'revised' : 'current',
+										other.checked - other.failed,
+										other.checked,
+									)}`
+								: ''}
 						</DBInfotext>
 						<section className="tb-contrast-section" aria-labelledby="tb-contrast-palette">
 							<h3 id="tb-contrast-palette" className="tb-usage-title">
