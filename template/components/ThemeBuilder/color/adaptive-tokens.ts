@@ -16,6 +16,9 @@
  * - Default and foreground tokens are the ones of `@db-ux/core-foundations` 6.7.
  * - The backgrounds have one shared step for hovered and pressed, 1.1:1 to 1.5:1 from the
  *   default (`OPTION2_*` below).
+ * - `bg-vibrant` and `on-bg-vibrant` point at the vibrant tokens of the generator
+ *   (`vibrant-default`, `vibrant-hovered`, `on-vibrant-default`), the most colorful form of the
+ *   color with readable black text, the same in light and dark. Not at palette steps.
  * - There is no pressed state of its own. The `-pressed` tokens the components still read are
  *   emitted as a copy of hovered (see `withPressedFallback` in `theme.ts`).
  */
@@ -34,8 +37,6 @@ export const OPTION2_INVERTED_STEPS: Record<'max' | 'high' | 'low', Steps> = {
 	high: { light: 5, dark: 10 },
 	low: { light: 6, dark: 9 },
 };
-/** Shared hovered/pressed step of `bg-vibrant` (light and dark), next to the default step 9. */
-export const OPTION2_VIBRANT_STEP = 10;
 /**
  * Opacity of hovered/pressed transparent fills (light: step 6, dark: step 9). `full` starts
  * from 0 %, so it needs less opacity than `semi` for the same state contrast.
@@ -49,6 +50,8 @@ export const OPTION2_TRANSPARENT_ALPHA: Record<'semi' | 'full', Steps> = {
 const ld = (a: number, b: number) => (color: string) =>
 	`light-dark(var(--db-${color}-${a}), var(--db-${color}-${b}))`;
 const steps = ({ light, dark }: Steps) => ld(light, dark);
+/** Builds `var(--db-<color>-<suffix>)`, e.g. for the vibrant tokens of the generator. */
+const token = (suffix: string) => (color: string) => `var(--db-${color}-${suffix})`;
 
 /** Builds a transparent fill from opacities: `light-dark(color-mix(…), color-mix(…))`. */
 const mix = (lightAlpha: number, darkAlpha: number) => (color: string) => {
@@ -75,8 +78,8 @@ export const ADAPTIVE_COLOR_TOKENS: ReadonlyArray<readonly [string, (color: stri
 	['on-bg-basic-emphasis-100-hovered', ld(5, 9)],
 	['on-bg-inverted-default', ld(14, 3)],
 	['on-bg-inverted-hovered', ld(11, 0)],
-	['on-bg-vibrant-default', ld(1, 1)],
-	['on-bg-vibrant-hovered', ld(4, 4)],
+	['on-bg-vibrant-default', token('on-vibrant-default')],
+	['on-bg-vibrant-hovered', token('on-vibrant-default')],
 	['bg-basic-level-1-default', ld(14, 1)],
 	['bg-basic-level-1-hovered', steps(OPTION2_LEVEL_STEPS[1])],
 	['bg-basic-level-2-default', ld(13, 2)],
@@ -93,8 +96,8 @@ export const ADAPTIVE_COLOR_TOKENS: ReadonlyArray<readonly [string, (color: stri
 	['bg-inverted-contrast-high-hovered', steps(OPTION2_INVERTED_STEPS.high)],
 	['bg-inverted-contrast-low-default', ld(7, 8)],
 	['bg-inverted-contrast-low-hovered', steps(OPTION2_INVERTED_STEPS.low)],
-	['bg-vibrant-default', ld(9, 9)],
-	['bg-vibrant-hovered', ld(OPTION2_VIBRANT_STEP, OPTION2_VIBRANT_STEP)],
+	['bg-vibrant-default', token('vibrant-default')],
+	['bg-vibrant-hovered', token('vibrant-hovered')],
 ];
 
 /** The adaptive tokens for one color family, as a suffix → value map. */

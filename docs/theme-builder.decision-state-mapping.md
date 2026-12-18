@@ -26,18 +26,22 @@ Not a rule: the origin against `bg-basic-level-1`. The origin is always exactly 
 
 Default steps stay as today. Hovered and pressed share one step.
 
-| Background                  | Light: default → hovered/pressed | Dark: default → hovered/pressed |
-| --------------------------- | -------------------------------- | ------------------------------- |
-| `bg-basic-level-1`          | 14 → 11                          | 1 → 3                           |
-| `bg-basic-level-2`          | 13 → 11                          | 2 → 4                           |
-| `bg-basic-level-3`          | 12 → 11                          | 3 → 1                           |
-| `bg-basic-transparent-semi` | step 6: 8 % → 16 %               | step 9: 16 % → 24 %             |
-| `bg-basic-transparent-full` | step 6: 0 % → 16 %               | step 9: 0 % → 18 %              |
-| `bg-inverted-contrast-max`  | 1 → 3                            | 12 → 10                         |
-| `bg-inverted-contrast-high` | 6 → 5                            | 9 → 10                          |
-| `bg-inverted-contrast-low`  | 7 → 6                            | 8 → 9                           |
-| `bg-vibrant`                | 9 → 10                           | 9 → 10                          |
-| `origin`                    | generated, pressed = hovered     | generated, pressed = hovered    |
+| Background                  | Light: default → hovered/pressed      | Dark: default → hovered/pressed       |
+| --------------------------- | ------------------------------------- | ------------------------------------- |
+| `bg-basic-level-1`          | 14 → 11                               | 1 → 3                                 |
+| `bg-basic-level-2`          | 13 → 11                               | 2 → 4                                 |
+| `bg-basic-level-3`          | 12 → 11                               | 3 → 1                                 |
+| `bg-basic-transparent-semi` | step 6: 8 % → 16 %                    | step 9: 16 % → 24 %                   |
+| `bg-basic-transparent-full` | step 6: 0 % → 16 %                    | step 9: 0 % → 18 %                    |
+| `bg-inverted-contrast-max`  | 1 → 3                                 | 12 → 10                               |
+| `bg-inverted-contrast-high` | 6 → 5                                 | 9 → 10                                |
+| `bg-inverted-contrast-low`  | 7 → 6                                 | 8 → 9                                 |
+| `bg-vibrant`                | `vibrant-default` → `vibrant-hovered` | `vibrant-default` → `vibrant-hovered` |
+| `origin`                    | generated, pressed = hovered          | generated, pressed = hovered          |
+
+`bg-vibrant` uses the vibrant tokens of the generator instead of palette steps, and `on-bg-vibrant` uses `on-vibrant-default` (black). Changed from steps 9 → 10 by Tobias Oberpaul on 2026-12-18.
+
+- Observation: In the DB preset, black reaches 7.44–14.24:1 on `vibrant-default` and 9.72–12.48:1 on `vibrant-hovered`; hovered lies 1.30–1.32:1 from default. Steps 9 → 10 gave 7.74–7.82:1, 10.41–10.54:1 and 1.34–1.35:1. Both meet the rules; the vibrant tokens are the most colorful form with readable black text (WCAG 4.5:1 and APCA 50), step 9 is only a light palette step.
 
 The steps live in `OPTION2_LEVEL_STEPS`, `OPTION2_INVERTED_STEPS`, `OPTION2_VIBRANT_STEP` and `OPTION2_TRANSPARENT_ALPHA` in `template/components/ThemeBuilder/color/adaptive-tokens.ts`. The export and the contrast check both read them from there. The foreground tokens stay as in `@db-ux/core-foundations` 6.7. The hovered origin comes from the generator, which aims at 1.3:1 (`HOVER_MIN_CONTRAST` in `color/palette-rule.ts`).
 
@@ -64,7 +68,7 @@ Measured in the contrast check of the Theme Builder (Edge, dev server, DB preset
 ## Consequences
 
 - Pressed is no longer visible as a state of its own on any background.
-- Light hovers on basic surfaces stay subtle (1.11–1.23:1). Every state of option 2 lies within 1.1:1 to 1.5:1; the inverted, vibrant and dark basic states lie between 1.34:1 and 1.46:1.
+- Light hovers on basic surfaces stay subtle (1.11–1.23:1). Every state of option 2 lies within 1.1:1 to 1.5:1; the inverted and dark basic states lie between 1.34:1 and 1.46:1, vibrant between 1.30:1 and 1.32:1.
 - To take effect, the mapping has to move into `@db-ux/core-foundations` and the Figma variables (collection "Mode"), or the Theme Builder has to export the state tokens of every color and override the mapping of `@db-ux/core-components`.
 
 ## Follow-up tasks

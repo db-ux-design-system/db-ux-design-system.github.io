@@ -32,16 +32,20 @@ type Row = { token: string };
 /**
  * The `--db-adaptive-*` declarations of the mapping "option 2" on an element with
  * `data-color=<key>`: the background states of the export (`ADAPTIVE_COLOR_TOKENS`), each
- * hovered value also as pressed, and the hovered origin as pressed. The export already uses
+ * hovered value also as pressed, all vibrant tokens, and the hovered origin as pressed. The export already uses
  * them for custom colors; for the colors of the DB theme they follow with
  * `@db-ux/core-foundations` (todo K1), so the check shows that state today.
  */
 export const mappingOverrides = (key: string): Record<string, string> => {
 	const overrides: Record<string, string> = {};
 	for (const [suffix, value] of ADAPTIVE_COLOR_TOKENS) {
-		if (!suffix.startsWith('bg-') || !suffix.endsWith('-hovered')) continue;
+		// Vibrant points at the vibrant tokens in every state, not only hovered
+		const vibrant = suffix.startsWith('bg-vibrant-') || suffix.startsWith('on-bg-vibrant-');
+		if (!vibrant && !(suffix.startsWith('bg-') && suffix.endsWith('-hovered'))) continue;
 		overrides[`--db-adaptive-${suffix}`] = value(key);
-		overrides[`--db-adaptive-${suffix.slice(0, -'hovered'.length)}pressed`] = value(key);
+		if (suffix.endsWith('-hovered')) {
+			overrides[`--db-adaptive-${suffix.slice(0, -'hovered'.length)}pressed`] = value(key);
+		}
 	}
 	overrides['--db-adaptive-origin-pressed'] = `var(--db-${key}-origin-hovered)`;
 	return overrides;

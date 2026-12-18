@@ -162,7 +162,7 @@ Theme-Paket (ZIP oder JSON)
 - Die Textfarbe ist immer `#000000` (`ON_VIBRANT`), in Light und Dark.
 - Vibrant nutzt die Sättigung des Origins. Eine gedämpfte Farbe bleibt gedämpft.
 - Die Helligkeit ist auf `VIBRANT_MAX_L = 85` begrenzt.
-- Hovered erreicht 1,5:1 gegen den Default. Bevorzugt dunkler, heller nur, wenn Schwarz darauf unlesbar würde.
+- Hovered erreicht etwa 1,3:1 gegen den Default (`HOVER_MIN_CONTRAST`, wie beim Origin). Bevorzugt dunkler, heller nur, wenn Schwarz darauf unlesbar würde.
 
 **Begründung:**
 
@@ -174,7 +174,11 @@ Theme-Paket (ZIP oder JSON)
 - Weiß oder Schwarz pro Farbe als Textfarbe: gebaut und auf Wunsch wieder zurückgenommen.
 - `VIBRANT_MAX_L` 80 und 90: ausprobiert, gewählt wurde 85.
 
-**Folgen:** Vibrant ist kein Teil der Palette, sondern ein eigener Wert pro Familie (`vibrant-default`, `vibrant-hovered`, `on-vibrant-default`).
+**Folgen:**
+
+- Vibrant ist kein Teil der Palette, sondern ein eigener Wert pro Familie (`vibrant-default`, `vibrant-hovered`, `on-vibrant-default`).
+- Die adaptiven Tokens `bg-vibrant-*` und `on-bg-vibrant-*` zeigen auf diese Werte, nicht auf die Palettenstufen 9 und 10. Pressed ist eine Kopie von Hovered. Im Export gilt das für eigene Farben; für die eingebauten Farben folgt es mit K1 und K5.
+- Gemessen im DB-Preset: Schwarz erreicht 7,4–14,2:1 auf Default und 9,7–12,5:1 auf Hovered, Hovered liegt 1,30–1,32:1 vom Default entfernt.
 
 ## Semantik und Familien
 

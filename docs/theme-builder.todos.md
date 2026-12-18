@@ -20,18 +20,18 @@ Prüfen lässt sich jedes Theme in der Kontrastprüfung des Theme Builders: Dev 
 
 **Was:** Die Stufen der adaptiven Hintergrund-Tokens in `@db-ux/core-foundations` auf Option 2 umstellen.
 
-| Token                       | Light: Default → Hovered/Pressed | Dark: Default → Hovered/Pressed |
-| --------------------------- | -------------------------------- | ------------------------------- |
-| `bg-basic-level-1`          | 14 → 11                          | 1 → 3                           |
-| `bg-basic-level-2`          | 13 → 11                          | 2 → 4                           |
-| `bg-basic-level-3`          | 12 → 11                          | 3 → 1                           |
-| `bg-basic-transparent-semi` | Stufe 6: 8 % → 16 %              | Stufe 9: 16 % → 24 %            |
-| `bg-basic-transparent-full` | Stufe 6: 0 % → 16 %              | Stufe 9: 0 % → 18 %             |
-| `bg-inverted-contrast-max`  | 1 → 3                            | 12 → 10                         |
-| `bg-inverted-contrast-high` | 6 → 5                            | 9 → 10                          |
-| `bg-inverted-contrast-low`  | 7 → 6                            | 8 → 9                           |
-| `bg-vibrant`                | 9 → 10                           | 9 → 10                          |
-| `origin`                    | Pressed = Hovered                | Pressed = Hovered               |
+| Token                       | Light: Default → Hovered/Pressed                                                             | Dark: Default → Hovered/Pressed |
+| --------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------- |
+| `bg-basic-level-1`          | 14 → 11                                                                                      | 1 → 3                           |
+| `bg-basic-level-2`          | 13 → 11                                                                                      | 2 → 4                           |
+| `bg-basic-level-3`          | 12 → 11                                                                                      | 3 → 1                           |
+| `bg-basic-transparent-semi` | Stufe 6: 8 % → 16 %                                                                          | Stufe 9: 16 % → 24 %            |
+| `bg-basic-transparent-full` | Stufe 6: 0 % → 16 %                                                                          | Stufe 9: 0 % → 18 %             |
+| `bg-inverted-contrast-max`  | 1 → 3                                                                                        | 12 → 10                         |
+| `bg-inverted-contrast-high` | 6 → 5                                                                                        | 9 → 10                          |
+| `bg-inverted-contrast-low`  | 7 → 6                                                                                        | 8 → 9                           |
+| `bg-vibrant`                | `vibrant-default` → `vibrant-hovered` (siehe [K5](#k5-vibrant-tokens-ausliefern-und-nutzen)) | wie Light                       |
+| `origin`                    | Pressed = Hovered                                                                            | Pressed = Hovered               |
 
 **Warum:** Das heutige Mapping verfehlt die Guideline in jedem Theme, auch im DB Theme:
 
@@ -70,11 +70,16 @@ Die Abstände der Zustände reichen heute von 1,05:1 bis 2,93:1.
 
 **Stand im Theme Builder:** Der Export führt Light Green bereits so. Gibt es im Theme keine Familie Green, zeigt Light Green auf die Familie von Successful. In der Familienliste, der Palettenansicht und der Kontrastprüfung steht es mit „Deprecated“-Badge und ist nicht bearbeitbar.
 
-### K5: Vibrant-Tokens ausliefern
+### K5: Vibrant-Tokens ausliefern und nutzen
 
-**Was:** Entscheiden, ob `@db-ux/db-theme` die Basis-Tokens `--db-<farbe>-vibrant-default`, `-vibrant-hovered` und `-on-vibrant-default` mitliefert.
+**Was:**
 
-**Warum:** Der Theme Builder erzeugt sie für jede Farbe, das DB Theme kennt sie nicht. Die Komponenten nutzen für `bg-vibrant` heute Palettenstufen, nicht diese Tokens.
+- `@db-ux/db-theme` liefert für jede Farbe die Basis-Tokens `--db-<farbe>-vibrant-default`, `-vibrant-hovered` und `-on-vibrant-default` mit, mit den Werten des Theme Builders.
+- `@db-ux/core-foundations` lässt `bg-vibrant-default` auf `vibrant-default` zeigen, `bg-vibrant-hovered` und `-pressed` auf `vibrant-hovered` und `on-bg-vibrant-*` auf `on-vibrant-default`.
+
+**Warum:** Der Theme Builder exportiert `bg-vibrant` für eigene Farben schon so (siehe [Decision Record](./theme-builder.decision-state-mapping.md)). Die eingebauten Farben nutzen heute die Palettenstufen 9 und 10. Ohne die Basis-Tokens im DB Theme wären die Tokens in Produkten ohne Theme-Builder-Theme nicht definiert.
+
+**Abhängig von:** erscheint zusammen mit K1 und diesem PR.
 
 ### K6: Eigene Farben anwendbar machen
 
