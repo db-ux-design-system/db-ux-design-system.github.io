@@ -149,14 +149,33 @@
 		min-inline-size: 0;
 	}
 
-	& .db-input input {
+	/* Only rows with a swatch reserve room for it; the saturation cap row has none */
+	&:has(> .tb-color-swatch) .db-input input {
 		padding-inline-start: calc(var(--tb-swatch-size) + 2 * var(--tb-swatch-inset));
 	}
 }
 
-/* Remove button for a custom color: icon only, next to the input, does not shrink */
-.tb-color-remove {
+/* Toggle/remove button next to a field (dark origin, saturation cap, remove family): icon
+   only, does not shrink. Several can sit in a row (see HexField's trailing slot). */
+.tb-field-toggle {
 	flex: 0 0 auto;
+}
+
+/*
+ * The saturation cap hint is a DBTooltip on the input wrapper. The library shows it on
+ * `:hover` and `:focus-visible` of that wrapper, but the wrapper never receives focus itself –
+ * the input inside it does. The visible state is therefore mirrored for `:focus-within`, so the
+ * hint also appears when the field is reached by keyboard.
+ */
+.tb-saturation-input .db-tooltip {
+	/* About as wide as the input, so the hint stays below it and inside the settings panel */
+	max-inline-size: var(--db-sizing-3xl);
+}
+
+.tb-saturation-input[data-has-tooltip='true']:focus-within .db-tooltip:first-of-type {
+	visibility: var(--db-show-popover-visibility, visible);
+	opacity: 1;
+	transform: translate(var(--db-popover-center-x, 0), var(--db-popover-center-y, 0));
 }
 
 .tb-color-swatch {
@@ -321,23 +340,14 @@
 }
 
 /* Live region for copy feedback; stays in the DOM so screen readers announce changes */
+
+/* Overlay notification for short feedback, bottom end of the viewport */
 .tb-status {
 	position: fixed;
 	inset-block-end: var(--db-spacing-fixed-md);
 	inset-inline-end: var(--db-spacing-fixed-md);
-	margin: 0;
-	padding: var(--db-spacing-fixed-xs) var(--db-spacing-fixed-md);
-	border-radius: var(--db-border-radius-sm);
-	background-color: var(--db-neutral-bg-inverted-contrast-max-default);
-	color: var(--db-neutral-on-bg-inverted-default);
-	box-shadow: var(--db-elevation-md);
 	z-index: 10;
-}
-
-.tb-status:empty {
-	padding: 0;
-	box-shadow: none;
-	background: none;
+	max-inline-size: min(28rem, calc(100% - 2 * var(--db-spacing-fixed-md)));
 }
 
 /* Color families: one block per family, the add form below with a divider */
@@ -345,6 +355,50 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--db-spacing-fixed-xs);
+}
+
+/* Edit and remove buttons sit inside the input at its end and show on hover and focus */
+.tb-color-row-actions .db-input input {
+	/* Room for the small icon buttons (`--tb-action-count`, set by HexField) */
+	padding-inline-end: calc(
+		var(--tb-action-count, 1) * var(--db-sizing-sm) + 2 * var(--db-spacing-fixed-xs)
+	);
+}
+
+.tb-color-actions {
+	position: absolute;
+	inset-inline-end: var(--db-spacing-fixed-xs);
+
+	/* As high as the input, which sits at the bottom of the row, so the buttons are centered */
+	inset-block-end: 0;
+	block-size: var(--db-sizing-md);
+	display: flex;
+	align-items: center;
+}
+
+/* In a select the buttons sit in front of its chevron */
+.tb-select-row .db-select {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.tb-select-row .db-select select {
+	padding-inline-end: calc(var(--tb-action-count, 1) * var(--db-sizing-sm) + var(--db-sizing-md));
+}
+
+.tb-select-row .tb-color-actions {
+	inset-inline-end: var(--db-sizing-md);
+}
+
+@media (hover: hover) {
+	.tb-color-actions {
+		opacity: 0;
+	}
+
+	.tb-color-row:hover .tb-color-actions,
+	.tb-color-row:focus-within .tb-color-actions {
+		opacity: 1;
+	}
 }
 
 /* Accordion in the panel: the divider sits directly between the items, without extra gap */
@@ -360,4 +414,176 @@
 .tb-intro-footer {
 	align-items: center;
 	justify-content: space-between;
+}
+
+/* Contrast check */
+.tb-contrast-controls {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+	gap: var(--db-spacing-fixed-sm);
+}
+
+.tb-contrast-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--db-spacing-fixed-xs);
+	overflow-x: auto;
+}
+
+.tb-contrast-table {
+	border-collapse: collapse;
+	inline-size: 100%;
+	font: var(--db-type-body-sm);
+
+	& th,
+	& td {
+		padding: var(--db-spacing-fixed-2xs) var(--db-spacing-fixed-xs);
+		text-align: start;
+		white-space: nowrap;
+		border-block-end: var(--db-border-width-3xs) solid
+			var(--db-adaptive-on-bg-basic-emphasis-60-default);
+	}
+
+	/* No zebra rows: a grey row next to a swatch changes how its color is perceived.
+	   :nth-child(n) matches every row and outweighs the site's table tbody tr:nth-child(2n). */
+	& tbody tr:nth-child(n) {
+		background-color: transparent;
+	}
+
+	& td[data-informative] .tb-contrast-value {
+		color: var(--db-adaptive-on-bg-basic-emphasis-80-default);
+	}
+
+	& td[data-pass='false'] .tb-contrast-value {
+		color: var(--db-critical-on-bg-basic-emphasis-80-default);
+		font-weight: 700;
+	}
+}
+
+.tb-contrast-swatch {
+	display: inline-block;
+	margin-inline-end: var(--db-spacing-fixed-xs);
+	padding: 0 var(--db-spacing-fixed-2xs);
+	border: var(--db-border-width-3xs) solid var(--db-adaptive-on-bg-basic-emphasis-60-default);
+	border-radius: var(--db-border-radius-xs);
+	font-weight: 700;
+}
+
+.tb-step {
+	display: inline-block;
+	padding: 0 var(--db-spacing-fixed-2xs);
+	border-radius: var(--db-border-radius-xs);
+	font: var(--db-type-body-2xs);
+	font-variant-numeric: tabular-nums;
+	color: var(--db-adaptive-on-bg-basic-emphasis-90-default);
+	background-color: var(--db-adaptive-bg-basic-level-3-default);
+}
+
+.tb-contrast-palette {
+	display: grid;
+	grid-template-columns: repeat(15, minmax(0, 1fr));
+	gap: var(--db-spacing-fixed-3xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	text-align: center;
+
+	& li {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--db-spacing-fixed-3xs);
+	}
+}
+
+.tb-contrast-palette-swatch {
+	inline-size: 100%;
+	block-size: var(--db-sizing-sm);
+	border: var(--db-border-width-3xs) solid var(--db-adaptive-on-bg-basic-emphasis-60-default);
+	border-radius: var(--db-border-radius-xs);
+}
+
+.tb-contrast-note {
+	font-style: italic;
+}
+
+/* Playground of the contrast check: stage (own document) next to its controls */
+.tb-playground {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
+	border: var(--db-border-width-3xs) solid var(--db-adaptive-on-bg-basic-emphasis-60-default);
+
+	@media (width < 48em) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.tb-playground-frame {
+	inline-size: 100%;
+	min-block-size: var(--db-sizing-3xl);
+	block-size: 100%;
+	border: 0;
+}
+
+.tb-playground-controls {
+	display: flex;
+	flex-direction: column;
+	gap: var(--db-spacing-fixed-sm);
+	padding: var(--db-spacing-fixed-md);
+	border-inline-start: var(--db-border-width-3xs) solid
+		var(--db-adaptive-on-bg-basic-emphasis-60-default);
+}
+
+.tb-playground-results {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--db-spacing-fixed-md);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font: var(--db-type-body-sm);
+
+	& li[data-pass='false'] {
+		color: var(--db-critical-on-bg-basic-emphasis-80-default);
+		font-weight: 700;
+	}
+}
+
+.tb-state-contrast[data-pass='false'] {
+	color: var(--db-critical-on-bg-basic-emphasis-80-default);
+	font-weight: 700;
+}
+
+.tb-state-contrast {
+	margin-inline-start: var(--db-spacing-fixed-2xs);
+	font: var(--db-type-body-2xs);
+	font-variant-numeric: tabular-nums;
+	color: var(--db-adaptive-on-bg-basic-emphasis-80-default);
+	white-space: nowrap;
+}
+
+/* Light Green: deprecated, read-only, follows its target family */
+.tb-legacy-row {
+	/* Room for the badge instead of the icon buttons */
+	--tb-action-count: 3;
+}
+
+/*
+ * Read-only: the design system gives read-only inputs a transparent background. In addition the
+ * field shows no caret, no text cursor and a muted value, so it does not look editable.
+ */
+.tb-legacy-row .db-input input:read-only {
+	cursor: default;
+	caret-color: transparent;
+	color: var(--db-adaptive-on-bg-basic-emphasis-80-default);
+}
+
+/* The swatch only shows the color; it is not a picker like on the other fields */
+.tb-legacy-swatch {
+	cursor: default;
+}
+
+/* The badge is always visible, it is not an action that appears on hover */
+.tb-color-row .tb-legacy-badge {
+	opacity: 1;
 }
