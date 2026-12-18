@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import {
 	DBAccordion,
 	DBAccordionItem,
+	DBBadge,
 	DBButton,
 	DBCheckbox,
 	DBDialog,
@@ -42,6 +43,8 @@ import {
 	FONTS,
 	ICON_LIBRARIES,
 	isHex,
+	LEGACY_GREEN_KEY,
+	legacyGreenTarget,
 	NEUTRAL_RAMP_SATURATION,
 	PRESETS,
 	RADII,
@@ -336,6 +339,38 @@ function IntroDialog({
 				</DBLink>
 			</DBStack>
 		</DBDialog>
+	);
+}
+
+/**
+ * Light Green is deprecated: it stays for products that still use it and always has exactly the
+ * color of its target family (Green, or the family of Successful without Green). Shown read-only
+ * with a badge, so it is clear why the color is in the theme.
+ */
+function LegacyGreenField({
+	target,
+	palette,
+	m,
+}: {
+	target: FamilyConfig;
+	palette: string[];
+	m: ThemeBuilderMessages;
+}) {
+	return (
+		<div className="tb-color-field tb-legacy-field">
+			<div className="tb-legacy-head">
+				<span className="tb-legacy-name">{m.legacyGreen}</span>
+				<DBBadge semantic="critical" size="small">
+					{m.deprecated}
+				</DBBadge>
+			</div>
+			<p className="tb-hint">{m.legacyGreenHint(familyLabel(target, m))}</p>
+			<ol className="tb-ramp" aria-hidden="true">
+				{palette.map((value, index) => (
+					<li key={index} style={{ backgroundColor: value }} title={`${index}: ${value}`} />
+				))}
+			</ol>
+		</div>
 	);
 }
 
@@ -1826,14 +1861,21 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 			panel
 		);
 
+	// Light Green (deprecated) follows this family; shown read-only below the families
+	const legacyGreenKey = legacyGreenTarget(config);
+	const legacyGreen = config.families.find((family) => family.key === legacyGreenKey);
+
 	// Colors of the contrast check: the semantic colors first, then the families
 	const contrastColors = useMemo<ContrastColor[]>(
 		() => [
 			...SEMANTIC_KEYS.map((key) => ({ key, label: m.semanticNames[key] })),
 			...config.customSemantics.map(({ key, name }) => ({ key, label: name })),
 			...config.families.map((family) => ({ key: family.key, label: familyLabel(family, m) })),
+			...(legacyGreenTarget(config)
+				? [{ key: LEGACY_GREEN_KEY, label: `${m.legacyGreen} (${m.deprecated})` }]
+				: []),
 		],
-		[config.customSemantics, config.families, m],
+		[config, m],
 	);
 	const contrastRevision = useMemo(() => JSON.stringify(config), [config]);
 	const getPreviewDocument = useCallback(() => iframeRef.current?.contentDocument, []);
@@ -1945,6 +1987,13 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 												/>
 											</div>
 										))}
+										{legacyGreen ? (
+											<LegacyGreenField
+												target={legacyGreen}
+												palette={theme.familyModes[legacyGreen.key]?.palette ?? []}
+												m={m}
+											/>
+										) : null}
 										<DBButton
 											wrap={false}
 											variant="filled"

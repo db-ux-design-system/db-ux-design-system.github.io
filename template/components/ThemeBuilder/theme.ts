@@ -579,13 +579,13 @@ export const defaultFamilyFor = (
 		: (families[0]?.key ?? SEMANTIC_DEFAULTS[key]);
 
 /**
- * Light Green is a legacy color: the design system reduces the greens to one, but products still
+ * Light Green is deprecated: the design system reduces the greens to one, but products still
  * use `data-color="light-green"`, so removing it would be a breaking change. It is exported as an
  * alias with exactly the color of Green. Without a Green family it follows the family of
  * Successful, so it never falls back to the old DB value.
  */
 export const LEGACY_GREEN_KEY = 'light-green';
-const legacyGreenTarget = (config: ThemeConfig): FamilyKey | undefined =>
+export const legacyGreenTarget = (config: ThemeConfig): FamilyKey | undefined =>
 	config.families.some((family) => family.key === 'green')
 		? 'green'
 		: config.families.some((family) => family.key === config.semantic.successful)
@@ -868,7 +868,7 @@ const colorLabel = (config: ThemeConfig, key: string): string => {
 	}
 	const custom = config.customSemantics.find((semantic) => semantic.key === key);
 	if (custom) return `${custom.name} → ${custom.family}`;
-	if (key === LEGACY_GREEN_KEY) return `light green (legacy) → ${legacyGreenTarget(config)}`;
+	if (key === LEGACY_GREEN_KEY) return `light green (deprecated) → ${legacyGreenTarget(config)}`;
 	const family = config.families.find((f) => f.key === key);
 	return family ? family.name : key;
 };

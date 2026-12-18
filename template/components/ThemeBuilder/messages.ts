@@ -44,6 +44,10 @@ const en = {
 	familyName: 'Name',
 	familyOrigin: 'Origin',
 	addFamilyButton: 'Add Color',
+	legacyGreen: 'Light Green',
+	deprecated: 'Deprecated',
+	legacyGreenHint: (target: string) =>
+		`Kept for products that still use it. It always has exactly the color of ${target} and cannot be edited.`,
 	cancel: 'Cancel',
 	removeFamily: (name: string) => `Remove ${name}`,
 	editFamily: 'Edit Color',
@@ -269,6 +273,10 @@ const de: ThemeBuilderMessages = {
 	familyName: 'Name',
 	familyOrigin: 'Origin',
 	addFamilyButton: 'Farbe hinzufügen',
+	legacyGreen: 'Light Green',
+	deprecated: 'Deprecated',
+	legacyGreenHint: (target: string) =>
+		`Bleibt für Produkte erhalten, die es noch nutzen. Hat immer genau die Farbe von ${target} und lässt sich nicht bearbeiten.`,
 	cancel: 'Abbrechen',
 	removeFamily: (name: string) => `${name} entfernen`,
 	editFamily: 'Farbe bearbeiten',

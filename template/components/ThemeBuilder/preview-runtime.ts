@@ -7,6 +7,8 @@
  */
 import {
 	buildTheme,
+	LEGACY_GREEN_KEY,
+	legacyGreenTarget,
 	colorRulesCss,
 	componentCss,
 	DEFAULT_CONFIG,
@@ -77,21 +79,39 @@ const renderPalettes = (
 	const container = doc.querySelector<HTMLElement>('[data-tb-palettes]');
 	if (!container) return;
 	// Primary and neutral are aliases of a family, so the families cover every palette
-	const groups = config.families.map(({ key, name }) => ({ key, label: name }));
+	const groups: { key: string; label: string; deprecated?: boolean; values?: string }[] =
+		config.families.map(({ key, name }) => ({ key, label: name }));
+	// Light Green is deprecated and an alias of its target; the hex values come from the target
+	const legacyTarget = legacyGreenTarget(config);
+	if (legacyTarget) {
+		groups.push({
+			key: LEGACY_GREEN_KEY,
+			label: 'Light Green',
+			deprecated: true,
+			values: legacyTarget,
+		});
+	}
 	const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string) => {
 		const node = doc.createElement(tag);
 		node.className = className;
 		return node;
 	};
 	const fragment = doc.createDocumentFragment();
-	for (const { key, label } of groups) {
+	for (const { key, label, deprecated, values = key } of groups) {
 		const group = element('section', 'tb-palette-group');
 		const title = element('h3', 'tb-palette-title');
 		title.textContent = label;
+		if (deprecated) {
+			const badge = element('span', 'db-badge tb-palette-badge');
+			badge.dataset['semantic'] = 'critical';
+			badge.dataset['size'] = 'small';
+			badge.textContent = 'Deprecated';
+			title.append(' ', badge);
+		}
 		const list = element('ol', 'tb-palette');
 		list.setAttribute('aria-label', `${label} palette`);
 		for (let step = 0; step < 15; step += 1) {
-			const value = tokens[`--db-${key}-${step}`] ?? '';
+			const value = tokens[`--db-${values}-${step}`] ?? '';
 			const item = doc.createElement('li');
 			const swatch = element('span', 'tb-swatch');
 			swatch.style.backgroundColor = value;
