@@ -376,9 +376,9 @@ Theme-Paket (ZIP oder JSON)
 **Entscheidung:**
 
 - `Shift + ⌘ + D` (macOS) oder `Shift + Strg + D` schaltet den Dev Mode um, auch mit Fokus in der Vorschau. Der Zustand bleibt pro Gerät gespeichert (`db-ux-theme-builder:dev-mode`). Nur im Dev Mode gibt es den Button „Kontrast prüfen“ (`eye`).
-- Die Prüfung misst in der Vorschau: Ein unsichtbares Element bekommt `data-color` und `data-mode`, gelesen werden die berechneten Farben der `--db-adaptive-*`-Tokens. Sie zeigt damit, was die Komponenten rendern.
+- Die Prüfung misst in der Vorschau: Ein unsichtbares Element bekommt `data-color` und `data-mode`, gelesen werden die berechneten Farben der `--db-adaptive-*`-Tokens. Sie zeigt damit die echten Paletten des Themes.
 - Sie zeigt pro Farbe und Modus die Kombinationen der Colors-Guideline, die Palettenstufe jedes Tokens, den Abstand jedes Zustands zu Default und Origin gegen den Hintergrund (nur zur Information, unter 3:1 mit Border).
-- Eine Auswahl vergleicht das aktuelle Mapping mit Option 2 und Option 3 (siehe [Decision Record](./theme-builder.decision-state-mapping.md)). Die Optionen gelten nur am Messelement, Vorschau und Export bleiben unverändert.
+- Sie misst mit dem beschlossenen Mapping Option 2 (siehe [Decision Record](./theme-builder.decision-state-mapping.md)). Option 2 gilt nur am Messelement und im Playground, Vorschau und Export bleiben unverändert. Die Auswahl zwischen aktuellem Mapping, Option 2 und Option 3 ist entfallen, seit Option 2 beschlossen ist.
 - Ein Playground rendert einen Button aus einem Background- und einem Content-Token in einem eigenen kleinen Dokument mit den Styles der Vorschau. Hovered und Pressed sind echte CSS-Zustände.
 
 **Folgen:** Der Playground übernimmt die Styles beim Öffnen und bei jeder Theme-Änderung neu. Er wird mit der Seite angelegt; ohne das zeigte er die Werte des DB Themes, bevor die Vorschau ihr Theme hatte.

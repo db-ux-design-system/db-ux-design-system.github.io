@@ -9,7 +9,7 @@ import type {
 	SemanticKey,
 } from './theme.ts';
 import type { PreviewView } from './preview-runtime.ts';
-import type { ContrastMapping, ContrastSectionId } from './contrast-check.ts';
+import type { ContrastSectionId } from './contrast-check.ts';
 
 const en = {
 	settings: 'Theme settings',
@@ -158,27 +158,8 @@ const en = {
 	playgroundSurface: 'Surface',
 	playgroundBorder: 'Border (emphasis-70)',
 	playgroundStates: { default: 'Default', hovered: 'Hovered', pressed: 'Pressed' },
-	contrastMapping: 'Mapping',
-	contrastMappings: {
-		current: 'Current mapping',
-		revised: 'Option 2: shared hovered/pressed step',
-		option3: 'Option 3: option 2 with stronger emphasis-80/-70',
-	} satisfies Record<ContrastMapping, string>,
-	contrastMappingShort: {
-		current: 'Current mapping',
-		revised: 'Option 2',
-		option3: 'Option 3',
-	} satisfies Record<ContrastMapping, string>,
-	contrastMappingHints: {
-		current:
-			'Current mapping: what the components render today, with separate hovered and pressed steps.',
-		revised:
-			'Option 2: hovered and pressed share one step. Basic Level 1–3 use step 11 in Light Mode and steps 3, 4 and 1 in Dark Mode. Inverted max/high/low use steps 3, 5 and 6 (light) and 10, 10 and 9 (dark), Vibrant uses step 10. Transparent fills use 16 % (light) and 24 % semi / 18 % full (dark). Origin uses its hovered value for pressed.',
-		option3:
-			'Option 3: like option 2, plus in Light Mode emphasis-80 on step 5 (instead of 6) and emphasis-70 on step 6 (instead of 7). In return the transparent fills use 24 % (semi) and 20 % (full) for hovered and pressed in Light Mode. Dark Mode is the same as option 2.',
-	} satisfies Record<ContrastMapping, string>,
-	contrastCompare: (label: string, passed: number, checked: number) =>
-		`${label}: ${passed} of ${checked}.`,
+	contrastMappingHint:
+		'Mapping (option 2): hovered and pressed share one step. Basic Level 1–3 use step 11 in Light Mode and steps 3, 4 and 1 in Dark Mode. Inverted max/high/low use steps 3, 5 and 6 (light) and 10, 10 and 9 (dark), Vibrant uses step 10. Transparent fills use 16 % (light) and 24 % semi / 18 % full (dark). Origin uses its hovered value for pressed.',
 	contrastPalette: 'Palette and mapping',
 	contrastStepHint:
 		'The number next to a token is the palette step it points at in the selected mode. Transparent fills show the step and its opacity. ↔ is the contrast of a hovered or pressed background to its default one; it has to be 1.1:1 to 1.5:1.',
@@ -387,27 +368,8 @@ const de: ThemeBuilderMessages = {
 	playgroundSurface: 'Fläche',
 	playgroundBorder: 'Border (emphasis-70)',
 	playgroundStates: { default: 'Default', hovered: 'Hovered', pressed: 'Pressed' },
-	contrastMapping: 'Mapping',
-	contrastMappings: {
-		current: 'Aktuelles Mapping',
-		revised: 'Option 2: gemeinsame Stufe für Hovered/Pressed',
-		option3: 'Option 3: Option 2 mit kräftigerem emphasis-80/-70',
-	},
-	contrastMappingShort: {
-		current: 'Aktuelles Mapping',
-		revised: 'Option 2',
-		option3: 'Option 3',
-	},
-	contrastMappingHints: {
-		current:
-			'Aktuelles Mapping: das, was die Komponenten heute rendern, mit getrennten Stufen für Hovered und Pressed.',
-		revised:
-			'Option 2: Hovered und Pressed teilen sich eine Stufe. Basic Level 1–3 nutzen im Light Mode Stufe 11, im Dark Mode die Stufen 3, 4 und 1. Inverted max/high/low nutzen die Stufen 3, 5 und 6 (light) und 10, 10 und 9 (dark), Vibrant nutzt Stufe 10. Transparente Flächen nutzen 16 % (light) und 24 % semi / 18 % full (dark). Origin nutzt für Pressed seinen Hovered-Wert.',
-		option3:
-			'Option 3: wie Option 2, dazu im Light Mode emphasis-80 auf Stufe 5 (statt 6) und emphasis-70 auf Stufe 6 (statt 7). Dafür nutzen die transparenten Flächen im Light Mode für Hovered und Pressed 24 % (semi) und 20 % (full). Der Dark Mode entspricht Option 2.',
-	},
-	contrastCompare: (label: string, passed: number, checked: number) =>
-		`${label}: ${passed} von ${checked}.`,
+	contrastMappingHint:
+		'Mapping (Option 2): Hovered und Pressed teilen sich eine Stufe. Basic Level 1–3 nutzen im Light Mode Stufe 11, im Dark Mode die Stufen 3, 4 und 1. Inverted max/high/low nutzen die Stufen 3, 5 und 6 (light) und 10, 10 und 9 (dark), Vibrant nutzt Stufe 10. Transparente Flächen nutzen 16 % (light) und 24 % semi / 18 % full (dark). Origin nutzt für Pressed seinen Hovered-Wert.',
 	contrastPalette: 'Palette und Mapping',
 	contrastStepHint:
 		'Die Zahl neben einem Token ist die Palettenstufe, auf die es im gewählten Modus zeigt. Transparente Flächen zeigen Stufe und Deckkraft. ↔ ist der Kontrast einer Hovered- oder Pressed-Fläche zu ihrer Default-Fläche; er muss zwischen 1,1:1 und 1,5:1 liegen.',

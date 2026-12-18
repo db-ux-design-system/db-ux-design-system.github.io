@@ -12,7 +12,7 @@ Stand: Branch `feat/themebuilder-legacy-upload`, 2026-12-18.
 - **Ziel-Mapping ist Option 2:** Hovered und Pressed teilen sich eine Stufe nah am Default (Tabelle in [K1](#k1-mapping-option-2-übernehmen)).
 - **Grün wird auf eine Familie reduziert.** Light Green bleibt als **deprecated** bestehen, damit Produkte, die es nutzen, keinen Breaking Change bekommen. Der Theme Builder zeigt es mit einem „Deprecated“-Badge. Es hat ab sofort genau die Farbe von Green. Successful zeigt auf Green.
 
-Prüfen lässt sich jedes Theme in der Kontrastprüfung des Theme Builders: Dev Mode mit `Shift + ⌘ + D` oder `Shift + Strg + D`, dann „Kontrast prüfen“ (Auge). Unter „Mapping“ stehen das aktuelle Mapping und Option 2 nebeneinander.
+Prüfen lässt sich jedes Theme in der Kontrastprüfung des Theme Builders: Dev Mode mit `Shift + ⌘ + D` oder `Shift + Strg + D`, dann „Kontrast prüfen“ (Auge). Die Prüfung misst mit Option 2.
 
 ## Components (`core-web`: Core Foundations, Core Components)
 
@@ -42,7 +42,7 @@ Prüfen lässt sich jedes Theme in der Kontrastprüfung des Theme Builders: Dev 
 
 Die Abstände der Zustände reichen heute von 1,05:1 bis 2,93:1.
 
-**Erledigt, wenn:** Die Kontrastprüfung zeigt mit „Aktuelles Mapping“ dieselben Stufen wie mit „Option 2“, und alle Farben erfüllen 95 von 95 Prüfungen.
+**Erledigt, wenn:** Die Komponenten rendern die Stufen aus der Tabelle, und in der Kontrastprüfung erfüllen alle Farben 95 von 95 Prüfungen.
 
 ### K2: Pressed-Tokens als Kopie von Hovered weiterführen
 

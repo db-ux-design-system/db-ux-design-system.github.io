@@ -75,13 +75,11 @@ import { configFromUrl, shareSearchParams, storePreset } from './preset-store.ts
 import { createZip } from './zip.ts';
 import { importTheme } from './theme-import.ts';
 import {
-	CONTRAST_MAPPINGS,
 	inStateRange,
 	mappingOverrides,
 	measureContrast,
 	measurePair,
 	type PairResult,
-	type ContrastMapping,
 	type ContrastReport,
 	type PaletteRef,
 	type Scheme,
@@ -655,7 +653,6 @@ function ContrastPlayground({
 	open,
 	colorKey,
 	scheme,
-	mapping,
 	getDocument,
 	revision,
 	m,
@@ -665,7 +662,6 @@ function ContrastPlayground({
 	open: boolean;
 	colorKey: string;
 	scheme: Scheme;
-	mapping: ContrastMapping;
 	getDocument: () => Document | null | undefined;
 	revision: string;
 	m: ThemeBuilderMessages;
@@ -714,16 +710,14 @@ function ContrastPlayground({
 		if (!open) return;
 		const timeout = window.setTimeout(() => {
 			const doc = getDocument();
-			setResults(
-				doc?.body ? measurePair(doc, colorKey, scheme, mapping, background, content, surface) : [],
-			);
+			setResults(doc?.body ? measurePair(doc, colorKey, scheme, background, content, surface) : []);
 		}, 150);
 		return () => window.clearTimeout(timeout);
-	}, [open, getDocument, revision, colorKey, scheme, mapping, background, content, surface]);
+	}, [open, getDocument, revision, colorKey, scheme, background, content, surface]);
 
 	const min = playgroundMin(background, content);
 	const stageStyle = {
-		...mappingOverrides(mapping, colorKey),
+		...mappingOverrides(colorKey),
 		'--pg-surface': `var(--db-adaptive-${surface})`,
 		'--pg-bg-default': `var(--db-adaptive-${background}-default)`,
 		'--pg-bg-hovered': `var(--db-adaptive-${background}-hovered)`,
@@ -860,14 +854,7 @@ function ContrastDialog({
 }) {
 	const [colorKey, setColorKey] = useState(colors[0]?.key ?? 'brand');
 	const [scheme, setScheme] = useState<Scheme>(mode);
-	const [mapping, setMapping] = useState<ContrastMapping>('current');
-	// Every mapping is measured, so the summary can compare them
-	const empty = (): Record<ContrastMapping, Record<string, ContrastReport>> => ({
-		current: {},
-		revised: {},
-		option3: {},
-	});
-	const [reports, setReports] = useState(empty);
+	const [reports, setReports] = useState<Record<string, ContrastReport>>({});
 
 	// Every time the dialog opens it starts in the mode of the preview
 	useEffect(() => {
@@ -880,31 +867,18 @@ function ContrastDialog({
 		const timeout = window.setTimeout(() => {
 			const doc = getDocument();
 			if (!doc?.body) {
-				setReports(empty());
+				setReports({});
 				return;
 			}
-			const measure = (variant: ContrastMapping) =>
-				Object.fromEntries(
-					colors.map(({ key }) => [key, measureContrast(doc, key, scheme, variant)]),
-				);
-			setReports({
-				current: measure('current'),
-				revised: measure('revised'),
-				option3: measure('option3'),
-			});
+			setReports(
+				Object.fromEntries(colors.map(({ key }) => [key, measureContrast(doc, key, scheme)])),
+			);
 		}, 150);
 		return () => window.clearTimeout(timeout);
 	}, [open, scheme, revision, colors, getDocument]);
 
 	const current = colors.some(({ key }) => key === colorKey) ? colorKey : colors[0]?.key;
-	const report = current ? reports[mapping][current] : undefined;
-	// The other mappings of the same color, for the comparison in the summary
-	const others = current
-		? CONTRAST_MAPPINGS.filter((variant) => variant !== mapping).flatMap((variant) => {
-				const result = reports[variant][current];
-				return result ? [{ variant, result }] : [];
-			})
-		: [];
+	const report = current ? reports[current] : undefined;
 
 	return (
 		<DBDialog
@@ -923,7 +897,7 @@ function ContrastDialog({
 						label={m.contrastColor}
 						value={current ?? ''}
 						options={colors.map(({ key, label }) => {
-							const failed = reports[mapping][key]?.failed ?? 0;
+							const failed = reports[key]?.failed ?? 0;
 							return { value: key, label: failed > 0 ? m.contrastIssues(label, failed) : label };
 						})}
 						onChange={setColorKey}
@@ -939,23 +913,12 @@ function ContrastDialog({
 						onChange={setScheme}
 					/>
 				</div>
-				<SelectField
-					id="tb-contrast-mapping"
-					label={m.contrastMapping}
-					value={mapping}
-					options={CONTRAST_MAPPINGS.map((value) => ({
-						value,
-						label: m.contrastMappings[value],
-					}))}
-					onChange={setMapping}
-				/>
-				<p className="tb-hint">{m.contrastMappingHints[mapping]}</p>
+				<p className="tb-hint">{m.contrastMappingHint}</p>
 				{current ? (
 					<ContrastPlayground
 						open={open}
 						colorKey={current}
 						scheme={scheme}
-						mapping={mapping}
 						getDocument={getDocument}
 						revision={revision}
 						m={m}
@@ -966,14 +929,6 @@ function ContrastDialog({
 					<>
 						<DBInfotext size="small" semantic={report.failed === 0 ? 'successful' : 'critical'}>
 							{m.contrastSummary(report.checked - report.failed, report.checked)}
-							{others.map(
-								({ variant, result }) =>
-									` ${m.contrastCompare(
-										m.contrastMappingShort[variant],
-										result.checked - result.failed,
-										result.checked,
-									)}`,
-							)}
 						</DBInfotext>
 						<section className="tb-contrast-section" aria-labelledby="tb-contrast-palette">
 							<h3 id="tb-contrast-palette" className="tb-usage-title">

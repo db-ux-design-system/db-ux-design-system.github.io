@@ -58,7 +58,7 @@ Measured in the contrast check of the Theme Builder (Edge, dev server, DB preset
 - Option 1, foreground one step stronger (`emphasis-80` 6 → 5, `emphasis-70` 7 → 6 in light; `emphasis-90/80/70` one step lighter in dark), backgrounds unchanged: fixes the contrasts but keeps the uneven states and darkens secondary text everywhere.
 - Backgrounds only, separate hovered and pressed steps: fixes the contrasts but makes light hovers even less visible and needs `level-3` to turn lighter on interaction.
 - Option 2 with pressed copied from hovered for inverted and vibrant: rejected. It kept the large hovered jumps (up to 2.9:1).
-- Option 3, option 2 plus `emphasis-80` on step 5 and `emphasis-70` on step 6 in Light Mode, with 24 % (semi) and 20 % (full) transparent fills: meets every rule and makes transparent hovers clearer (up to 1.46:1). Kept in the contrast check for comparison, not chosen.
+- Option 3, option 2 plus `emphasis-80` on step 5 and `emphasis-70` on step 6 in Light Mode, with 24 % (semi) and 20 % (full) transparent fills: meets every rule and makes transparent hovers clearer (up to 1.46:1). Not chosen. Removed from the contrast check, together with the current mapping, once option 2 was accepted.
 - An extra lightness between the palette steps (around L\* 87) for a stronger light hover: not pursued. It is not a palette step and would need its own token in code and Figma.
 
 ## Consequences

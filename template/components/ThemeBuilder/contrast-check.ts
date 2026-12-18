@@ -5,8 +5,8 @@
  * reach 4.5:1 on their backgrounds, icon tokens 3:1. The colors are measured in the preview
  * document instead of being derived from the tokens: a hidden probe gets `data-color` and
  * `data-mode` and reads the computed value of each `--db-adaptive-*` token. So the check shows
- * what the components actually render, with the design system's own mapping for its colors and
- * the generated rules for custom colors.
+ * the real palettes of the theme. The state tokens are set to the accepted mapping (option 2)
+ * on the probe, so the check shows that mapping, not the one the components render today.
  */
 import { contrast } from './color/palette-rule.ts';
 
@@ -28,15 +28,11 @@ type Column = { token: string; min: number; informative?: boolean };
 /** Every background is painted over `bg-basic-level-1-default`, so transparent fills count. */
 type Row = { token: string };
 
-/**
- * Mapping variant of the check. `current` is what the components render today. `revised` is
- * the proposal "option 2": hovered and pressed share one step, which is clearly visible but
- * never as dark as today's pressed step, so all text and icon tokens keep their contrast.
- * `option3` builds on option 2: in Light Mode emphasis-80 and -70 are one step stronger, so
- * the transparent fills can use a clearer hover.
+/*
+ * The check measures the accepted mapping "option 2" (docs/theme-builder.decision-state-mapping.md):
+ * hovered and pressed share one step, which is clearly visible but never as dark as today's
+ * pressed step, so all text and icon tokens keep their contrast.
  */
-export const CONTRAST_MAPPINGS = ['current', 'revised', 'option3'] as const;
-export type ContrastMapping = (typeof CONTRAST_MAPPINGS)[number];
 
 /** Palette steps of the shared hovered/pressed state per basic level, light and dark. */
 export const REVISED_LEVEL_STEPS: Record<1 | 2 | 3, { light: number; dark: number }> = {
@@ -67,25 +63,13 @@ export const REVISED_TRANSPARENT_ALPHA: TransparentAlpha = {
 	full: { light: 0.16, dark: 0.18 },
 };
 
-/** Option 3: foreground steps (light changed, dark as today) and the transparent opacity. */
-export const OPTION3_EMPHASIS = {
-	80: { light: 5, dark: 9 },
-	70: { light: 6, dark: 8 },
-} as const;
-export const OPTION3_TRANSPARENT_ALPHA: TransparentAlpha = {
-	semi: { light: 0.24, dark: 0.24 },
-	full: { light: 0.2, dark: 0.18 },
-};
-
 /**
  * The overrides of option 2, as `--db-adaptive-*` declarations on the measured element. Basic
  * levels, transparent fills, inverted and vibrant get one shared step for hovered and pressed,
  * close to the default (1.1:1 to 1.5:1); origin uses its hovered value for pressed as well.
  */
-export const revisedOverrides = (
-	key: string,
-	alpha: TransparentAlpha = REVISED_TRANSPARENT_ALPHA,
-): Record<string, string> => {
+export const revisedOverrides = (key: string): Record<string, string> => {
+	const alpha = REVISED_TRANSPARENT_ALPHA;
 	const ld = (light: string, dark: string) => `light-dark(${light}, ${dark})`;
 	const step = (n: number) => `var(--db-${key}-${n})`;
 	const overrides: Record<string, string> = {};
@@ -119,26 +103,10 @@ export const revisedOverrides = (
 	return overrides;
 };
 
-/** Option 3: option 2 with stronger emphasis-80/-70 in Light Mode and 24 % transparent fills. */
-export const option3Overrides = (key: string): Record<string, string> => {
-	const overrides = revisedOverrides(key, OPTION3_TRANSPARENT_ALPHA);
-	for (const [emphasis, { light, dark }] of Object.entries(OPTION3_EMPHASIS)) {
-		overrides[`on-bg-basic-emphasis-${emphasis}-default`] =
-			`light-dark(var(--db-${key}-${light}), var(--db-${key}-${dark}))`;
-	}
-	return overrides;
-};
-
-const OVERRIDES: Record<ContrastMapping, ((key: string) => Record<string, string>) | undefined> = {
-	current: undefined,
-	revised: (key) => revisedOverrides(key),
-	option3: option3Overrides,
-};
-
-/** The `--db-adaptive-*` declarations a mapping sets on an element with `data-color=<key>`. */
-export const mappingOverrides = (mapping: ContrastMapping, key: string): Record<string, string> =>
+/** The `--db-adaptive-*` declarations of option 2 on an element with `data-color=<key>`. */
+export const mappingOverrides = (key: string): Record<string, string> =>
 	Object.fromEntries(
-		Object.entries(OVERRIDES[mapping]?.(key) ?? {}).map(([suffix, value]) => [
+		Object.entries(revisedOverrides(key)).map(([suffix, value]) => [
 			`--db-adaptive-${suffix}`,
 			value,
 		]),
@@ -289,7 +257,6 @@ export const measureContrast = (
 	doc: Document,
 	colorKey: string,
 	scheme: Scheme,
-	mapping: ContrastMapping = 'current',
 ): ContrastReport => {
 	const container = doc.createElement('div');
 	container.dataset.color = colorKey;
@@ -298,11 +265,8 @@ export const measureContrast = (
 	container.style.cssText =
 		'position:absolute;inline-size:0;block-size:0;overflow:hidden;visibility:hidden';
 	// Inline declarations win over the data-color rule, so option 2 only affects this element
-	const overrides = OVERRIDES[mapping];
-	if (overrides) {
-		for (const [suffix, value] of Object.entries(overrides(colorKey))) {
-			container.style.setProperty(`--db-adaptive-${suffix}`, value);
-		}
+	for (const [name, value] of Object.entries(mappingOverrides(colorKey))) {
+		container.style.setProperty(name, value);
 	}
 	const probe = doc.createElement('span');
 	container.append(probe);
@@ -415,7 +379,6 @@ export const measurePair = (
 	doc: Document,
 	colorKey: string,
 	scheme: Scheme,
-	mapping: ContrastMapping,
 	background: string,
 	content: string,
 	surface: string,
@@ -426,7 +389,7 @@ export const measurePair = (
 	container.setAttribute('aria-hidden', 'true');
 	container.style.cssText =
 		'position:absolute;inline-size:0;block-size:0;overflow:hidden;visibility:hidden';
-	for (const [name, value] of Object.entries(mappingOverrides(mapping, colorKey))) {
+	for (const [name, value] of Object.entries(mappingOverrides(colorKey))) {
 		container.style.setProperty(name, value);
 	}
 	const probe = doc.createElement('span');
