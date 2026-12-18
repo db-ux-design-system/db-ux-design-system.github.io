@@ -317,7 +317,7 @@ Theme-Paket (ZIP oder JSON)
 - `theme.tokens.json` des neuen Builders trägt die komplette Konfiguration unter `$extensions["com.db-ux.theme-builder"].config`. Der Import stellt das Theme damit verlustfrei wieder her. Exporte ohne dieses Feld werden aus den Origin-Tokens gelesen.
 - Aus dem alten Format werden nur die Origins übernommen. Palette und Zustände leitet der Builder selbst ab. Primary und Neutral laufen über die Migration aus [ADR 11](#adr-11-gespeicherte-konfigurationen-und-links-werden-beim-laden-migriert), Statusfarben zeigen auf die Familie mit demselben Origin.
 - Ein eigener Dark-Origin wird pro Familie übernommen, wenn er vom Light-Origin abweicht.
-- `light-green` wird ohne Hinweis weggelassen. Das Design System reduziert die Grüntöne auf einen, Successful bleibt auf Green.
+- `light-green` wird beim Import nicht als Familie übernommen. Das Design System reduziert die Grüntöne auf einen, Successful bleibt auf Green. Light Green bleibt im Export als Legacy-Alias von Green erhalten (siehe [ADR 16](#adr-16-das-theme-funktioniert-auch-im-bisherigen-system)).
 - Eine alte Custom Color, die exakt einer Familie entspricht (gleicher Origin und Dark-Origin), wird eine eigene semantische Farbe statt einer doppelten Familie (siehe [ADR 15](#adr-15-eigene-semantische-farben-zeigen-auf-eine-familie)).
 - Andere Einstellungen der aktuellen Konfiguration (Radius, Schriften, Icons, Dichte, Modus) bleiben beim alten Format erhalten.
 
@@ -355,7 +355,7 @@ Theme-Paket (ZIP oder JSON)
 
 - Jeder Hovered-Token bekommt einen Pressed-Token mit demselben Wert (`withPressedFallback`). Ohne ihn blieb Pressed auf DB-Rot (`#bd000f`), auch bei einer anderen Primary-Farbe.
 - Für Farben ohne Regel im Design System (eigene Familien, Grey, Lilac, eigene semantische Farben) erzeugt der Builder `.db-color-<key>, [data-color="<key>"]` mit denselben 51 Zuordnungen auf `--db-adaptive-*` wie `@db-ux/core-components` (`colorRulesCss`). Die Vorschau nutzt sie ebenfalls.
-- `light-green` wird als Alias von Green exportiert, solange Green existiert. Produkte mit `data-color="light-green"` folgen damit dem Theme.
+- Light Green ist eine Legacy-Farbe. Sie bleibt bestehen, damit Produkte mit `data-color="light-green"` keinen Breaking Change bekommen, und wird als Alias mit genau der Farbe von Green exportiert. Ohne Familie Green zeigt sie auf die Familie von Successful.
 
 **Begründung:** Ein Theme muss in der neuen Foundation und im bisherigen System funktionieren.
 
@@ -402,7 +402,7 @@ Theme-Paket (ZIP oder JSON)
 - Das JSON-Format des Exports hat sich geändert: `config.colors` entfällt, dafür gibt es Familien und Zuordnungen. Observation: Der „DB Custom Color Importer“ (figma-hub, Branch `fix(db-custom-color-importer)--optimizing-naming`, PR #498) liest nur die Gruppe `colors` von `theme.tokens.json`. Das Feld `$extensions` stört ihn nicht. Ob er Pressed-Kopien, eigene semantische Farben und `light-green` so übernimmt wie gewünscht, ist nicht geprüft.
 - Löscht man Red, bleibt Primary gültig. Das DB Theme liefert aber weiter seine eigenen `--db-red-*`-Tokens.
 - Das Ziel-Mapping der Zustände ([Decision Record](./theme-builder.decision-state-mapping.md)) gilt nur in der Kontrastprüfung. Übernahme in Export, `@db-ux/core-foundations` und Figma ist offen.
-- In Figma gibt es `db-light-green` noch. Es sollte dort als deprecated markiert werden.
+- In Figma gibt es `db-light-green` noch als eigene Farbe. Es soll dort als Legacy markiert werden und auf `db-green` zeigen.
 - Der Generator `New-Foundation/color-generator/palette-rule.js` ist die Quelle der Palettenregel. Er liegt nicht in diesem Repository. Abweichungen von ihm stehen im Kopf von `color/palette-rule.ts`.
 - Ob das DB Theme `--db-grey-*` ausliefert, ist nicht geprüft. Der Builder erzeugt die Tokens selbst.
 - Die Figma-Seite der Entscheidungen steht in [`figma-foundation-adaptive-coloring.md`](./figma-foundation-adaptive-coloring.md).

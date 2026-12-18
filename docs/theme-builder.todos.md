@@ -9,7 +9,7 @@ Stand: Branch `feat/themebuilder-legacy-upload`, 2026-12-18.
 - **Regeln für jedes Theme:** Text (`on-bg-basic-emphasis-100/90/80`, `on-bg-inverted` auf `contrast-max/high`, `on-bg-vibrant`, `on-origin`) braucht 4,5:1. Icons (`emphasis-70`, alles auf `contrast-low`) brauchen 3:1. Ein Hovered- oder Pressed-Hintergrund liegt 1,1:1 bis 1,5:1 von seinem Default entfernt.
 - **Origin gegen den Seitenhintergrund ist keine Regel.** Die Origin ist immer genau die gewählte Farbe. Unter 3:1 braucht die Komponente eine Border.
 - **Ziel-Mapping ist Option 2:** Hovered und Pressed teilen sich eine Stufe nah am Default (Tabelle in [K1](#k1-mapping-option-2-übernehmen)).
-- **Grün wird auf eine Familie reduziert.** Light Green entfällt, Successful zeigt auf Green.
+- **Grün wird auf eine Familie reduziert.** Light Green bleibt als **Legacy** bestehen, damit Produkte, die es nutzen, keinen Breaking Change bekommen. Es hat ab sofort genau die Farbe von Green. Successful zeigt auf Green.
 
 Prüfen lässt sich jedes Theme in der Kontrastprüfung des Theme Builders: Dev Mode mit `Shift + ⌘ + D` oder `Shift + Strg + D`, dann „Kontrast prüfen“ (Auge). Unter „Mapping“ stehen das aktuelle Mapping und Option 2 nebeneinander.
 
@@ -57,11 +57,17 @@ Die Abstände der Zustände reichen heute von 1,05:1 bis 2,93:1.
 
 **Warum:** Diese Tokens sind bisher nicht geprüft. Die Kontrastprüfung rechnet mit den Default-Vordergründen.
 
-### K4: Light Green deprecaten
+### K4: Light Green als Legacy führen
 
-**Was:** `data-color="light-green"`, `.db-color-light-green` und die `--db-light-green-*`-Tokens als deprecated markieren und auf Green verweisen lassen.
+**Was:**
 
-**Warum:** Das Design System reduziert die Grüntöne auf einen. Der Theme Builder exportiert Light Green bereits als Alias von Green, damit bestehende Produkte dem Theme folgen.
+- `data-color="light-green"`, `.db-color-light-green` und die `--db-light-green-*`-Tokens bleiben bestehen und werden als Legacy markiert, z. B. in der Doku und in den Release Notes.
+- Ihre Werte zeigen ab sofort auf Green (`--db-light-green-<suffix>: var(--db-green-<suffix>)`). Light Green hat damit genau dieselbe Farbe wie Green.
+- Ein Entfernen ist ein eigener Breaking Change für ein späteres Major.
+
+**Warum:** Das Design System reduziert die Grüntöne auf einen. Produkte, die Light Green nutzen, sollen ohne Änderung weiterlaufen und dabei schon das neue Grün zeigen.
+
+**Stand im Theme Builder:** Der Export führt Light Green bereits so. Gibt es im Theme keine Familie Green, zeigt Light Green auf die Familie von Successful.
 
 ### K5: Vibrant-Tokens ausliefern
 
@@ -97,7 +103,10 @@ Die Abstände der Zustände reichen heute von 1,05:1 bis 2,93:1.
 
 ### F2: Light Green und Statusfarben
 
-**Was:** `db-light-green` als deprecated markieren. Die Zuordnung von Informational aus [K8](#k8-zuordnung-der-statusfarben-festlegen) übernehmen.
+**Was:**
+
+- `db-light-green` bleibt bestehen, wird als Legacy markiert und zeigt per Alias auf `db-green`, mit genau derselben Farbe.
+- Die Zuordnung von Informational aus [K8](#k8-zuordnung-der-statusfarben-festlegen) übernehmen.
 
 ### F3: DB Custom Color Importer mit dem neuen Export prüfen
 
