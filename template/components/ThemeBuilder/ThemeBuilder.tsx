@@ -284,7 +284,16 @@ const isIntroDismissed = (): boolean => {
  * "Do not show again" checked, closing it by any means (button, close icon, Escape) stores the
  * opt-out, so it does not open again on this device.
  */
-function IntroDialog({ m, learnHref }: { m: ThemeBuilderMessages; learnHref: string }) {
+function IntroDialog({
+	m,
+	learnHref,
+	onClosed,
+}: {
+	m: ThemeBuilderMessages;
+	learnHref: string;
+	/** Called after the dialog has closed. */
+	onClosed?: () => void;
+}) {
 	const [open, setOpen] = useState(() => !isIntroDismissed());
 	const [dismiss, setDismiss] = useState(false);
 
@@ -297,6 +306,7 @@ function IntroDialog({ m, learnHref }: { m: ThemeBuilderMessages; learnHref: str
 			}
 		}
 		setOpen(false);
+		onClosed?.();
 	};
 
 	return (
@@ -1828,6 +1838,23 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	const contrastRevision = useMemo(() => JSON.stringify(config), [config]);
 	const getPreviewDocument = useCallback(() => iframeRef.current?.contentDocument, []);
 
+	/*
+	 * The intro dialog opens with the page, while the preview frame lays out its content. Chromium
+	 * then keeps the scroller of the preview unscrollable by wheel after the modal dialog has
+	 * closed, until its layout changes (e.g. on a tab change). Switching its overflow off and on
+	 * once forces that layout. Runs a frame later, once the dialog is gone.
+	 */
+	const refreshPreviewScroll = useCallback(() => {
+		window.requestAnimationFrame(() => {
+			const scroller =
+				iframeRef.current?.contentDocument?.querySelector<HTMLElement>('.tb-preview-main');
+			if (!scroller) return;
+			scroller.style.overflowY = 'hidden';
+			void scroller.offsetHeight;
+			scroller.style.overflowY = '';
+		});
+	}, []);
+
 	const presetOptions: { value: Preset; label: string }[] = [
 		...PRESETS.map((value) => ({ value, label: m.presets[value] })),
 		...(config.preset === 'custom' ? [{ value: 'custom' as const, label: m.presets.custom }] : []),
@@ -1835,7 +1862,7 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 
 	return (
 		<>
-			<IntroDialog m={m} learnHref={learnHref} />
+			<IntroDialog m={m} learnHref={learnHref} onClosed={refreshPreviewScroll} />
 			<div ref={rootRef} className="theme-builder">
 				{wrapSettings(
 					<aside className="tb-controls" aria-label={m.settings}>
