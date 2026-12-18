@@ -152,7 +152,17 @@ Observation: Der Importer liest nur die Gruppe `colors`, `$extensions` stört ih
 - das Scrollen der Vorschau nach dem Willkommensdialog
 - der Kurzbefehl für den Dev Mode (`⌘/Strg + Shift + D` ist in Chrome und Edge mit „Alle Tabs als Lesezeichen speichern“ belegt und wird auf der Seite unterdrückt)
 
-### T5: Pull Request und Aufräumen
+### T5: Übergang der Colors-Seite zurückbauen
+
+**Was:** Sobald `@db-ux/db-theme` die Farben des DB-Presets ausliefert (Informational Blue, Successful Green, Light Green gleich Green, harmonisierte Origins), den Übergang auf der Colors-Seite entfernen:
+
+- `content/pages/documentation/foundation/colors/_ColorScope.astro` und `template/components/ThemeBuilder/platform-scope.ts`
+- die Wrapper `.colors-db-preset` in `_ColorTable.astro` und `_ColorPlayground.astro`
+- den Hinweis über der Token-Tabelle (EN und DE)
+
+**Warum:** Bis dahin zeigt die Seite Playground und Tokens mit den Farben des Theme Builders. Produkte bekommen mit dem aktuellen Paket noch die bisherigen Werte. Der Übergang bindet etwa 130 KB CSS in die Seite ein.
+
+### T6: Pull Request und Aufräumen
 
 **Was:**
 

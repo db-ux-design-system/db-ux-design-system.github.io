@@ -1,5 +1,6 @@
 ---
 import TokenTable from '../_shared/TokenTable.astro';
+import ColorScope from './_ColorScope.astro';
 import './ColorPlayground.css';
 
 const colorTokens = [
@@ -81,12 +82,15 @@ const categories: { key: string; label: string; status?: string }[] = [
 ];
 ---
 
-<TokenTable
-	sections={categories.map(({ key, label, status }) => ({
-		headline: label,
-		variant: 'color' as const,
-		colorKey: key,
-		status,
-		tokens: colorTokens,
-	}))}
-/>
+<ColorScope />
+<div class="colors-db-preset">
+	<TokenTable
+		sections={categories.map(({ key, label, status }) => ({
+			headline: label,
+			variant: 'color' as const,
+			colorKey: key,
+			status,
+			tokens: colorTokens,
+		}))}
+	/>
+</div>

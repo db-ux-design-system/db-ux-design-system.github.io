@@ -36,23 +36,25 @@ const colors: DBSelectOptionType[] = [
 ];
 ---
 
-<Playground
-	playgroundClass="color-playground"
-	selects={[
-		{
-			id: 'select',
-			label: 'Color',
-			defaultValue: 'neutral',
-			options: colors,
-		},
-	]}
->
-	<DBPopover data-density="functional" width="fixed" gap="true">
-		<button slot="trigger" id="box" class="interactive-box" data-color="neutral">
-			<DBCard behavior="interactive" spacing="none">
-				{' '}
-				Focus Me{' '}
-			</DBCard>
-		</button>
-	</DBPopover>
-</Playground>
+<div class="colors-db-preset">
+	<Playground
+		playgroundClass="color-playground"
+		selects={[
+			{
+				id: 'select',
+				label: 'Color',
+				defaultValue: 'neutral',
+				options: colors,
+			},
+		]}
+	>
+		<DBPopover data-density="functional" width="fixed" gap="true">
+			<button slot="trigger" id="box" class="interactive-box" data-color="neutral">
+				<DBCard behavior="interactive" spacing="none">
+					{' '}
+					Focus Me{' '}
+				</DBCard>
+			</button>
+		</DBPopover>
+	</Playground>
+</div>
