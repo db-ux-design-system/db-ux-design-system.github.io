@@ -140,6 +140,17 @@ const en = {
 	contrastHint:
 		'The color combinations of the Colors guideline, measured in the preview (WCAG 2.x, AA). Text needs 4.5:1, icons 3:1. The origin is always exactly the chosen color; against the page it is only shown for information and needs a border below 3:1. Layered backgrounds are not covered.',
 	contrastColor: 'Color',
+	playgroundTitle: 'Playground',
+	playgroundHint:
+		'Hover and press the button to see its states with the current theme, color, mode and mapping. The values below are measured on the chosen surface.',
+	playgroundFrame: 'Button playground',
+	playgroundButton: 'Button',
+	playgroundText: 'Text',
+	playgroundBackground: 'Background',
+	playgroundContent: 'Content',
+	playgroundSurface: 'Surface',
+	playgroundBorder: 'Border (emphasis-70)',
+	playgroundStates: { default: 'Default', hovered: 'Hovered', pressed: 'Pressed' },
 	contrastMapping: 'Mapping',
 	contrastMappings: {
 		current: 'Current mapping',
@@ -348,6 +359,17 @@ const de: ThemeBuilderMessages = {
 	contrastHint:
 		'Die Farbkombinationen der Colors-Guideline, gemessen in der Vorschau (WCAG 2.x, AA). Text braucht 4,5:1, Icons 3:1. Die Origin ist immer genau die gewählte Farbe; gegen den Hintergrund wird sie nur zur Information gezeigt und braucht unter 3:1 eine Border. Geschachtelte Hintergründe sind nicht enthalten.',
 	contrastColor: 'Farbe',
+	playgroundTitle: 'Playground',
+	playgroundHint:
+		'Fahre über den Button und drücke ihn, um seine Zustände mit dem aktuellen Theme, der Farbe, dem Modus und dem Mapping zu sehen. Die Werte darunter sind auf der gewählten Fläche gemessen.',
+	playgroundFrame: 'Button-Playground',
+	playgroundButton: 'Button',
+	playgroundText: 'Text',
+	playgroundBackground: 'Background',
+	playgroundContent: 'Content',
+	playgroundSurface: 'Fläche',
+	playgroundBorder: 'Border (emphasis-70)',
+	playgroundStates: { default: 'Default', hovered: 'Hovered', pressed: 'Pressed' },
 	contrastMapping: 'Mapping',
 	contrastMappings: {
 		current: 'Aktuelles Mapping',

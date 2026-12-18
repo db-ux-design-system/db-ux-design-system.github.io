@@ -8,6 +8,7 @@ import {
 	useRef,
 	useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
 	DBAccordion,
 	DBAccordionItem,
@@ -23,6 +24,7 @@ import {
 	DBLink,
 	DBSelect,
 	DBStack,
+	DBSwitch,
 	DBTabItem,
 	DBTabList,
 	DBTabs,
@@ -70,7 +72,10 @@ import { createZip } from './zip.ts';
 import { importTheme } from './theme-import.ts';
 import {
 	CONTRAST_MAPPINGS,
+	mappingOverrides,
 	measureContrast,
+	measurePair,
+	type PairResult,
 	type ContrastMapping,
 	type ContrastReport,
 	type PaletteRef,
@@ -465,6 +470,263 @@ function StepBadge({
 	);
 }
 
+/** Background tokens of the playground (without state suffix) and the content tokens. */
+const PLAYGROUND_BACKGROUNDS = [
+	'origin',
+	'bg-vibrant',
+	'bg-inverted-contrast-max',
+	'bg-inverted-contrast-high',
+	'bg-inverted-contrast-low',
+	'bg-basic-level-1',
+	'bg-basic-level-2',
+	'bg-basic-level-3',
+	'bg-basic-transparent-semi',
+	'bg-basic-transparent-full',
+] as const;
+type PlaygroundBackground = (typeof PLAYGROUND_BACKGROUNDS)[number];
+const PLAYGROUND_CONTENTS = [
+	'on-origin-default',
+	'on-bg-vibrant-default',
+	'on-bg-inverted-default',
+	'on-bg-basic-emphasis-100-default',
+	'on-bg-basic-emphasis-90-default',
+	'on-bg-basic-emphasis-80-default',
+	'on-bg-basic-emphasis-70-default',
+] as const;
+type PlaygroundContent = (typeof PLAYGROUND_CONTENTS)[number];
+const PLAYGROUND_SURFACES = [
+	'bg-basic-level-1-default',
+	'bg-basic-level-2-default',
+	'bg-basic-level-3-default',
+] as const;
+type PlaygroundSurface = (typeof PLAYGROUND_SURFACES)[number];
+
+/** The content token that belongs to a background, preselected when the background changes. */
+const pairedContent = (background: PlaygroundBackground): PlaygroundContent => {
+	if (background === 'origin') return 'on-origin-default';
+	if (background === 'bg-vibrant') return 'on-bg-vibrant-default';
+	if (background.startsWith('bg-inverted')) return 'on-bg-inverted-default';
+	return 'on-bg-basic-emphasis-100-default';
+};
+
+/** Icons need 3:1 (emphasis-70, everything on contrast-low), text 4.5:1. */
+const playgroundMin = (background: PlaygroundBackground, content: PlaygroundContent): number =>
+	content === 'on-bg-basic-emphasis-70-default' || background === 'bg-inverted-contrast-low'
+		? 3
+		: 4.5;
+
+/** Styles of the playground document, on top of the styles copied from the preview. */
+const PLAYGROUND_CSS = `
+html, body, #pg-root { margin: 0; block-size: 100%; }
+.pg-stage.pg-stage {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	min-block-size: 100%;
+	padding: var(--db-spacing-fixed-xl);
+	background-color: var(--pg-surface);
+}
+.pg-button {
+	font: var(--db-type-body-md);
+	font-weight: 700;
+	padding: var(--db-spacing-fixed-xs) var(--db-spacing-fixed-lg);
+	border: var(--pg-border);
+	border-radius: var(--db-border-radius-xs);
+	cursor: pointer;
+	color: var(--pg-fg);
+	background-color: var(--pg-bg-default);
+}
+.pg-button:hover { background-color: var(--pg-bg-hovered); }
+.pg-button:active { background-color: var(--pg-bg-pressed); }
+.pg-button:focus-visible {
+	outline: var(--db-border-width-xs) solid var(--db-focus-outline-color, currentcolor);
+	outline-offset: var(--db-spacing-fixed-3xs);
+}
+`;
+
+/**
+ * A button made of one background and one content token, rendered in its own small document
+ * with the styles of the preview, so hovered and pressed can be tried out with the real theme.
+ */
+function ContrastPlayground({
+	open,
+	colorKey,
+	scheme,
+	mapping,
+	getDocument,
+	revision,
+	m,
+	lang,
+}: {
+	/** The dialog is open; styles and values are only taken over while it is shown. */
+	open: boolean;
+	colorKey: string;
+	scheme: Scheme;
+	mapping: ContrastMapping;
+	getDocument: () => Document | null | undefined;
+	revision: string;
+	m: ThemeBuilderMessages;
+	lang: ThemeBuilderLang;
+}) {
+	const frameRef = useRef<HTMLIFrameElement>(null);
+	const [root, setRoot] = useState<HTMLElement | null>(null);
+	const [background, setBackground] = useState<PlaygroundBackground>('origin');
+	const [content, setContent] = useState<PlaygroundContent>('on-origin-default');
+	const [surface, setSurface] = useState<PlaygroundSurface>('bg-basic-level-1-default');
+	const [text, setText] = useState(m.playgroundButton);
+	const [border, setBorder] = useState(false);
+	const [results, setResults] = useState<PairResult[]>([]);
+
+	// Copies the styles of the preview (design system, fonts, generated theme) into the frame
+	const sync = useCallback(() => {
+		const doc = frameRef.current?.contentDocument;
+		const source = getDocument();
+		if (!doc?.head || !doc.body || !source?.head) return;
+		const base = doc.createElement('base');
+		base.href = source.baseURI;
+		const own = doc.createElement('style');
+		own.textContent = PLAYGROUND_CSS;
+		const copies = [...source.head.querySelectorAll('link[rel="stylesheet"], style')].map((node) =>
+			doc.importNode(node, true),
+		);
+		doc.head.replaceChildren(base, ...copies, own);
+		let container = doc.getElementById('pg-root');
+		if (!container) {
+			container = doc.createElement('div');
+			container.id = 'pg-root';
+			doc.body.append(container);
+		}
+		setRoot(container);
+	}, [getDocument]);
+
+	// The dialog is mounted with the page, before the preview has applied the theme, so the
+	// styles are taken over again whenever it opens and whenever the theme changes
+	useEffect(() => {
+		if (!open) return;
+		const timeout = window.setTimeout(sync, 150);
+		return () => window.clearTimeout(timeout);
+	}, [open, sync, revision]);
+
+	useEffect(() => {
+		if (!open) return;
+		const timeout = window.setTimeout(() => {
+			const doc = getDocument();
+			setResults(
+				doc?.body ? measurePair(doc, colorKey, scheme, mapping, background, content, surface) : [],
+			);
+		}, 150);
+		return () => window.clearTimeout(timeout);
+	}, [open, getDocument, revision, colorKey, scheme, mapping, background, content, surface]);
+
+	const min = playgroundMin(background, content);
+	const stageStyle = {
+		...mappingOverrides(mapping, colorKey),
+		'--pg-surface': `var(--db-adaptive-${surface})`,
+		'--pg-bg-default': `var(--db-adaptive-${background}-default)`,
+		'--pg-bg-hovered': `var(--db-adaptive-${background}-hovered)`,
+		'--pg-bg-pressed': `var(--db-adaptive-${background}-pressed)`,
+		'--pg-fg': `var(--db-adaptive-${content})`,
+		'--pg-border': border
+			? 'var(--db-border-width-3xs) solid var(--db-adaptive-on-bg-basic-emphasis-70-default)'
+			: 'none',
+	} as CSSProperties;
+
+	return (
+		<section className="tb-contrast-section" aria-labelledby="tb-playground-title">
+			<h3 id="tb-playground-title" className="tb-usage-title">
+				{m.playgroundTitle}
+			</h3>
+			<p className="tb-hint">{m.playgroundHint}</p>
+			<div className="tb-playground">
+				<iframe
+					ref={frameRef}
+					className="tb-playground-frame"
+					title={m.playgroundFrame}
+					srcDoc="<!doctype html><html><head></head><body></body></html>"
+					onLoad={sync}
+				/>
+				<div className="tb-playground-controls">
+					<DBInput
+						id="tb-playground-text"
+						label={m.playgroundText}
+						value={text}
+						onChange={(event) => setText(event.target.value)}
+						type="text"
+					/>
+					<SelectField
+						id="tb-playground-background"
+						label={m.playgroundBackground}
+						value={background}
+						options={PLAYGROUND_BACKGROUNDS.map((value) => ({ value, label: value }))}
+						onChange={(value) => {
+							setBackground(value);
+							setContent(pairedContent(value));
+						}}
+					/>
+					<SelectField
+						id="tb-playground-content"
+						label={m.playgroundContent}
+						value={content}
+						options={PLAYGROUND_CONTENTS.map((value) => ({
+							value,
+							label: value.replace(/-default$/, ''),
+						}))}
+						onChange={setContent}
+					/>
+					<SelectField
+						id="tb-playground-surface"
+						label={m.playgroundSurface}
+						value={surface}
+						options={PLAYGROUND_SURFACES.map((value) => ({
+							value,
+							label: value.replace(/^bg-basic-/, '').replace(/-default$/, ''),
+						}))}
+						onChange={setSurface}
+					/>
+					<DBSwitch
+						label={m.playgroundBorder}
+						checked={border}
+						onChange={(event) => setBorder(event.target.checked)}
+					/>
+				</div>
+			</div>
+			<ul className="tb-playground-results">
+				{results.map((result) => {
+					const pass = result.ratio >= min;
+					return (
+						<li key={result.state} data-pass={pass}>
+							<span
+								className="tb-contrast-swatch"
+								style={{ backgroundColor: result.bgColor, color: result.fgColor }}
+								aria-hidden="true"
+							>
+								Aa
+							</span>
+							{m.playgroundStates[result.state]}: {formatNumber(result.ratio, lang)}:1{' '}
+							<span aria-hidden="true">{pass ? '✓' : '✗'}</span>
+							<span className="db-visually-hidden">
+								{pass
+									? m.contrastMeets(formatNumber(min, lang, 1))
+									: m.contrastBelow(formatNumber(min, lang, 1))}
+							</span>
+						</li>
+					);
+				})}
+			</ul>
+			{root
+				? createPortal(
+						<div className="pg-stage" data-color={colorKey} data-mode={scheme} style={stageStyle}>
+							<button className="pg-button" type="button">
+								{text || m.playgroundButton}
+							</button>
+						</div>,
+						root,
+					)
+				: null}
+		</section>
+	);
+}
+
 /**
  * Shows the color combinations of the Colors guideline for one color and their contrast. The
  * values are measured in the preview, so they match what the components render.
@@ -582,6 +844,18 @@ function ContrastDialog({
 					onChange={setMapping}
 				/>
 				<p className="tb-hint">{m.contrastMappingHints[mapping]}</p>
+				{current ? (
+					<ContrastPlayground
+						open={open}
+						colorKey={current}
+						scheme={scheme}
+						mapping={mapping}
+						getDocument={getDocument}
+						revision={revision}
+						m={m}
+						lang={lang}
+					/>
+				) : null}
 				{report ? (
 					<>
 						<DBInfotext size="small" semantic={report.failed === 0 ? 'successful' : 'critical'}>

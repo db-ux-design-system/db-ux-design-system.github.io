@@ -106,6 +106,15 @@ const OVERRIDES: Record<ContrastMapping, ((key: string) => Record<string, string
 	option3: option3Overrides,
 };
 
+/** The `--db-adaptive-*` declarations a mapping sets on an element with `data-color=<key>`. */
+export const mappingOverrides = (mapping: ContrastMapping, key: string): Record<string, string> =>
+	Object.fromEntries(
+		Object.entries(OVERRIDES[mapping]?.(key) ?? {}).map(([suffix, value]) => [
+			`--db-adaptive-${suffix}`,
+			value,
+		]),
+	);
+
 export type ContrastSectionId = 'basic' | 'transparent' | 'inverted' | 'vibrant' | 'origin';
 
 type SectionSpec = {
@@ -332,6 +341,56 @@ export const measureContrast = (
 		});
 		const palette = steps.map((color) => (color ? toHex(paint(color, opaqueBase)) : ''));
 		return { palette, sections, checked, failed };
+	} finally {
+		container.remove();
+	}
+};
+
+export type PairState = 'default' | 'hovered' | 'pressed';
+export type PairResult = { state: PairState; ratio: number; bgColor: string; fgColor: string };
+
+/**
+ * Measures one background token (without state suffix, e.g. `bg-vibrant`) with one content token
+ * in its three states, painted over a surface (e.g. `bg-basic-level-1-default`). Used by the
+ * playground of the contrast check.
+ */
+export const measurePair = (
+	doc: Document,
+	colorKey: string,
+	scheme: Scheme,
+	mapping: ContrastMapping,
+	background: string,
+	content: string,
+	surface: string,
+): PairResult[] => {
+	const container = doc.createElement('div');
+	container.dataset.color = colorKey;
+	container.dataset.mode = scheme;
+	container.setAttribute('aria-hidden', 'true');
+	container.style.cssText =
+		'position:absolute;inline-size:0;block-size:0;overflow:hidden;visibility:hidden';
+	for (const [name, value] of Object.entries(mappingOverrides(mapping, colorKey))) {
+		container.style.setProperty(name, value);
+	}
+	const probe = doc.createElement('span');
+	container.append(probe);
+	doc.body.append(container);
+	const read = (token: string): Rgba | undefined => {
+		probe.style.color = `var(--db-adaptive-${token})`;
+		return parseColor(doc.defaultView?.getComputedStyle(probe).color ?? '');
+	};
+	try {
+		const rawSurface = read(surface);
+		const base = rawSurface ? paint(rawSurface, [255, 255, 255, 1]) : ([255, 255, 255, 1] as Rgba);
+		const rawFg = read(content);
+		return STATES.flatMap((state) => {
+			const rawBg = read(`${background}-${state}`);
+			if (!rawBg || !rawFg) return [];
+			const bg = paint(rawBg, base);
+			const fgColor = toHex(paint(rawFg, bg));
+			const bgColor = toHex(bg);
+			return [{ state, ratio: contrast(fgColor, bgColor), bgColor, fgColor }];
+		});
 	} finally {
 		container.remove();
 	}
