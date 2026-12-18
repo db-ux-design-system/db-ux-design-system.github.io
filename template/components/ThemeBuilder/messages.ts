@@ -43,6 +43,9 @@ const en = {
 	addFamilyButton: 'Add Color',
 	cancel: 'Cancel',
 	removeFamily: (name: string) => `Remove ${name}`,
+	editFamily: 'Edit Color',
+	saveFamily: 'Save',
+	editFamilyLabel: (name: string) => `Edit ${name}`,
 	familyNameErrors: {
 		empty: 'Enter a name with at least one letter.',
 		reserved: 'This name is already used by the design system.',
@@ -125,6 +128,14 @@ const en = {
 	reset: 'Reset',
 	copyLink: 'Copy link',
 	linkCopied: 'Link copied to clipboard.',
+	importTheme: 'Import theme',
+	importHint: 'ZIP package or JSON file of the old or new Theme Builder',
+	importDone: (count: number, skipped: string[]) =>
+		`${count} colors imported.${skipped.length > 0 ? ` Not imported: ${skipped.join(', ')}.` : ''}`,
+	importErrors: {
+		unreadable: 'The file could not be read. Choose the ZIP package of a Theme Builder export.',
+		noTheme: 'No Theme Builder theme found in this file.',
+	},
 	getCode: 'Get code',
 	hideCode: 'Hide code',
 	previewTitle: 'Live preview of the generated theme',
@@ -184,6 +195,9 @@ const de: ThemeBuilderMessages = {
 	addFamilyButton: 'Farbe hinzufügen',
 	cancel: 'Abbrechen',
 	removeFamily: (name: string) => `${name} entfernen`,
+	editFamily: 'Farbe bearbeiten',
+	saveFamily: 'Speichern',
+	editFamilyLabel: (name: string) => `${name} bearbeiten`,
 	familyNameErrors: {
 		empty: 'Gib einen Namen mit mindestens einem Buchstaben ein.',
 		reserved: 'Dieser Name wird bereits vom Design System verwendet.',
@@ -266,6 +280,15 @@ const de: ThemeBuilderMessages = {
 	reset: 'Zurücksetzen',
 	copyLink: 'Link kopieren',
 	linkCopied: 'Link in die Zwischenablage kopiert.',
+	importTheme: 'Theme importieren',
+	importHint: 'ZIP-Paket oder JSON-Datei des alten oder neuen Theme Builders',
+	importDone: (count: number, skipped: string[]) =>
+		`${count} Farben importiert.${skipped.length > 0 ? ` Nicht übernommen: ${skipped.join(', ')}.` : ''}`,
+	importErrors: {
+		unreadable:
+			'Die Datei konnte nicht gelesen werden. Wähle das ZIP-Paket eines Theme-Builder-Exports.',
+		noTheme: 'In dieser Datei wurde kein Theme-Builder-Theme gefunden.',
+	},
 	getCode: 'Code anzeigen',
 	hideCode: 'Code ausblenden',
 	previewTitle: 'Live-Vorschau des generierten Themes',

@@ -69,6 +69,18 @@ export const SEMANTIC_DEFAULTS: Record<SemanticKey, FamilyKey> = {
 	critical: 'red',
 };
 
+/**
+ * The family a semantic color falls back to: its default when that family still exists,
+ * otherwise the first remaining one (every family can be removed, so the default may be gone).
+ */
+export const semanticFallback = (
+	key: SemanticKey,
+	families: readonly { key: FamilyKey }[],
+): FamilyKey =>
+	families.some((family) => family.key === SEMANTIC_DEFAULTS[key])
+		? SEMANTIC_DEFAULTS[key]
+		: (families[0]?.key ?? SEMANTIC_DEFAULTS[key]);
+
 type Family = {
 	h: number;
 	s: number;
@@ -919,7 +931,7 @@ Mode: data-mode="${config.mode}" (or leave unset to follow the OS)
 - theme.css          Color and border tokens, registered as @property and set in a cascade layer.
 - theme.legacy.css   The plain color tokens as a :root fallback, for engines that do not honor @property initial values.
 - theme.fonts.css    Font family tokens (@property) plus the typography overrides.
-- theme.tokens.json  The same theme as Style Dictionary (DTCG) tokens, grouped into colors, border and font.
+- theme.tokens.json  The same theme as Style Dictionary (DTCG) tokens, grouped into colors, border and font. It also carries the Theme Builder settings, so the ZIP can be imported into the Theme Builder again.
 
 ## Usage
 
@@ -1023,6 +1035,12 @@ const sdTreeFrom = (entries: [string, string][], fullName: (suffix: string) => s
 };
 
 /**
+ * DTCG `$extensions` key under which `theme.tokens.json` carries the builder config. The
+ * import reads it back, so a downloaded theme can be re-imported without any loss.
+ */
+export const THEME_CONFIG_EXTENSION = 'com.db-ux.theme-builder';
+
+/**
  * Serializes the theme as Amazon Style Dictionary tokens (DTCG: `$type`/`$value`, nested),
  * grouped into `colors`, `border` and `font` – the same structure as the JSON export. Feed
  * the file to a `style-dictionary` build as a source. Semantic colors stay aliases
@@ -1042,6 +1060,7 @@ export const toStyleDictionary = (config: ThemeConfig, tokens: Record<string, st
 			colors,
 			border,
 			font,
+			$extensions: { [THEME_CONFIG_EXTENSION]: { config } },
 		},
 		null,
 		2,
@@ -1110,7 +1129,7 @@ export const sanitizeConfig = (input: unknown): ThemeConfig => {
 				pick(
 					rawSemantic[key],
 					families.map((family) => family.key),
-					SEMANTIC_DEFAULTS[key],
+					semanticFallback(key, families),
 				),
 			]),
 		) as Record<SemanticKey, FamilyKey>,
@@ -1139,11 +1158,10 @@ const sanitizeFamilies = (input: unknown): FamilyConfig[] => {
 	const result: FamilyConfig[] = [];
 	for (const fallback of DEFAULT_FAMILIES) {
 		const candidate = byKey.get(fallback.key);
-		// Built-in families are never deletable, so they are always restored. A default custom
-		// family (Lilac) is only restored when the saved config still contains it – otherwise a
-		// family the user deleted would reappear on reload.
+		// Every family can be removed. A family missing from a saved list stays removed; only
+		// a config without any family list (e.g. an old link) starts from the built-in families.
 		if (!candidate) {
-			if (fallback.builtin) result.push({ ...fallback });
+			if (fallback.builtin && list.length === 0) result.push({ ...fallback });
 			continue;
 		}
 		if (!isHex(candidate.origin)) {

@@ -33,7 +33,7 @@ import {
 	DEFAULT_CONFIG,
 	familyKeyFromName,
 	SEMANTIC_KEYS,
-	SEMANTIC_DEFAULTS,
+	semanticFallback,
 	validateFamilyName,
 	FONTS,
 	ICON_LIBRARIES,
@@ -65,6 +65,7 @@ import {
 } from './preview-runtime.ts';
 import { configFromUrl, shareSearchParams, storePreset } from './preset-store.ts';
 import { createZip } from './zip.ts';
+import { importTheme } from './theme-import.ts';
 import {
 	themeBuilderMessages,
 	type ThemeBuilderLang,
@@ -276,110 +277,118 @@ function IntroDialog({ m, learnHref }: { m: ThemeBuilderMessages; learnHref: str
 	);
 }
 
-/** Opens a modal dialog to add a custom family with a name and an origin color. */
-function AddFamilyDialog({
+/**
+ * Modal dialog to add a custom family or, with `editing`, to change its name and origin.
+ * Each family keeps its own color field in the list; the pen button there opens this dialog.
+ */
+function FamilyDialog({
+	open,
+	editing,
 	families,
 	m,
-	onAdd,
+	onSubmit,
+	onClose,
 }: {
+	open: boolean;
+	/** The family that is edited; without it the dialog adds a new one. */
+	editing?: FamilyConfig;
 	families: FamilyConfig[];
 	m: ThemeBuilderMessages;
-	onAdd: (name: string, origin: string) => void;
+	onSubmit: (name: string, origin: string) => void;
+	onClose: () => void;
 }) {
-	const [open, setOpen] = useState(false);
-	const [name, setName] = useState('');
-	const [origin, setOrigin] = useState('#2a9d8f');
+	const initialName = editing ? familyLabel(editing, m) : '';
+	const initialOrigin = editing?.origin ?? '#2a9d8f';
+	const [name, setName] = useState(initialName);
+	const [origin, setOrigin] = useState(initialOrigin);
 	const [touched, setTouched] = useState(false);
-	const error = validateFamilyName(name, families);
+
+	// Every time the dialog opens it starts from the family (or empty for a new one)
+	useEffect(() => {
+		if (!open) return;
+		setName(initialName);
+		setOrigin(initialOrigin);
+		setTouched(false);
+	}, [open, initialName, initialOrigin]);
+
+	// The family itself is excluded, so keeping or only re-casing its name is valid
+	const error = validateFamilyName(
+		name,
+		families.filter((family) => family.key !== editing?.key),
+	);
 	const originValid = isHex(origin);
 	const showError = touched && error !== undefined;
 
-	const close = () => {
-		setOpen(false);
-		setName('');
-		setTouched(false);
-	};
-
 	return (
-		<>
-			<DBButton
-				wrap={false}
-				variant="filled"
-				icon="plus"
-				width="full"
-				type="button"
-				onClick={() => setOpen(true)}
-			>
-				{m.addFamilyButton}
-			</DBButton>
-			<DBDialog
-				open={open}
-				onClose={close}
-				containerSize="small"
-				header={<DBDialogHeader closeButtonText={m.cancel} text={m.addFamily} />}
-				footer={
-					<DBDialogFooter>
-						<DBButton wrap={false} variant="ghost" type="button" onClick={close}>
-							{m.cancel}
-						</DBButton>
-						<DBButton
-							wrap={false}
-							variant="brand"
-							type="button"
-							disabled={error !== undefined || !originValid}
-							onClick={() => {
-								onAdd(name, origin.toLowerCase());
-								close();
-							}}
-						>
-							{m.addFamilyButton}
-						</DBButton>
-					</DBDialogFooter>
-				}
-			>
-				<DBStack gap="small">
-					<DBInput
-						id="tb-new-family-name"
-						label={m.familyName}
-						value={name}
-						maxLength={40}
-						validation={showError ? 'invalid' : 'no-validation'}
-						invalidMessage={error ? m.familyNameErrors[error] : undefined}
-						showMessage={false}
-						onChange={(event) => {
-							setName(event.target.value);
-							setTouched(true);
+		<DBDialog
+			open={open}
+			onClose={onClose}
+			containerSize="small"
+			header={
+				<DBDialogHeader closeButtonText={m.cancel} text={editing ? m.editFamily : m.addFamily} />
+			}
+			footer={
+				<DBDialogFooter>
+					<DBButton wrap={false} variant="ghost" type="button" onClick={onClose}>
+						{m.cancel}
+					</DBButton>
+					<DBButton
+						wrap={false}
+						variant="brand"
+						type="button"
+						disabled={error !== undefined || !originValid}
+						onClick={() => {
+							onSubmit(name.trim(), origin.toLowerCase());
+							onClose();
 						}}
+					>
+						{editing ? m.saveFamily : m.addFamilyButton}
+					</DBButton>
+				</DBDialogFooter>
+			}
+		>
+			<DBStack gap="small">
+				<DBInput
+					id="tb-family-name"
+					label={m.familyName}
+					value={name}
+					maxLength={40}
+					validation={showError ? 'invalid' : 'no-validation'}
+					invalidMessage={error ? m.familyNameErrors[error] : undefined}
+					showMessage={false}
+					onChange={(event) => {
+						setName(event.target.value);
+						setTouched(true);
+					}}
+					type="text"
+				/>
+				{showError ? (
+					<DBInfotext size="small" semantic="critical">
+						{m.familyNameErrors[error]}
+					</DBInfotext>
+				) : null}
+				<div className="tb-color-row">
+					<DBInput
+						id="tb-family-hex"
+						label={m.hexLabel(m.familyOrigin)}
+						value={origin}
+						maxLength={7}
+						validation={originValid ? 'no-validation' : 'invalid'}
+						invalidMessage={m.hexInvalid}
+						showMessage={false}
+						onChange={(event) => setOrigin(event.target.value.trim())}
 						type="text"
 					/>
-					{showError ? (
-						<DBInfotext size="small" semantic="critical">
-							{m.familyNameErrors[error]}
-						</DBInfotext>
-					) : null}
-					<div className="tb-color-row">
-						<DBInput
-							id="tb-new-family-hex"
-							label={m.hexLabel(m.familyOrigin)}
-							value={origin}
-							maxLength={7}
-							validation={originValid ? 'no-validation' : 'invalid'}
-							invalidMessage={m.hexInvalid}
-							showMessage={false}
-							onChange={(event) => setOrigin(event.target.value.trim())}
-							type="text"
-						/>
-						<input
-							type="color"
-							className="tb-color-swatch"
-							value={originValid ? origin : '#000000'}
-							aria-label={m.colorPicker(m.familyOrigin)}
-							onChange={(event) => setOrigin(event.target.value.toLowerCase())}
-						/>
-					</div>
-				</DBStack>
-			</DBDialog>
-		</>
+					<input
+						type="color"
+						className="tb-color-swatch"
+						value={originValid ? origin : '#000000'}
+						aria-label={m.colorPicker(m.familyOrigin)}
+						onChange={(event) => setOrigin(event.target.value.toLowerCase())}
+					/>
+				</div>
+			</DBStack>
+		</DBDialog>
 	);
 }
 
@@ -399,7 +408,7 @@ function HexField({
 	pickerLabel: string;
 	invalidMessage: string;
 	onChange: (value: string) => void;
-	/** Optional control placed at the end of the input row, e.g. a remove button. */
+	/** Optional controls inside the input at its end, shown on hover, e.g. edit and remove. */
 	trailing?: ReactNode;
 }) {
 	const [draft, setDraft] = useState(value);
@@ -408,7 +417,7 @@ function HexField({
 	return (
 		<>
 			{/* The swatch sits inside the input, in front of the hex value */}
-			<div className="tb-color-row">
+			<div className={trailing ? 'tb-color-row tb-color-row-actions' : 'tb-color-row'}>
 				<DBInput
 					id={id}
 					label={label}
@@ -431,7 +440,7 @@ function HexField({
 					aria-label={pickerLabel}
 					onChange={(event) => onChange(event.target.value.toLowerCase())}
 				/>
-				{trailing}
+				{trailing ? <div className="tb-color-actions">{trailing}</div> : null}
 			</div>
 			{invalid ? (
 				<DBInfotext size="small" semantic="critical">
@@ -454,6 +463,7 @@ function ColorField({
 	onDarkOriginChange,
 	onRemove,
 	removeLabel,
+	onEdit,
 }: {
 	id: string;
 	name: string;
@@ -465,15 +475,26 @@ function ColorField({
 	allowDarkOrigin?: boolean;
 	onOriginChange: (value: string) => void;
 	onDarkOriginChange?: (value: string | undefined) => void;
-	/** Custom families can be removed; the icon button sits next to the color input. */
+	/** Families can be removed; the icon button sits inside the color input. */
 	onRemove?: () => void;
 	removeLabel?: string;
+	/** Families can be edited; the pen button (or a double click on the label) opens the dialog. */
+	onEdit?: () => void;
 }) {
 	const contrastOk = mode.contrastOnOrigin >= 4.5;
 	const hasDark = color.originDark != null;
 
 	return (
-		<div className="tb-color-field">
+		<div
+			className="tb-color-field"
+			onDoubleClick={
+				onEdit
+					? (event) => {
+							if ((event.target as HTMLElement).closest('label')) onEdit();
+						}
+					: undefined
+			}
+		>
 			<HexField
 				id={`tb-${id}-hex`}
 				label={allowDarkOrigin ? m.originLight(name) : m.hexLabel(name)}
@@ -482,20 +503,36 @@ function ColorField({
 				invalidMessage={m.hexInvalid}
 				onChange={onOriginChange}
 				trailing={
-					onRemove ? (
-						<DBButton
-							className="tb-color-remove"
-							variant="ghost"
-							size="medium"
-							icon="cross"
-							noText
-							type="button"
-							onClick={onRemove}
-						>
-							{removeLabel}
-							<DBTooltip placement="left">{removeLabel}</DBTooltip>
-						</DBButton>
-					) : undefined
+					<>
+						{onEdit ? (
+							<DBButton
+								className="tb-color-edit"
+								variant="ghost"
+								size="small"
+								icon="pen"
+								noText
+								type="button"
+								onClick={onEdit}
+							>
+								{m.editFamilyLabel(name)}
+								<DBTooltip placement="top">{m.editFamilyLabel(name)}</DBTooltip>
+							</DBButton>
+						) : null}
+						{onRemove ? (
+							<DBButton
+								className="tb-color-remove"
+								variant="ghost"
+								size="small"
+								icon="cross"
+								noText
+								type="button"
+								onClick={onRemove}
+							>
+								{removeLabel}
+								<DBTooltip placement="top">{removeLabel}</DBTooltip>
+							</DBButton>
+						) : null}
+					</>
 				}
 			/>
 			{allowDarkOrigin ? (
@@ -564,6 +601,9 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 		onToggle: (open: boolean) => setOpenSection(open ? section : null),
 	});
 	const [status, setStatus] = useState('');
+	// `{}` adds a family, `{ key }` edits that one, `null` keeps the dialog closed
+	const [familyDialog, setFamilyDialog] = useState<{ key?: FamilyKey } | null>(null);
+	const importInputRef = useRef<HTMLInputElement>(null);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 	const rootRef = useRef<HTMLDivElement>(null);
 
@@ -680,6 +720,17 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 		});
 	}, []);
 
+	// Imports a theme package of the old or the new Theme Builder (ZIP or its JSON file)
+	const importFile = async (file: File) => {
+		const outcome = await importTheme(file, config);
+		if (!outcome.ok) {
+			setStatus(m.importErrors[outcome.error]);
+			return;
+		}
+		setConfig(outcome.config);
+		setStatus(m.importDone(outcome.imported, outcome.skipped));
+	};
+
 	const copyText = async (text: string, message: string) => {
 		try {
 			await navigator.clipboard.writeText(text);
@@ -778,17 +829,64 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 		}));
 	};
 
+	// The key is derived from the name (and is the CSS prefix), so a rename changes the key
+	// and every semantic color that points at the family has to follow.
+	const renameFamily = (key: FamilyKey, name: string) => {
+		setConfig((previous) => {
+			const others = previous.families.filter((family) => family.key !== key);
+			if (validateFamilyName(name, others) !== undefined) return previous;
+			const nextKey = familyKeyFromName(name);
+			return {
+				...previous,
+				preset: 'custom',
+				families: previous.families.map((family) =>
+					family.key === key
+						? {
+								...family,
+								key: nextKey,
+								name: name.trim(),
+								// A renamed built-in family is a custom one now and needs its own token set
+								builtin: nextKey === key ? family.builtin : false,
+							}
+						: family,
+				),
+				semantic: Object.fromEntries(
+					SEMANTIC_KEYS.map((semanticKey) => [
+						semanticKey,
+						previous.semantic[semanticKey] === key ? nextKey : previous.semantic[semanticKey],
+					]),
+				) as Record<SemanticKey, FamilyKey>,
+			};
+		});
+	};
+
+	const editingFamily = config.families.find((family) => family.key === familyDialog?.key);
+
+	// Saves the dialog: adds a family, or applies the changed origin and name to the edited one
+	const submitFamily = (name: string, origin: string) => {
+		if (!editingFamily) {
+			addFamily(name, origin);
+			return;
+		}
+		if (origin !== editingFamily.origin) updateFamily(editingFamily.key, { origin });
+		if (name !== familyLabel(editingFamily, m)) renameFamily(editingFamily.key, name);
+	};
+
 	const removeFamily = (key: FamilyKey) => {
 		setConfig((previous) => ({
 			...previous,
 			preset: 'custom',
 			families: previous.families.filter((family) => family.key !== key),
-			// Semantic colors that used the removed family fall back to their default
+			// Semantic colors that used the removed family fall back to their default family,
+			// or to the first remaining one when the default is gone as well
 			semantic: Object.fromEntries(
 				SEMANTIC_KEYS.map((semanticKey) => [
 					semanticKey,
 					previous.semantic[semanticKey] === key
-						? SEMANTIC_DEFAULTS[semanticKey]
+						? semanticFallback(
+								semanticKey,
+								previous.families.filter((family) => family.key !== key),
+							)
 						: previous.semantic[semanticKey],
 				]),
 			) as ThemeConfig['semantic'],
@@ -903,14 +1001,32 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 													m={m}
 													lang={lang}
 													onOriginChange={(origin) => updateFamily(family.key, { origin })}
-													onRemove={family.builtin ? undefined : () => removeFamily(family.key)}
-													removeLabel={
-														family.builtin ? undefined : m.removeFamily(familyLabel(family, m))
+													onEdit={() => setFamilyDialog({ key: family.key })}
+													onRemove={
+														config.families.length > 1 ? () => removeFamily(family.key) : undefined
 													}
+													removeLabel={m.removeFamily(familyLabel(family, m))}
 												/>
 											</div>
 										))}
-										<AddFamilyDialog families={config.families} m={m} onAdd={addFamily} />
+										<DBButton
+											wrap={false}
+											variant="filled"
+											icon="plus"
+											width="full"
+											type="button"
+											onClick={() => setFamilyDialog({})}
+										>
+											{m.addFamilyButton}
+										</DBButton>
+										<FamilyDialog
+											open={familyDialog !== null}
+											editing={editingFamily}
+											families={config.families}
+											m={m}
+											onSubmit={submitFamily}
+											onClose={() => setFamilyDialog(null)}
+										/>
 									</DBStack>
 								</DBAccordionItem>
 								<DBAccordionItem headline={m.shapeAndType} {...sectionProps('shape')}>
@@ -975,6 +1091,30 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 									{m.reset}
 								</DBButton>
 							</DBStack>
+							<input
+								ref={importInputRef}
+								type="file"
+								accept=".zip,.json,application/zip,application/json"
+								hidden
+								tabIndex={-1}
+								onChange={(event) => {
+									const file = event.target.files?.[0];
+									// Reset, so choosing the same file again triggers a new import
+									event.target.value = '';
+									if (file) void importFile(file);
+								}}
+							/>
+							<DBButton
+								wrap={false}
+								variant="filled"
+								icon="upload"
+								width="full"
+								onClick={() => importInputRef.current?.click()}
+								type="button"
+							>
+								{m.importTheme}
+								<DBTooltip>{m.importHint}</DBTooltip>
+							</DBButton>
 							<DBButton
 								wrap={false}
 								variant="filled"

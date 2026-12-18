@@ -154,11 +154,6 @@
 	}
 }
 
-/* Remove button for a custom color: icon only, next to the input, does not shrink */
-.tb-color-remove {
-	flex: 0 0 auto;
-}
-
 .tb-color-swatch {
 	position: absolute;
 	inset-inline-start: var(--tb-swatch-inset);
@@ -345,6 +340,33 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--db-spacing-fixed-xs);
+}
+
+/* Edit and remove buttons sit inside the input at its end and show on hover and focus */
+.tb-color-row-actions .db-input input {
+	padding-inline-end: calc(2 * var(--db-sizing-md) + var(--db-spacing-fixed-xs));
+}
+
+.tb-color-actions {
+	position: absolute;
+	inset-inline-end: var(--db-spacing-fixed-xs);
+
+	/* As high as the input, which sits at the bottom of the row, so the buttons are centered */
+	inset-block-end: 0;
+	block-size: var(--db-sizing-md);
+	display: flex;
+	align-items: center;
+}
+
+@media (hover: hover) {
+	.tb-color-actions {
+		opacity: 0;
+	}
+
+	.tb-color-row:hover .tb-color-actions,
+	.tb-color-row:focus-within .tb-color-actions {
+		opacity: 1;
+	}
 }
 
 /* Accordion in the panel: the divider sits directly between the items, without extra gap */
