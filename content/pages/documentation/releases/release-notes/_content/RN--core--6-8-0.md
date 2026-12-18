@@ -19,6 +19,11 @@ date: 'tbd'
   - Drawer: Resizer with a spacing token
   - Checkbox: Infotext
 - Input, Select, Switch, Textarea: The components have been republished without visible changes.
+- Core Foundation: The transparent colors in the Mode collection (`transparent-full`, `transparent-semi`) now reference palette step 6 (Light Mode) or 9 (Dark Mode) with an opacity value.
+
+#### Deprecated
+
+- Core Foundation: The variables `colors/db-*/transparent-*` in the Theme collection are no longer used and are marked as `❌ transparent-* (deprecated)`. They will be removed in the next major release.
 
 #### Fixed
 

@@ -19,6 +19,11 @@ date: 'tbd'
   - Drawer: Resizer mit Spacing-Token
   - Checkbox: Infotext
 - Input, Select, Switch, Textarea: Die Komponenten wurden ohne sichtbare Änderungen neu veröffentlicht.
+- Core Foundation: Die transparenten Farben in der Collection Mode (`transparent-full`, `transparent-semi`) verweisen jetzt auf die Palettenstufe 6 (Light Mode) bzw. 9 (Dark Mode) mit einem Opacity-Wert.
+
+#### Deprecated
+
+- Core Foundation: Die Variablen `colors/db-*/transparent-*` in der Collection Theme werden nicht mehr verwendet und sind als `❌ transparent-* (deprecated)` gekennzeichnet. Sie werden im nächsten Major-Release entfernt.
 
 #### Behoben
 
