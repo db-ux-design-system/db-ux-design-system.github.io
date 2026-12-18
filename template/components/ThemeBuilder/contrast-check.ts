@@ -28,8 +28,11 @@ type Row = { token: string };
  * Mapping variant of the check. `current` is what the components render today. `revised` is
  * the proposal "option 2": hovered and pressed share one step, which is clearly visible but
  * never as dark as today's pressed step, so all text and icon tokens keep their contrast.
+ * `option3` builds on option 2: in Light Mode emphasis-80 and -70 are one step stronger, so
+ * the transparent fills can use a clearer hover.
  */
-export type ContrastMapping = 'current' | 'revised';
+export const CONTRAST_MAPPINGS = ['current', 'revised', 'option3'] as const;
+export type ContrastMapping = (typeof CONTRAST_MAPPINGS)[number];
 
 /** Palette steps of the shared hovered/pressed state per basic level, light and dark. */
 export const REVISED_LEVEL_STEPS: Record<1 | 2 | 3, { light: number; dark: number }> = {
@@ -40,12 +43,22 @@ export const REVISED_LEVEL_STEPS: Record<1 | 2 | 3, { light: number; dark: numbe
 /** Shared opacity of hovered/pressed transparent fills (light: step 6, dark: step 9). */
 export const REVISED_TRANSPARENT_ALPHA = { light: 0.16, dark: 0.24 };
 
+/** Option 3: foreground steps (light changed, dark as today) and the transparent opacity. */
+export const OPTION3_EMPHASIS = {
+	80: { light: 5, dark: 9 },
+	70: { light: 6, dark: 8 },
+} as const;
+export const OPTION3_TRANSPARENT_ALPHA = { light: 0.24, dark: 0.24 };
+
 /**
  * The overrides of option 2, as `--db-adaptive-*` declarations on the measured element. Basic
  * levels and transparent fills get their shared step; inverted, vibrant and origin use their
  * hovered value for pressed as well.
  */
-export const revisedOverrides = (key: string): Record<string, string> => {
+export const revisedOverrides = (
+	key: string,
+	alpha: { light: number; dark: number } = REVISED_TRANSPARENT_ALPHA,
+): Record<string, string> => {
 	const ld = (light: string, dark: string) => `light-dark(${light}, ${dark})`;
 	const step = (n: number) => `var(--db-${key}-${n})`;
 	const overrides: Record<string, string> = {};
@@ -60,8 +73,8 @@ export const revisedOverrides = (key: string): Record<string, string> => {
 	for (const kind of ['semi', 'full']) {
 		for (const state of ['hovered', 'pressed']) {
 			overrides[`bg-basic-transparent-${kind}-${state}`] = ld(
-				mix(6, REVISED_TRANSPARENT_ALPHA.light),
-				mix(9, REVISED_TRANSPARENT_ALPHA.dark),
+				mix(6, alpha.light),
+				mix(9, alpha.dark),
 			);
 		}
 	}
@@ -75,6 +88,22 @@ export const revisedOverrides = (key: string): Record<string, string> => {
 		overrides[`${base}-pressed`] = `var(--db-${key}-${base}-hovered)`;
 	}
 	return overrides;
+};
+
+/** Option 3: option 2 with stronger emphasis-80/-70 in Light Mode and 24 % transparent fills. */
+export const option3Overrides = (key: string): Record<string, string> => {
+	const overrides = revisedOverrides(key, OPTION3_TRANSPARENT_ALPHA);
+	for (const [emphasis, { light, dark }] of Object.entries(OPTION3_EMPHASIS)) {
+		overrides[`on-bg-basic-emphasis-${emphasis}-default`] =
+			`light-dark(var(--db-${key}-${light}), var(--db-${key}-${dark}))`;
+	}
+	return overrides;
+};
+
+const OVERRIDES: Record<ContrastMapping, ((key: string) => Record<string, string>) | undefined> = {
+	current: undefined,
+	revised: (key) => revisedOverrides(key),
+	option3: option3Overrides,
 };
 
 export type ContrastSectionId = 'basic' | 'transparent' | 'inverted' | 'vibrant' | 'origin';
@@ -227,8 +256,9 @@ export const measureContrast = (
 	container.style.cssText =
 		'position:absolute;inline-size:0;block-size:0;overflow:hidden;visibility:hidden';
 	// Inline declarations win over the data-color rule, so option 2 only affects this element
-	if (mapping === 'revised') {
-		for (const [suffix, value] of Object.entries(revisedOverrides(colorKey))) {
+	const overrides = OVERRIDES[mapping];
+	if (overrides) {
+		for (const [suffix, value] of Object.entries(overrides(colorKey))) {
 			container.style.setProperty(`--db-adaptive-${suffix}`, value);
 		}
 	}
