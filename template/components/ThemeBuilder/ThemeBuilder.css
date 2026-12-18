@@ -568,6 +568,16 @@
 	--tb-action-count: 3;
 }
 
+/*
+ * Read-only: the design system gives read-only inputs a transparent background. In addition the
+ * field shows no caret, no text cursor and a muted value, so it does not look editable.
+ */
+.tb-legacy-row .db-input input:read-only {
+	cursor: default;
+	caret-color: transparent;
+	color: var(--db-adaptive-on-bg-basic-emphasis-80-default);
+}
+
 /* The swatch only shows the color; it is not a picker like on the other fields */
 .tb-legacy-swatch {
 	cursor: default;
