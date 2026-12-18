@@ -7,6 +7,7 @@
  */
 import {
 	buildTheme,
+	colorRulesCss,
 	componentCss,
 	DEFAULT_CONFIG,
 	iconCss,
@@ -53,9 +54,11 @@ const applyConfig = (config: ThemeConfig, view: PreviewView, doc: Document): voi
 	const icons =
 		config.icons === 'lucide' ? `\n${iconCss(config)}\n${WHITE_LABEL_ICON_FALLBACK}` : '';
 	const components = componentCss(config);
+	// Custom colors need their data-color rules, like the export (see colorRulesCss)
+	const colorRules = colorRulesCss(config);
 	// In the preview the body font scope is the scroll container, not <body>
 	const typography = typographyCss(config, '.tb-preview-main');
-	style.textContent = `:root {\n${tokensToDeclarations(tokens)}\n}${typography ? `\n${typography}` : ''}${components ? `\n${components}` : ''}${icons}`;
+	style.textContent = `:root {\n${tokensToDeclarations(tokens)}\n}${typography ? `\n${typography}` : ''}${colorRules ? `\n${colorRules}` : ''}${components ? `\n${components}` : ''}${icons}`;
 	doc.documentElement.dataset.view = view;
 	doc.body.dataset.density = config.density;
 	doc.body.dataset.mode = config.mode;

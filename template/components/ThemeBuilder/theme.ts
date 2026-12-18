@@ -579,6 +579,53 @@ export const defaultFamilyFor = (
 		: (families[0]?.key ?? SEMANTIC_DEFAULTS[key]);
 
 /**
+ * The design system up to now still has a Light Green family (`data-color="light-green"`), the
+ * builder reduces the greens to one. So Light Green is exported as an alias of Green: products on
+ * the current system that still use it follow the theme instead of keeping the DB value.
+ */
+export const LEGACY_GREEN_KEY = 'light-green';
+const legacyGreenTarget = (config: ThemeConfig): FamilyKey | undefined =>
+	config.families.some((family) => family.key === 'green') ? 'green' : undefined;
+
+/**
+ * The adaptive tokens a color sets on an element. `@db-ux/core-components` maps these from
+ * `--db-<color>-<suffix>` to `--db-adaptive-<suffix>` only for the colors it knows
+ * (`.db-color-red`, `[data-color=red]`). Colors the DB theme does not ship need the same rule.
+ */
+const adaptiveSuffixes = (): string[] => {
+	const suffixes = [
+		...ORIGIN_AGGREGATORS.map(([suffix]) => suffix),
+		...ADAPTIVE_COLOR_TOKENS.map(([suffix]) => suffix),
+	];
+	return suffixes.flatMap((suffix) =>
+		suffix.endsWith('-hovered')
+			? [suffix, `${suffix.slice(0, -'hovered'.length)}pressed`]
+			: [suffix],
+	);
+};
+
+/** Color keys the design system has no `data-color` rule for: custom families and semantics. */
+const keysWithoutColorRule = (config: ThemeConfig): string[] => [
+	...config.families.filter((family) => !family.builtin).map(({ key }) => key),
+	...config.customSemantics.map(({ key }) => key),
+];
+
+/**
+ * `.db-color-<key>` / `[data-color=<key>]` rules for the colors the design system does not know,
+ * the same mapping `@db-ux/core-components` ships for its own colors. Without them a custom
+ * color could not be applied to a component or container.
+ */
+export const colorRulesCss = (config: ThemeConfig): string =>
+	keysWithoutColorRule(config)
+		.map((key) => {
+			const declarations = adaptiveSuffixes()
+				.map((suffix) => `\t--db-adaptive-${suffix}: var(--db-${key}-${suffix});`)
+				.join('\n');
+			return `.db-color-${key},\n[data-color="${key}"] {\n${declarations}\n\tcolor: var(--db-adaptive-on-bg-basic-emphasis-100-default);\n\tbackground-color: var(--db-adaptive-bg-basic-level-1-default);\n}`;
+		})
+		.join('\n\n');
+
+/**
  * The builder has no pressed state of its own; hovered is the only interaction state. The
  * components of `@db-ux/core-components` still read `-pressed` tokens, though, and the DB theme
  * would otherwise keep its own values for them (e.g. the DB red #bd000f for a pressed Primary).
@@ -647,6 +694,13 @@ export const buildTheme = (config: ThemeConfig): ThemeResult => {
 			tokens[`--db-${key}-${suffix}`] = `var(--db-${target}-${suffix})`;
 		}
 		emitAdaptiveTokens(tokens, key);
+	}
+
+	const legacyGreen = legacyGreenTarget(config);
+	if (legacyGreen) {
+		for (const suffix of BASE_TOKEN_SUFFIXES) {
+			tokens[`--db-${LEGACY_GREEN_KEY}-${suffix}`] = `var(--db-${legacyGreen}-${suffix})`;
+		}
 	}
 
 	RADIUS_SIZES.forEach((size, index) => {
@@ -770,6 +824,7 @@ export const colorKeysOf = (config: ThemeConfig): string[] => [
 	...config.families.map(({ key }) => key),
 	...SEMANTIC_KEYS,
 	...config.customSemantics.map(({ key }) => key),
+	...(legacyGreenTarget(config) ? [LEGACY_GREEN_KEY] : []),
 ];
 
 /** The color key a `<key>-<suffix>` name belongs to; the longest matching key wins. */
@@ -808,6 +863,8 @@ const colorLabel = (config: ThemeConfig, key: string): string => {
 	}
 	const custom = config.customSemantics.find((semantic) => semantic.key === key);
 	if (custom) return `${custom.name} → ${custom.family}`;
+	if (key === LEGACY_GREEN_KEY)
+		return `light green → ${legacyGreenTarget(config)} (current system)`;
 	const family = config.families.find((f) => f.key === key);
 	return family ? family.name : key;
 };
@@ -903,7 +960,7 @@ export const toThemeCss = (config: ThemeConfig, tokens: Record<string, string>):
 \t:root {
 ${rootEntries}
 \t}
-${componentCss(config) ? `\n\t/* Component adjustments for rounded corners */\n${indentBlock(componentCss(config))}\n` : ''}${config.icons === 'lucide' ? `\n\t/* Icons: Lucide (white label icon fonts of @db-ux/core-foundations) */\n${indentBlock(iconCss(config))}\n` : ''}}`;
+${colorRulesCss(config) ? `\n\t/* Custom colors: data-color / db-color-* rules, as the design system ships for its own colors */\n${indentBlock(colorRulesCss(config))}\n` : ''}${componentCss(config) ? `\n\t/* Component adjustments for rounded corners */\n${indentBlock(componentCss(config))}\n` : ''}${config.icons === 'lucide' ? `\n\t/* Icons: Lucide (white label icon fonts of @db-ux/core-foundations) */\n${indentBlock(iconCss(config))}\n` : ''}}`;
 
 	return `${header}\n${properties.join('\n')}\n\n${layerBlock}\n`;
 };
