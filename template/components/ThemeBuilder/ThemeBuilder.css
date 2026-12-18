@@ -453,6 +453,12 @@
 			var(--db-adaptive-on-bg-basic-emphasis-60-default);
 	}
 
+	/* No zebra rows: a grey row next to a swatch changes how its color is perceived.
+	   :nth-child(n) matches every row and outweighs the site's table tbody tr:nth-child(2n). */
+	& tbody tr:nth-child(n) {
+		background-color: transparent;
+	}
+
 	& td[data-informative] .tb-contrast-value {
 		color: var(--db-adaptive-on-bg-basic-emphasis-80-default);
 	}
