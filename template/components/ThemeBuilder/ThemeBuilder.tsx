@@ -252,6 +252,23 @@ function SemanticField({
 /** localStorage key that hides the intro dialog once the user opted out. */
 const INTRO_DISMISSED_KEY = 'db-ux-theme-builder:intro-dismissed';
 
+/**
+ * Dev Mode shows the tools for working on the design system itself (contrast check, mapping
+ * options). It is toggled with Shift + ⌘ + D (macOS) or Shift + Ctrl + D and kept per device.
+ */
+const DEV_MODE_KEY = 'db-ux-theme-builder:dev-mode';
+
+const readDevMode = (): boolean => {
+	try {
+		return window.localStorage.getItem(DEV_MODE_KEY) === 'true';
+	} catch {
+		return false;
+	}
+};
+
+const isDevModeShortcut = (event: KeyboardEvent): boolean =>
+	event.shiftKey && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'd';
+
 /** Reads the opt-out. Storage can be blocked (private mode), so a failed read shows the intro. */
 const isIntroDismissed = (): boolean => {
 	try {
@@ -1359,6 +1376,15 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	const [view, setView] = useState<PreviewView>(getInitialView);
 	const [codeOpen, setCodeOpen] = useState(false);
 	const [contrastOpen, setContrastOpen] = useState(false);
+	// Read on the client only, so the server render and the first client render match
+	const [devMode, setDevMode] = useState(false);
+	const devModeRef = useRef(false);
+	useEffect(() => {
+		devModeRef.current = readDevMode();
+		setDevMode(devModeRef.current);
+	}, []);
+	// The preview frame has loaded, so the shortcut can also be listened for inside it
+	const [frameReady, setFrameReady] = useState(false);
 	const [codeFile, setCodeFile] = useState<CodeFileKey>('theme.css');
 	const isCompact = useMediaQuery(COMPACT_QUERY);
 	const [settingsOpen, setSettingsOpen] = useState(false);
@@ -1465,6 +1491,31 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 		return () => window.clearTimeout(timeout);
 	}, [status]);
 
+	// Shift + ⌘/Ctrl + D toggles Dev Mode, also while the focus is inside the preview frame
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (!isDevModeShortcut(event)) return;
+			event.preventDefault();
+			const next = !devModeRef.current;
+			devModeRef.current = next;
+			setDevMode(next);
+			try {
+				window.localStorage.setItem(DEV_MODE_KEY, String(next));
+			} catch {
+				// Storage can be unavailable; Dev Mode then lasts for this page view only
+			}
+			setStatus(next ? m.devModeOn : m.devModeOff);
+			if (!next) setContrastOpen(false);
+		};
+		const frameWindow = iframeRef.current?.contentWindow;
+		window.addEventListener('keydown', onKeyDown);
+		frameWindow?.addEventListener('keydown', onKeyDown);
+		return () => {
+			window.removeEventListener('keydown', onKeyDown);
+			frameWindow?.removeEventListener('keydown', onKeyDown);
+		};
+	}, [m, frameReady]);
+
 	const update = useCallback((patch: Partial<ThemeConfig>, keepPreset = false) => {
 		setConfig((previous) => ({
 			...previous,
@@ -1533,6 +1584,7 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	const handleFrameLoad = useCallback(() => {
 		const frameWindow = iframeRef.current?.contentWindow;
 		if (!frameWindow) return;
+		setFrameReady(true);
 		const message: PreviewMessage = { type: PREVIEW_MESSAGE_TYPE, config, view };
 		frameWindow.postMessage(message, window.location.origin);
 	}, [config, view]);
@@ -2037,22 +2089,24 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 							</DBTabs>
 						)}
 						<div className="tb-stage-actions">
-							<DBButton
-								wrap={false}
-								variant="ghost"
-								icon="eye"
-								noText={true}
-								type="button"
-								aria-haspopup="dialog"
-								aria-controls="tb-contrast-panel"
-								onClick={() => {
-									setSettingsOpen(false);
-									setContrastOpen(true);
-								}}
-							>
-								{m.contrastCheck}
-								<DBTooltip>{m.contrastCheck}</DBTooltip>
-							</DBButton>
+							{devMode ? (
+								<DBButton
+									wrap={false}
+									variant="ghost"
+									icon="eye"
+									noText={true}
+									type="button"
+									aria-haspopup="dialog"
+									aria-controls="tb-contrast-panel"
+									onClick={() => {
+										setSettingsOpen(false);
+										setContrastOpen(true);
+									}}
+								>
+									{m.contrastCheck}
+									<DBTooltip>{m.contrastCheck}</DBTooltip>
+								</DBButton>
+							) : null}
 							<DBButton
 								wrap={false}
 								variant="ghost"
@@ -2091,16 +2145,18 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 				</div>
 			</div>
 
-			<ContrastDialog
-				open={contrastOpen}
-				onClose={() => setContrastOpen(false)}
-				colors={contrastColors}
-				mode={config.mode}
-				getDocument={getPreviewDocument}
-				revision={contrastRevision}
-				m={m}
-				lang={lang}
-			/>
+			{devMode ? (
+				<ContrastDialog
+					open={contrastOpen}
+					onClose={() => setContrastOpen(false)}
+					colors={contrastColors}
+					mode={config.mode}
+					getDocument={getPreviewDocument}
+					revision={contrastRevision}
+					m={m}
+					lang={lang}
+				/>
+			) : null}
 
 			<DBDialog
 				id="tb-code-panel"
