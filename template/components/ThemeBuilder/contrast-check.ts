@@ -40,6 +40,9 @@ export const REVISED_LEVEL_STEPS: Record<1 | 2 | 3, { light: number; dark: numbe
 	2: { light: 11, dark: 4 },
 	3: { light: 11, dark: 0 },
 };
+/** Shared hovered/pressed step of `bg-vibrant` (light and dark), next to the default step 9. */
+export const REVISED_VIBRANT_STEP = 10;
+
 /** Shared opacity of hovered/pressed transparent fills (light: step 6, dark: step 9). */
 export const REVISED_TRANSPARENT_ALPHA = { light: 0.16, dark: 0.24 };
 
@@ -52,7 +55,7 @@ export const OPTION3_TRANSPARENT_ALPHA = { light: 0.24, dark: 0.24 };
 
 /**
  * The overrides of option 2, as `--db-adaptive-*` declarations on the measured element. Basic
- * levels and transparent fills get their shared step; inverted, vibrant and origin use their
+ * levels, transparent fills and vibrant get their shared step; inverted and origin use their
  * hovered value for pressed as well.
  */
 export const revisedOverrides = (
@@ -78,11 +81,14 @@ export const revisedOverrides = (
 			);
 		}
 	}
+	// Vibrant: today hovered jumps from step 9 to 12; a shared step 10 keeps it closer
+	for (const state of ['hovered', 'pressed']) {
+		overrides[`bg-vibrant-${state}`] = ld(step(REVISED_VIBRANT_STEP), step(REVISED_VIBRANT_STEP));
+	}
 	for (const base of [
 		'bg-inverted-contrast-max',
 		'bg-inverted-contrast-high',
 		'bg-inverted-contrast-low',
-		'bg-vibrant',
 		'origin',
 	]) {
 		overrides[`${base}-pressed`] = `var(--db-${key}-${base}-hovered)`;

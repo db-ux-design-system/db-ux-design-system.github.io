@@ -166,7 +166,7 @@ const en = {
 		current:
 			'Current mapping: what the components render today, with separate hovered and pressed steps.',
 		revised:
-			'Option 2: hovered and pressed share one step. Basic Level 1–3 use step 11 in Light Mode and steps 4, 4 and 0 in Dark Mode. Transparent fills use 16 % (light) and 24 % (dark). Inverted, Vibrant and Origin use their hovered value for pressed.',
+			'Option 2: hovered and pressed share one step. Basic Level 1–3 use step 11 in Light Mode and steps 4, 4 and 0 in Dark Mode. Transparent fills use 16 % (light) and 24 % (dark), Vibrant uses step 10. Inverted and Origin use their hovered value for pressed.',
 		option3:
 			'Option 3: like option 2, plus in Light Mode emphasis-80 on step 5 (instead of 6) and emphasis-70 on step 6 (instead of 7). In return the transparent fills use 24 % for hovered and pressed. Dark Mode is the same as option 2.',
 	} satisfies Record<ContrastMapping, string>,
@@ -385,7 +385,7 @@ const de: ThemeBuilderMessages = {
 		current:
 			'Aktuelles Mapping: das, was die Komponenten heute rendern, mit getrennten Stufen für Hovered und Pressed.',
 		revised:
-			'Option 2: Hovered und Pressed teilen sich eine Stufe. Basic Level 1–3 nutzen im Light Mode Stufe 11, im Dark Mode die Stufen 4, 4 und 0. Transparente Flächen nutzen 16 % (light) und 24 % (dark). Inverted, Vibrant und Origin nutzen für Pressed ihren Hovered-Wert.',
+			'Option 2: Hovered und Pressed teilen sich eine Stufe. Basic Level 1–3 nutzen im Light Mode Stufe 11, im Dark Mode die Stufen 4, 4 und 0. Transparente Flächen nutzen 16 % (light) und 24 % (dark), Vibrant nutzt Stufe 10. Inverted und Origin nutzen für Pressed ihren Hovered-Wert.',
 		option3:
 			'Option 3: wie Option 2, dazu im Light Mode emphasis-80 auf Stufe 5 (statt 6) und emphasis-70 auf Stufe 6 (statt 7). Dafür nutzen die transparenten Flächen für Hovered und Pressed 24 %. Der Dark Mode entspricht Option 2.',
 	},
