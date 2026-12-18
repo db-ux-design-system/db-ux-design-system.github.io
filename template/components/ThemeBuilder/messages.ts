@@ -31,7 +31,11 @@ const en = {
 	introStart: 'Get started',
 	semanticColors: 'Semantic colors',
 	semanticHint:
-		'Primary, Neutral and the status colors use one of the color families. Change the assignment to use another family.',
+		'Primary, Neutral and the status colors use one of the color families. Change the assignment to use another family, or add your own semantic color, e.g. for a seat category.',
+	addSemantic: 'Add semantic color',
+	editSemantic: 'Edit semantic color',
+	addSemanticButton: 'Add semantic color',
+	semanticFamily: 'Color family',
 	colorFamilies: 'Color families',
 	colorFamiliesHint:
 		'Change the origin of a family, add a separate dark mode color, add your own or remove the ones you do not need. Each family gets a full palette and can be assigned to a semantic color.',
@@ -47,7 +51,7 @@ const en = {
 	familyNameErrors: {
 		empty: 'Enter a name with at least one letter.',
 		reserved: 'This name is already used by the design system.',
-		duplicate: 'A family with this name already exists.',
+		duplicate: 'A color with this name already exists.',
 	} satisfies Record<FamilyNameError, string>,
 	semanticNames: {
 		brand: 'Primary',
@@ -187,7 +191,11 @@ const de: ThemeBuilderMessages = {
 	introStart: 'Loslegen',
 	semanticColors: 'Semantische Farben',
 	semanticHint:
-		'Primary, Neutral und die Statusfarben nutzen eine der Farbfamilien. Ändere die Zuordnung, um eine andere Familie zu verwenden.',
+		'Primary, Neutral und die Statusfarben nutzen eine der Farbfamilien. Ändere die Zuordnung, um eine andere Familie zu verwenden, oder lege eine eigene semantische Farbe an, z. B. für eine Sitzplatzkategorie.',
+	addSemantic: 'Semantische Farbe hinzufügen',
+	editSemantic: 'Semantische Farbe bearbeiten',
+	addSemanticButton: 'Semantische Farbe hinzufügen',
+	semanticFamily: 'Farbfamilie',
 	colorFamilies: 'Farbfamilien',
 	colorFamiliesHint:
 		'Ändere die Origin einer Familie, ergänze eine eigene Farbe für den Dark Mode, füge eigene Familien hinzu oder entferne nicht benötigte. Jede Familie erhält eine vollständige Palette und lässt sich einer semantischen Farbe zuordnen.',
@@ -203,7 +211,7 @@ const de: ThemeBuilderMessages = {
 	familyNameErrors: {
 		empty: 'Gib einen Namen mit mindestens einem Buchstaben ein.',
 		reserved: 'Dieser Name wird bereits vom Design System verwendet.',
-		duplicate: 'Eine Familie mit diesem Namen gibt es bereits.',
+		duplicate: 'Eine Farbe mit diesem Namen gibt es bereits.',
 	},
 	semanticNames: {
 		brand: 'Primary',

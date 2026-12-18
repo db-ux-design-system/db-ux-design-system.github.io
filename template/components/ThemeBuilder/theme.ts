@@ -85,6 +85,15 @@ export const STATUS_COLOR_KEYS = ['informational', 'successful', 'warning', 'cri
 export const SEMANTIC_KEYS = [...MAIN_COLOR_KEYS, ...STATUS_COLOR_KEYS] as const;
 export type SemanticKey = (typeof SEMANTIC_KEYS)[number];
 
+/**
+ * A semantic color added by the user, e.g. "Seat VIP". Like the status colors it has no palette
+ * of its own but points at a color family; `key` is derived from `name` and is its CSS prefix.
+ */
+export type CustomSemantic = { key: string; name: string; family: FamilyKey };
+
+/** Upper limit for added semantic colors, so a crafted link cannot blow up the export. */
+const MAX_CUSTOM_SEMANTICS = 50;
+
 export const SEMANTIC_DEFAULTS: Record<SemanticKey, FamilyKey> = {
 	brand: 'red',
 	neutral: 'grey',
@@ -220,10 +229,13 @@ const hasUnsafeNameChars = (name: string): boolean =>
  */
 const hasReservedFirstSegment = (key: string): boolean => RESERVED_KEYS.has(key.split('-')[0]);
 
-/** Validates the name of a new family against the reserved and existing keys. */
+/**
+ * Validates the name of a new family or semantic color against the reserved and existing keys.
+ * Families and added semantic colors share one CSS namespace (`--db-<key>-…`), so pass both.
+ */
 export const validateFamilyName = (
 	name: string,
-	families: readonly FamilyConfig[],
+	families: readonly { key: string }[],
 ): FamilyNameError | undefined => {
 	const key = familyKeyFromName(name);
 	if (!key) return 'empty';
@@ -277,6 +289,8 @@ export type ThemeConfig = {
 	preset: Preset;
 	families: FamilyConfig[];
 	semantic: Record<SemanticKey, FamilyKey>;
+	/** Semantic colors added by the user, each pointing at a family. */
+	customSemantics: CustomSemantic[];
 	radius: Radius;
 	headingFont: Font;
 	bodyFont: Font;
@@ -387,6 +401,7 @@ type PresetDefinition = Omit<ThemeConfig, 'preset' | 'density' | 'mode'>;
 const DB_BASE: PresetDefinition = {
 	families: DEFAULT_FAMILIES,
 	semantic: SEMANTIC_DEFAULTS,
+	customSemantics: [],
 	radius: 'none',
 	headingFont: 'db',
 	bodyFont: 'db',
@@ -423,6 +438,7 @@ export const applyPreset = (
 		...definition,
 		families: structuredClone(definition.families),
 		semantic: { ...definition.semantic },
+		customSemantics: structuredClone(definition.customSemantics),
 		preset,
 		density: current.density,
 		mode: current.mode,
@@ -622,6 +638,17 @@ export const buildTheme = (config: ThemeConfig): ThemeResult => {
 		}
 	}
 
+	// Added semantic colors alias a family the same way. The DB theme does not know them, so
+	// they also get the adaptive set, which follows the aliased palette steps.
+	for (const { key, family } of config.customSemantics) {
+		const target = familyModes[family] ? family : config.families[0]?.key;
+		if (!target) continue;
+		for (const suffix of BASE_TOKEN_SUFFIXES) {
+			tokens[`--db-${key}-${suffix}`] = `var(--db-${target}-${suffix})`;
+		}
+		emitAdaptiveTokens(tokens, key);
+	}
+
 	RADIUS_SIZES.forEach((size, index) => {
 		const value = radiusForSize(config.radius, index);
 		tokens[`--db-border-radius-${size}`] = value === 0 ? '0' : `${value}rem`;
@@ -738,16 +765,32 @@ const suffixAfter = (name: string, key: string): string => name.slice(`--db-${ke
  * families and the semantic colors (primary, neutral and the status colors); everything else is a border
  * radius or a font family token.
  */
-export const groupTokens = (config: ThemeConfig, tokens: Record<string, string>): GroupedTheme => {
-	const colorKeys = [...config.families.map(({ key }) => key), ...SEMANTIC_KEYS];
-	const colors: Record<string, Record<string, string>> = {};
+/** Every color key of a config: families, the built-in semantic colors and the added ones. */
+export const colorKeysOf = (config: ThemeConfig): string[] => [
+	...config.families.map(({ key }) => key),
+	...SEMANTIC_KEYS,
+	...config.customSemantics.map(({ key }) => key),
+];
+
+/** The color key a `<key>-<suffix>` name belongs to; the longest matching key wins. */
+const colorKeyOf = (name: string, colorKeys: readonly string[]): string | undefined => {
+	let best: string | undefined;
 	for (const key of colorKeys) {
-		const entries = Object.entries(tokens).filter(([name]) => name.startsWith(`--db-${key}-`));
-		if (entries.length === 0) continue;
-		colors[key] = Object.fromEntries(
-			entries.map(([name, value]) => [suffixAfter(name, key), value]),
-		);
+		if (name.startsWith(`${key}-`) && (!best || key.length > best.length)) best = key;
 	}
+	return best;
+};
+
+export const groupTokens = (config: ThemeConfig, tokens: Record<string, string>): GroupedTheme => {
+	const colorKeys = colorKeysOf(config);
+	const colors: Record<string, Record<string, string>> = {};
+	// The order of the keys is kept, so the export lists families before semantic colors
+	for (const key of colorKeys) colors[key] = {};
+	for (const [name, value] of Object.entries(tokens)) {
+		const key = colorKeyOf(name.slice('--db-'.length), colorKeys);
+		if (key) colors[key][suffixAfter(name, key)] = value;
+	}
+	for (const key of colorKeys) if (Object.keys(colors[key]).length === 0) delete colors[key];
 	const border: Record<string, string> = {};
 	const font: Record<string, string> = {};
 	for (const [name, value] of Object.entries(tokens)) {
@@ -763,6 +806,8 @@ const colorLabel = (config: ThemeConfig, key: string): string => {
 		const label = key === 'brand' ? 'primary (brand)' : key;
 		return `${label} → ${config.semantic[key as SemanticKey]}`;
 	}
+	const custom = config.customSemantics.find((semantic) => semantic.key === key);
+	if (custom) return `${custom.name} → ${custom.family}`;
 	const family = config.families.find((f) => f.key === key);
 	return family ? family.name : key;
 };
@@ -987,10 +1032,16 @@ const VAR_PATTERN = /^var\(\s*--db-([a-z0-9-]+)\s*\)$/i;
  * Only single `var(--db-…)` color references are aliased; composite values (light-dark,
  * color-mix) stay literal, which is what the design system ships for those tokens too.
  */
-const sdValue = (value: string): string => {
+const sdValue = (value: string, colorKeys: readonly string[]): string => {
 	const match = value.match(VAR_PATTERN);
 	if (!match) return value;
-	return `{colors.${match[1].split('-').join('.')}}`;
+	// The color key can contain dashes itself (`s-bahn`), so only the suffix is split
+	const key = colorKeyOf(match[1], colorKeys);
+	if (!key) return `{colors.${match[1].split('-').join('.')}}`;
+	return `{colors.${key}.${match[1]
+		.slice(key.length + 1)
+		.split('-')
+		.join('.')}}`;
 };
 
 /** A group node with no inherited keys, so segments like `constructor` cannot collide
@@ -1003,7 +1054,13 @@ const sdGroup = (): SdNode => Object.create(null) as SdNode;
  * inherited `Object` constructor, and a leaf never silently replaces a populated group (or
  * the other way round). On such a conflict the existing node is kept and the token skipped.
  */
-const setSdToken = (root: SdNode, path: string, value: string, type: SdTokenType): void => {
+const setSdToken = (
+	root: SdNode,
+	path: string,
+	value: string,
+	type: SdTokenType,
+	colorKeys: readonly string[],
+): void => {
 	const segments = path.split('-');
 	let node = root;
 	for (let i = 0; i < segments.length - 1; i += 1) {
@@ -1024,7 +1081,7 @@ const setSdToken = (root: SdNode, path: string, value: string, type: SdTokenType
 	const leaf = segments[segments.length - 1];
 	// Do not overwrite a populated group with a leaf of the same path either.
 	if (Object.hasOwn(node, leaf) && !('$value' in (node[leaf] as SdNode | SdToken))) return;
-	node[leaf] = { $type: type, $value: sdValue(value) };
+	node[leaf] = { $type: type, $value: sdValue(value, colorKeys) };
 };
 
 /**
@@ -1032,10 +1089,14 @@ const setSdToken = (root: SdNode, path: string, value: string, type: SdTokenType
  * `bg-basic-level-1-default`) is the path inside the group; `fullName` reconstructs the
  * token name only so `sdTypeFor` can still tell a color from a dimension or font family.
  */
-const sdTreeFrom = (entries: [string, string][], fullName: (suffix: string) => string): SdNode => {
+const sdTreeFrom = (
+	entries: [string, string][],
+	fullName: (suffix: string) => string,
+	colorKeys: readonly string[] = [],
+): SdNode => {
 	const root = sdGroup();
 	for (const [suffix, value] of entries) {
-		setSdToken(root, suffix, value, sdTypeFor(fullName(suffix)));
+		setSdToken(root, suffix, value, sdTypeFor(fullName(suffix)), colorKeys);
 	}
 	return root;
 };
@@ -1055,8 +1116,13 @@ export const THEME_CONFIG_EXTENSION = 'com.db-ux.theme-builder';
 export const toStyleDictionary = (config: ThemeConfig, tokens: Record<string, string>): string => {
 	const grouped = groupTokens(config, tokens);
 	const colors = sdGroup();
+	const colorKeys = colorKeysOf(config);
 	for (const [key, entries] of Object.entries(grouped.colors)) {
-		colors[key] = sdTreeFrom(Object.entries(entries), (suffix) => `--db-${key}-${suffix}`);
+		colors[key] = sdTreeFrom(
+			Object.entries(entries),
+			(suffix) => `--db-${key}-${suffix}`,
+			colorKeys,
+		);
 	}
 	const border = sdTreeFrom(Object.entries(grouped.border), (s) => `--db-border-radius-${s}`);
 	const font = sdTreeFrom(Object.entries(grouped.font), (s) => `--db-font-family-${s}`);
@@ -1174,6 +1240,7 @@ export const sanitizeConfig = (input: unknown): ThemeConfig => {
 	return {
 		preset: pick(raw.preset, [...PRESETS, 'custom'] as const, 'custom'),
 		families,
+		customSemantics: sanitizeCustomSemantics(raw.customSemantics, families),
 		semantic: Object.fromEntries(
 			SEMANTIC_KEYS.map((key) => {
 				const fallback = migrated[key] ?? defaultFamilyFor(key, families);
@@ -1187,6 +1254,28 @@ export const sanitizeConfig = (input: unknown): ThemeConfig => {
 		density: pick(raw.density, DENSITIES, DEFAULT_CONFIG.density),
 		mode: pick(raw.mode, MODES, DEFAULT_CONFIG.mode),
 	};
+};
+
+/**
+ * Keeps the added semantic colors whose name is valid and does not collide with a family or an
+ * earlier semantic color. One that points at a missing family falls back to the first family.
+ */
+const sanitizeCustomSemantics = (input: unknown, families: FamilyConfig[]): CustomSemantic[] => {
+	if (!Array.isArray(input)) return [];
+	const result: CustomSemantic[] = [];
+	for (const candidate of input.slice(0, MAX_CUSTOM_SEMANTICS) as Record<string, unknown>[]) {
+		if (!candidate || typeof candidate !== 'object') continue;
+		const name = typeof candidate.name === 'string' ? candidate.name.trim().slice(0, 40) : '';
+		if (validateFamilyName(name, [...families, ...result]) !== undefined) continue;
+		const key = familyKeyFromName(name);
+		if (candidate.key !== undefined && candidate.key !== key) continue;
+		const family =
+			typeof candidate.family === 'string' && families.some((f) => f.key === candidate.family)
+				? candidate.family
+				: families[0].key;
+		result.push({ key, name, family });
+	}
+	return result;
 };
 
 /**

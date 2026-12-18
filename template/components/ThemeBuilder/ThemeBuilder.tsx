@@ -50,6 +50,7 @@ import {
 	toThemeCss,
 	type ColorConfig,
 	type FamilyConfig,
+	type CustomSemantic,
 	type FamilyKey,
 	type SemanticKey,
 	type Preset,
@@ -184,29 +185,47 @@ const familyLabel = (family: FamilyConfig, m: ThemeBuilderMessages): string =>
 
 /** Semantic colors pick one of the color families; the ramp shows the chosen family. */
 function SemanticField({
-	semanticKey,
+	id,
+	label,
 	family,
 	families,
 	palette,
 	m,
 	onChange,
+	actions,
 }: {
-	semanticKey: SemanticKey;
+	id: string;
+	label: string;
 	family: FamilyKey;
 	families: FamilyConfig[];
 	palette: string[];
 	m: ThemeBuilderMessages;
 	onChange: (family: FamilyKey) => void;
+	/** Buttons inside the select at its end, shown on hover (added semantic colors). */
+	actions?: ReactNode[];
 }) {
+	const select = (
+		<SelectField
+			id={`tb-semantic-${id}`}
+			label={label}
+			value={family}
+			options={families.map((item) => ({ value: item.key, label: familyLabel(item, m) }))}
+			onChange={onChange}
+		/>
+	);
 	return (
 		<div className="tb-color-field">
-			<SelectField
-				id={`tb-semantic-${semanticKey}`}
-				label={m.semanticNames[semanticKey]}
-				value={family}
-				options={families.map((item) => ({ value: item.key, label: familyLabel(item, m) }))}
-				onChange={onChange}
-			/>
+			{actions && actions.length > 0 ? (
+				<div
+					className="tb-color-row tb-color-row-actions tb-select-row"
+					style={{ '--tb-action-count': actions.length } as CSSProperties}
+				>
+					{select}
+					<div className="tb-color-actions">{actions}</div>
+				</div>
+			) : (
+				select
+			)}
 			<ol className="tb-ramp" aria-hidden="true">
 				{palette.map((value, index) => (
 					<li key={index} style={{ backgroundColor: value }} title={`${index}: ${value}`} />
@@ -285,7 +304,7 @@ function IntroDialog({ m, learnHref }: { m: ThemeBuilderMessages; learnHref: str
 function FamilyDialog({
 	open,
 	editing,
-	families,
+	taken,
 	m,
 	onSubmit,
 	onClose,
@@ -293,7 +312,8 @@ function FamilyDialog({
 	open: boolean;
 	/** The family that is edited; without it the dialog adds a new one. */
 	editing?: FamilyConfig;
-	families: FamilyConfig[];
+	/** Keys in use (families and added semantic colors); a new name must not repeat one. */
+	taken: readonly { key: string }[];
 	m: ThemeBuilderMessages;
 	onSubmit: (name: string, origin: string) => void;
 	onClose: () => void;
@@ -315,7 +335,7 @@ function FamilyDialog({
 	// The family itself is excluded, so keeping or only re-casing its name is valid
 	const error = validateFamilyName(
 		name,
-		families.filter((family) => family.key !== editing?.key),
+		taken.filter((item) => item.key !== editing?.key),
 	);
 	const originValid = isHex(origin);
 	const showError = touched && error !== undefined;
@@ -388,6 +408,106 @@ function FamilyDialog({
 						onChange={(event) => setOrigin(event.target.value.toLowerCase())}
 					/>
 				</div>
+			</DBStack>
+		</DBDialog>
+	);
+}
+
+/** Modal dialog to add a semantic color (name and family) or, with `editing`, to change it. */
+function SemanticDialog({
+	open,
+	editing,
+	families,
+	taken,
+	m,
+	onSubmit,
+	onClose,
+}: {
+	open: boolean;
+	/** The semantic color that is edited; without it the dialog adds a new one. */
+	editing?: CustomSemantic;
+	families: FamilyConfig[];
+	/** Keys in use (families and added semantic colors); a new name must not repeat one. */
+	taken: readonly { key: string }[];
+	m: ThemeBuilderMessages;
+	onSubmit: (name: string, family: FamilyKey) => void;
+	onClose: () => void;
+}) {
+	const initialName = editing?.name ?? '';
+	const initialFamily = editing?.family ?? families[0]?.key ?? '';
+	const [name, setName] = useState(initialName);
+	const [family, setFamily] = useState(initialFamily);
+	const [touched, setTouched] = useState(false);
+	// Every time the dialog opens it starts from the semantic color (or empty for a new one)
+	useEffect(() => {
+		if (!open) return;
+		setName(initialName);
+		setFamily(initialFamily);
+		setTouched(false);
+	}, [open, initialName, initialFamily]);
+	const error = validateFamilyName(
+		name,
+		taken.filter((item) => item.key !== editing?.key),
+	);
+	const showError = touched && error !== undefined;
+	return (
+		<DBDialog
+			open={open}
+			onClose={onClose}
+			containerSize="small"
+			header={
+				<DBDialogHeader
+					closeButtonText={m.cancel}
+					text={editing ? m.editSemantic : m.addSemantic}
+				/>
+			}
+			footer={
+				<DBDialogFooter>
+					<DBButton wrap={false} variant="ghost" type="button" onClick={onClose}>
+						{m.cancel}
+					</DBButton>
+					<DBButton
+						wrap={false}
+						variant="brand"
+						type="button"
+						disabled={error !== undefined || !family}
+						onClick={() => {
+							onSubmit(name.trim(), family);
+							onClose();
+						}}
+					>
+						{editing ? m.saveFamily : m.addSemanticButton}
+					</DBButton>
+				</DBDialogFooter>
+			}
+		>
+			<DBStack gap="small">
+				<DBInput
+					id="tb-semantic-name"
+					label={m.familyName}
+					value={name}
+					maxLength={40}
+					validation={showError ? 'invalid' : 'no-validation'}
+					invalidMessage={error ? m.familyNameErrors[error] : undefined}
+					showMessage={false}
+					onChange={(event) => {
+						setName(event.target.value);
+						setTouched(true);
+					}}
+					type="text"
+				/>
+				{showError ? (
+					<DBInfotext size="small" semantic="critical">
+						{m.familyNameErrors[error]}
+					</DBInfotext>
+				) : null}
+				<SelectField
+					id="tb-semantic-family"
+					label={m.semanticFamily}
+					value={family}
+					options={families.map((item) => ({ value: item.key, label: familyLabel(item, m) }))}
+					onChange={setFamily}
+				/>
 			</DBStack>
 		</DBDialog>
 	);
@@ -669,6 +789,8 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	const [status, setStatus] = useState('');
 	// `{}` adds a family, `{ key }` edits that one, `null` keeps the dialog closed
 	const [familyDialog, setFamilyDialog] = useState<{ key?: FamilyKey } | null>(null);
+	// Same for the dialog of the added semantic colors
+	const [semanticDialog, setSemanticDialog] = useState<{ key?: string } | null>(null);
 	const importInputRef = useRef<HTMLInputElement>(null);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 	const rootRef = useRef<HTMLDivElement>(null);
@@ -886,7 +1008,10 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	// and every semantic color that points at the family has to follow.
 	const renameFamily = (key: FamilyKey, name: string) => {
 		setConfig((previous) => {
-			const others = previous.families.filter((family) => family.key !== key);
+			const others = [
+				...previous.families.filter((family) => family.key !== key),
+				...previous.customSemantics,
+			];
 			if (validateFamilyName(name, others) !== undefined) return previous;
 			const nextKey = familyKeyFromName(name);
 			return {
@@ -909,6 +1034,9 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 						previous.semantic[semanticKey] === key ? nextKey : previous.semantic[semanticKey],
 					]),
 				) as Record<SemanticKey, FamilyKey>,
+				customSemantics: previous.customSemantics.map((semantic) =>
+					semantic.family === key ? { ...semantic, family: nextKey } : semantic,
+				),
 			};
 		});
 	};
@@ -944,6 +1072,9 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 							: previous.semantic[semanticKey],
 					]),
 				) as ThemeConfig['semantic'],
+				customSemantics: previous.customSemantics.map((semantic) =>
+					semantic.family === key ? { ...semantic, family: families[0].key } : semantic,
+				),
 			};
 		});
 	};
@@ -951,7 +1082,8 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	const renderSemantic = (key: SemanticKey) => (
 		<SemanticField
 			key={key}
-			semanticKey={key}
+			id={key}
+			label={m.semanticNames[key]}
 			family={config.semantic[key]}
 			families={config.families}
 			palette={theme.familyModes[config.semantic[key]]?.palette ?? []}
@@ -963,6 +1095,60 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 					semantic: { ...previous.semantic, [key]: family },
 				}))
 			}
+		/>
+	);
+	const editingSemantic = config.customSemantics.find(
+		(semantic) => semantic.key === semanticDialog?.key,
+	);
+	const updateCustomSemantics = (next: (list: CustomSemantic[]) => CustomSemantic[]) =>
+		setConfig((previous) => ({
+			...previous,
+			preset: 'custom',
+			customSemantics: next(previous.customSemantics),
+		}));
+	// Adds a semantic color, or renames the edited one and changes its family
+	const submitSemantic = (name: string, family: FamilyKey) => {
+		const key = familyKeyFromName(name);
+		if (!editingSemantic) {
+			updateCustomSemantics((list) => [...list, { key, name, family }]);
+			return;
+		}
+		updateCustomSemantics((list) =>
+			list.map((semantic) =>
+				semantic.key === editingSemantic.key ? { key, name, family } : semantic,
+			),
+		);
+	};
+	const renderCustomSemantic = (semantic: CustomSemantic) => (
+		<SemanticField
+			key={semantic.key}
+			id={`custom-${semantic.key}`}
+			label={semantic.name}
+			family={semantic.family}
+			families={config.families}
+			palette={theme.familyModes[semantic.family]?.palette ?? []}
+			m={m}
+			onChange={(family) =>
+				updateCustomSemantics((list) =>
+					list.map((item) => (item.key === semantic.key ? { ...item, family } : item)),
+				)
+			}
+			actions={[
+				<FieldToggleButton
+					key="edit"
+					icon="pen"
+					label={m.editFamilyLabel(semantic.name)}
+					onClick={() => setSemanticDialog({ key: semantic.key })}
+				/>,
+				<FieldToggleButton
+					key="remove"
+					icon="bin"
+					label={m.removeFamily(semantic.name)}
+					onClick={() =>
+						updateCustomSemantics((list) => list.filter((item) => item.key !== semantic.key))
+					}
+				/>,
+			]}
 		/>
 	);
 
@@ -1022,6 +1208,26 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 									<DBStack gap="small">
 										<p className="tb-hint">{m.semanticHint}</p>
 										{SEMANTIC_KEYS.map(renderSemantic)}
+										{config.customSemantics.map(renderCustomSemantic)}
+										<DBButton
+											wrap={false}
+											variant="filled"
+											icon="plus"
+											width="full"
+											type="button"
+											onClick={() => setSemanticDialog({})}
+										>
+											{m.addSemanticButton}
+										</DBButton>
+										<SemanticDialog
+											open={semanticDialog !== null}
+											editing={editingSemantic}
+											families={config.families}
+											taken={[...config.families, ...config.customSemantics]}
+											m={m}
+											onSubmit={submitSemantic}
+											onClose={() => setSemanticDialog(null)}
+										/>
 									</DBStack>
 								</DBAccordionItem>
 								<DBAccordionItem headline={m.colorFamilies} {...sectionProps('families')}>
@@ -1070,7 +1276,7 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 										<FamilyDialog
 											open={familyDialog !== null}
 											editing={editingFamily}
-											families={config.families}
+											taken={[...config.families, ...config.customSemantics]}
 											m={m}
 											onSubmit={submitFamily}
 											onClose={() => setFamilyDialog(null)}

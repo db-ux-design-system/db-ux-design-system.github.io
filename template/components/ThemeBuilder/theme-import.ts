@@ -8,7 +8,9 @@
  *   `additionalColors` (the color families) and `customColors`. Each entry carries an `origin`
  *   hex plus explicit light and dark states.
  *
- * From the old format and from plain color tokens only the origin colors are taken over. The
+ * A custom color of the old format that matches a family exactly becomes a semantic color
+ * pointing at it; the others become families. From the old format and from plain color tokens
+ * only the origin colors are taken over. The
  * builder derives the palette and the hovered state from the origin. Other settings
  * of the current config (radius, fonts, icons, density, mode) stay as they are.
  */
@@ -24,6 +26,7 @@ import {
 	STATUS_COLOR_KEYS,
 	THEME_CONFIG_EXTENSION,
 	validateFamilyName,
+	type CustomSemantic,
 	type FamilyConfig,
 	type SemanticKey,
 	type ThemeConfig,
@@ -124,14 +127,29 @@ export const legacyToConfig = (legacy: LegacyTheme, current: ThemeConfig): Theme
 		setOrigin(family, origin, darkOf(entry, origin));
 		imported += 1;
 	}
+	// A custom color that is exactly an existing family (same origin, same dark origin) is a
+	// meaning, not a new color: it becomes a semantic color pointing at that family.
+	const customSemantics: CustomSemantic[] = [];
 	for (const [name, entry] of Object.entries(group(legacy.customColors))) {
 		const origin = originOf(entry);
 		if (!origin) continue;
-		if (validateFamilyName(name, families) !== undefined) {
+		if (validateFamilyName(name, [...families, ...customSemantics]) !== undefined) {
 			skipped.push(name);
 			continue;
 		}
 		const originDark = darkOf(entry, origin);
+		const same = families.find(
+			(family) => family.origin === origin && family.originDark === originDark,
+		);
+		if (same) {
+			customSemantics.push({
+				key: familyKeyFromName(name),
+				name: name.trim().slice(0, 40),
+				family: same.key,
+			});
+			imported += 1;
+			continue;
+		}
 		families.push({
 			key: familyKeyFromName(name),
 			name: name.trim().slice(0, 40),
@@ -155,7 +173,14 @@ export const legacyToConfig = (legacy: LegacyTheme, current: ThemeConfig): Theme
 	}
 
 	return {
-		config: sanitizeConfig({ ...current, preset: 'custom', colors, families, semantic }),
+		config: sanitizeConfig({
+			...current,
+			preset: 'custom',
+			colors,
+			families,
+			semantic,
+			customSemantics,
+		}),
 		imported,
 		skipped,
 	};

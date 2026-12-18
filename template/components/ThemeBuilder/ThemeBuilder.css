@@ -385,6 +385,20 @@
 	align-items: center;
 }
 
+/* In a select the buttons sit in front of its chevron */
+.tb-select-row .db-select {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.tb-select-row .db-select select {
+	padding-inline-end: calc(var(--tb-action-count, 1) * var(--db-sizing-sm) + var(--db-sizing-md));
+}
+
+.tb-select-row .tb-color-actions {
+	inset-inline-end: var(--db-sizing-md);
+}
+
 @media (hover: hover) {
 	.tb-color-actions {
 		opacity: 0;
