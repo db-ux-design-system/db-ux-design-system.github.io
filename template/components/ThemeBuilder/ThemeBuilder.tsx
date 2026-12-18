@@ -709,6 +709,13 @@ function ContrastPlayground({
 									? m.contrastMeets(formatNumber(min, lang, 1))
 									: m.contrastBelow(formatNumber(min, lang, 1))}
 							</span>
+							{result.stateContrast !== undefined ? (
+								<span className="tb-state-contrast" title={m.contrastStateTitle}>
+									<span className="db-visually-hidden">{m.contrastStateTitle}: </span>
+									<span aria-hidden="true">↔ </span>
+									{formatNumber(result.stateContrast, lang)}:1
+								</span>
+							) : null}
 						</li>
 					);
 				})}
@@ -910,6 +917,13 @@ function ContrastDialog({
 												<th scope="row">
 													<code>{contrastRowLabel(row.bg)}</code>{' '}
 													<StepBadge value={row.bgRef} m={m} lang={lang} />
+													{row.stateContrast !== undefined ? (
+														<span className="tb-state-contrast" title={m.contrastStateTitle}>
+															<span className="db-visually-hidden">{m.contrastStateTitle}: </span>
+															<span aria-hidden="true">↔ </span>
+															{formatNumber(row.stateContrast, lang)}:1
+														</span>
+													) : null}
 												</th>
 												{row.cells.map((cell, index) =>
 													cell ? (

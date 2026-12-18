@@ -199,6 +199,10 @@ export type PaletteRef =
 export type ContrastRow = {
 	bg: string;
 	bgRef?: PaletteRef;
+	/** Measured background as hex (transparent fills painted over Level 1). */
+	bgColor?: string;
+	/** Hovered and pressed rows: contrast of this background against the default one. */
+	stateContrast?: number;
 	cells: (ContrastCell | undefined)[];
 };
 export type ContrastSection = {
@@ -341,8 +345,19 @@ export const measureContrast = (
 					}
 					return { fg: column.token, fgColor, bgColor, ratio, min, pass, informative };
 				});
-				return { bg: row.token, bgRef: refOf(rawBg, row.token), cells };
+				return {
+					bg: row.token,
+					bgRef: refOf(rawBg, row.token),
+					bgColor: bg ? toHex(bg) : undefined,
+					cells,
+				};
 			});
+			// How far a hovered or pressed background is from its default one
+			for (const row of rows) {
+				const match = row.bg.match(/^(.*)-(hovered|pressed)$/);
+				const base = match && rows.find((other) => other.bg === `${match[1]}-default`);
+				if (base?.bgColor && row.bgColor) row.stateContrast = contrast(row.bgColor, base.bgColor);
+			}
 			return { id: section.id, columns, rows };
 		});
 		const palette = steps.map((color) => (color ? toHex(paint(color, opaqueBase)) : ''));
@@ -353,7 +368,14 @@ export const measureContrast = (
 };
 
 export type PairState = 'default' | 'hovered' | 'pressed';
-export type PairResult = { state: PairState; ratio: number; bgColor: string; fgColor: string };
+export type PairResult = {
+	state: PairState;
+	ratio: number;
+	bgColor: string;
+	fgColor: string;
+	/** Hovered and pressed: contrast of the background against the default one. */
+	stateContrast?: number;
+};
 
 /**
  * Measures one background token (without state suffix, e.g. `bg-vibrant`) with one content token
@@ -389,7 +411,7 @@ export const measurePair = (
 		const rawSurface = read(surface);
 		const base = rawSurface ? paint(rawSurface, [255, 255, 255, 1]) : ([255, 255, 255, 1] as Rgba);
 		const rawFg = read(content);
-		return STATES.flatMap((state) => {
+		const results: PairResult[] = STATES.flatMap((state) => {
 			const rawBg = read(`${background}-${state}`);
 			if (!rawBg || !rawFg) return [];
 			const bg = paint(rawBg, base);
@@ -397,6 +419,12 @@ export const measurePair = (
 			const bgColor = toHex(bg);
 			return [{ state, ratio: contrast(fgColor, bgColor), bgColor, fgColor }];
 		});
+		const initial = results.find((result) => result.state === 'default');
+		for (const result of results) {
+			if (initial && result !== initial)
+				result.stateContrast = contrast(result.bgColor, initial.bgColor);
+		}
+		return results;
 	} finally {
 		container.remove();
 	}

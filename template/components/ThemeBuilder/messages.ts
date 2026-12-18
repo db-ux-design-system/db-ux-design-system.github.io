@@ -174,8 +174,9 @@ const en = {
 		`${label}: ${passed} of ${checked}.`,
 	contrastPalette: 'Palette and mapping',
 	contrastStepHint:
-		'The number next to a token is the palette step it points at in the selected mode. Transparent fills show the step and its opacity.',
+		'The number next to a token is the palette step it points at in the selected mode. Transparent fills show the step and its opacity. ↔ is the contrast of a hovered or pressed background to its default one.',
 	contrastStepTitle: 'Palette step',
+	contrastStateTitle: 'Contrast to default',
 	contrastBackground: 'Background',
 	contrastSections: {
 		basic: 'Basic backgrounds',
@@ -393,8 +394,9 @@ const de: ThemeBuilderMessages = {
 		`${label}: ${passed} von ${checked}.`,
 	contrastPalette: 'Palette und Mapping',
 	contrastStepHint:
-		'Die Zahl neben einem Token ist die Palettenstufe, auf die es im gewählten Modus zeigt. Transparente Flächen zeigen Stufe und Deckkraft.',
+		'Die Zahl neben einem Token ist die Palettenstufe, auf die es im gewählten Modus zeigt. Transparente Flächen zeigen Stufe und Deckkraft. ↔ ist der Kontrast einer Hovered- oder Pressed-Fläche zu ihrer Default-Fläche.',
 	contrastStepTitle: 'Palettenstufe',
+	contrastStateTitle: 'Kontrast zu Default',
 	contrastBackground: 'Hintergrund',
 	contrastSections: {
 		basic: 'Basic-Hintergründe',
