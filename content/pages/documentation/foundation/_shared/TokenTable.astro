@@ -63,11 +63,7 @@ const { sections } = Astro.props;
 						<i class="color-preview" data-color={section.colorKey} />
 						{section.headline}
 						{getStatusBadge(section.status) ? (
-							<DBBadge
-								className="token-table-badge"
-								semantic={getStatusBadge(section.status)?.semantic}
-								size="small"
-							>
+							<DBBadge semantic={getStatusBadge(section.status)?.semantic} size="small">
 								{getStatusBadge(section.status)?.label}
 							</DBBadge>
 						) : null}
