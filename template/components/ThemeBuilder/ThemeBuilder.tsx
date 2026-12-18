@@ -466,19 +466,16 @@ function FieldToggleButton({
 	icon,
 	label,
 	onClick,
-	size = 'small',
 }: {
 	icon: string;
 	label: string;
 	onClick: () => void;
-	/** `small` inside an input (the default), `medium` next to one. */
-	size?: 'small' | 'medium';
 }) {
 	return (
 		<DBButton
 			className="tb-field-toggle"
 			variant="ghost"
-			size={size}
+			size="small"
 			icon={icon}
 			noText
 			type="button"
@@ -600,7 +597,10 @@ function ColorField({
 				/>
 			) : null}
 			{allowSaturationCap && hasSaturationCap ? (
-				<div className="tb-color-row">
+				<div
+					className="tb-color-row tb-color-row-actions"
+					style={{ '--tb-action-count': 1 } as CSSProperties}
+				>
 					<DBInput
 						id={`tb-${id}-saturation`}
 						className="tb-saturation-input"
@@ -629,12 +629,13 @@ function ColorField({
 							{m.saturationCapHint}
 						</DBTooltip>
 					</DBInput>
-					<FieldToggleButton
-						icon="bin"
-						size="medium"
-						label={m.removeSaturationCap}
-						onClick={() => onSaturationCapChange?.(undefined)}
-					/>
+					<div className="tb-color-actions">
+						<FieldToggleButton
+							icon="bin"
+							label={m.removeSaturationCap}
+							onClick={() => onSaturationCapChange?.(undefined)}
+						/>
+					</div>
 				</div>
 			) : null}
 			<ol className="tb-ramp" aria-hidden="true">
