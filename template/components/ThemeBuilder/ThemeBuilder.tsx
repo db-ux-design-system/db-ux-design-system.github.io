@@ -21,6 +21,7 @@ import {
 	DBDrawerHeader,
 	DBInfotext,
 	DBInput,
+	DBNotification,
 	DBLink,
 	DBSelect,
 	DBStack,
@@ -1395,7 +1396,14 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 		open: openSection === section,
 		onToggle: (open: boolean) => setOpenSection(open ? section : null),
 	});
-	const [status, setStatus] = useState('');
+	// Short feedback (link copied, import result, Dev Mode), shown as an overlay notification
+	type Status = { text: string; semantic: 'successful' | 'critical' | 'informational' };
+	const [status, setStatusState] = useState<Status | null>(null);
+	const setStatus = useCallback(
+		(text: string, semantic: Status['semantic'] = 'successful') =>
+			setStatusState(text ? { text, semantic } : null),
+		[],
+	);
 	// `{}` adds a family, `{ key }` edits that one, `null` keeps the dialog closed
 	const [familyDialog, setFamilyDialog] = useState<{ key?: FamilyKey } | null>(null);
 	// Same for the dialog of the added semantic colors
@@ -1487,7 +1495,7 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 
 	useEffect(() => {
 		if (!status) return;
-		const timeout = window.setTimeout(() => setStatus(''), 3000);
+		const timeout = window.setTimeout(() => setStatus(''), 4000);
 		return () => window.clearTimeout(timeout);
 	}, [status]);
 
@@ -1504,7 +1512,7 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 			} catch {
 				// Storage can be unavailable; Dev Mode then lasts for this page view only
 			}
-			setStatus(next ? m.devModeOn : m.devModeOff);
+			setStatus(next ? m.devModeOn : m.devModeOff, 'informational');
 			if (!next) setContrastOpen(false);
 		};
 		const frameWindow = iframeRef.current?.contentWindow;
@@ -1528,7 +1536,7 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 	const importFile = async (file: File) => {
 		const outcome = await importTheme(file, config);
 		if (!outcome.ok) {
-			setStatus(m.importErrors[outcome.error]);
+			setStatus(m.importErrors[outcome.error], 'critical');
 			return;
 		}
 		setConfig(outcome.config);
@@ -2223,9 +2231,22 @@ const ThemeBuilder = ({ lang = 'en' }: Props) => {
 				</div>
 			</DBDialog>
 
-			<p className="tb-status" role="status" aria-live="polite">
-				{status}
-			</p>
+			{/* The live region stays in the DOM, so screen readers announce every new message */}
+			<div className="tb-status" role="status" aria-live="polite">
+				{status ? (
+					<DBNotification
+						key={status.text}
+						variant="overlay"
+						semantic={status.semantic}
+						ariaLive="off"
+						closeable
+						closeButtonText={m.statusClose}
+						onClose={() => setStatus('')}
+					>
+						{status.text}
+					</DBNotification>
+				) : null}
+			</div>
 		</>
 	);
 };

@@ -340,23 +340,14 @@
 }
 
 /* Live region for copy feedback; stays in the DOM so screen readers announce changes */
+
+/* Overlay notification for short feedback, bottom end of the viewport */
 .tb-status {
 	position: fixed;
 	inset-block-end: var(--db-spacing-fixed-md);
 	inset-inline-end: var(--db-spacing-fixed-md);
-	margin: 0;
-	padding: var(--db-spacing-fixed-xs) var(--db-spacing-fixed-md);
-	border-radius: var(--db-border-radius-sm);
-	background-color: var(--db-neutral-bg-inverted-contrast-max-default);
-	color: var(--db-neutral-on-bg-inverted-default);
-	box-shadow: var(--db-elevation-md);
 	z-index: 10;
-}
-
-.tb-status:empty {
-	padding: 0;
-	box-shadow: none;
-	background: none;
+	max-inline-size: min(28rem, calc(100% - 2 * var(--db-spacing-fixed-md)));
 }
 
 /* Color families: one block per family, the add form below with a divider */

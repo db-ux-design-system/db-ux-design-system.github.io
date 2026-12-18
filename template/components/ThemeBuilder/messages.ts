@@ -137,6 +137,7 @@ const en = {
 	contrastCheck: 'Check contrast',
 	devModeOn: 'Dev Mode on: contrast check available. Shift + ⌘/Ctrl + D turns it off.',
 	devModeOff: 'Dev Mode off.',
+	statusClose: 'Close message',
 	contrastTitle: 'Contrast check',
 	contrastClose: 'Close contrast check',
 	contrastHint:
@@ -361,6 +362,7 @@ const de: ThemeBuilderMessages = {
 	contrastCheck: 'Kontrast prüfen',
 	devModeOn: 'Dev Mode an: Kontrastprüfung verfügbar. Shift + ⌘/Strg + D schaltet ihn aus.',
 	devModeOff: 'Dev Mode aus.',
+	statusClose: 'Meldung schließen',
 	contrastTitle: 'Kontrastprüfung',
 	contrastClose: 'Kontrastprüfung schließen',
 	contrastHint:
