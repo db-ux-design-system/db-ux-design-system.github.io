@@ -187,7 +187,7 @@ Theme-Paket (ZIP oder JSON)
 **Entscheidung:**
 
 - Es gibt sechs semantische Farben: `brand` (Primary), `neutral`, `informational`, `successful`, `warning`, `critical`.
-- Jede ist ein Alias auf eine Familie. Standard: Primary = Red, Neutral = Grey, Informational = Blue, Successful = Green, Warning = Orange, Critical = Red.
+- Jede ist ein Alias auf eine Familie. Standard: Primary = Red, Neutral = Grey, Informational = Blue, Successful = Green, Warning = Yellow, Critical = Red. Vorher war Warning Orange.
 - Die Tokens `--db-brand-*` und `--db-neutral-*` bleiben bestehen. Sie zeigen per `var(--db-<familie>-<suffix>)` auf die gewählte Familie.
 - Aliasiert werden nur die Basis-Tokens (Palette, Origin, On-Origin, Vibrant). Die adaptiven Tokens des DB Themes lesen `--db-<key>-N` und folgen dem Alias von selbst.
 - Alle sechs stehen im Abschnitt „Semantic colors“. „Main Colors“ ist entfallen.

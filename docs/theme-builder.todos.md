@@ -8,6 +8,7 @@ Stand: Branch `feat/themebuilder-legacy-upload`, 2026-12-18.
 
 - **Regeln für jedes Theme:** Text (`on-bg-basic-emphasis-100/90/80`, `on-bg-inverted` auf `contrast-max/high`, `on-bg-vibrant`, `on-origin`) braucht 4,5:1. Icons (`emphasis-70`, alles auf `contrast-low`) brauchen 3:1. Ein Hovered- oder Pressed-Hintergrund liegt 1,1:1 bis 1,5:1 von seinem Default entfernt.
 - **Origin gegen den Seitenhintergrund ist keine Regel.** Die Origin ist immer genau die gewählte Farbe. Unter 3:1 braucht die Komponente eine Border.
+- **Statusfarben im DB-Preset:** Informational = Blue, Successful = Green, Warning = Yellow, Critical = Red.
 - **Ziel-Mapping ist Option 2:** Hovered und Pressed teilen sich eine Stufe nah am Default (Tabelle in [K1](#k1-mapping-option-2-übernehmen)).
 - **Grün wird auf eine Familie reduziert.** Light Green bleibt als **deprecated** bestehen, damit Produkte, die es nutzen, keinen Breaking Change bekommen. Der Theme Builder zeigt es mit einem „Deprecated“-Badge. Es hat ab sofort genau die Farbe von Green. Successful zeigt auf Green.
 
@@ -87,11 +88,18 @@ Die Abstände der Zustände reichen heute von 1,05:1 bis 2,93:1.
 
 **Warum:** Die Seite verspricht Text- und Icon-Kontraste auf allen Basic-Hintergründen. Das gilt heute nicht für Pressed und Transparent.
 
-### K8: Zuordnung der Statusfarben festlegen
+### K8: Zuordnung der Statusfarben übernehmen
 
-**Was:** Informational auf Blue oder Cyan festlegen und dokumentieren.
+**Was:** Die Statusfarben in `@db-ux/db-theme` so zuordnen wie im DB-Preset des Theme Builders:
 
-**Warum:** Der Theme Builder nutzt Blue, Figma nutzt Cyan (Issue core-team#3632, Punkt 8). Successful ist entschieden: Green.
+| Statusfarbe   | heute im DB Theme | neu    |
+| ------------- | ----------------- | ------ |
+| Informational | Cyan              | Blue   |
+| Successful    | Light Green       | Green  |
+| Warning       | Orange            | Yellow |
+| Critical      | Red               | Red    |
+
+**Warum:** Der Theme Builder und die Colors-Seite zeigen diese Zuordnung bereits. Figma nutzt noch Cyan und Light Green (Issue core-team#3632, Punkt 8).
 
 ## Figma (Foundation)
 

@@ -99,7 +99,7 @@ export const SEMANTIC_DEFAULTS: Record<SemanticKey, FamilyKey> = {
 	neutral: 'grey',
 	informational: 'blue',
 	successful: 'green',
-	warning: 'orange',
+	warning: 'yellow',
 	critical: 'red',
 };
 
