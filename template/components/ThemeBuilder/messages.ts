@@ -47,7 +47,7 @@ const en = {
 	legacyGreen: 'Light Green',
 	deprecated: 'Deprecated',
 	legacyGreenHint: (target: string) =>
-		`Kept for products that still use it. It always has exactly the color of ${target} and cannot be edited.`,
+		`Follows ${target} and cannot be edited. Kept for products that still use it.`,
 	cancel: 'Cancel',
 	removeFamily: (name: string) => `Remove ${name}`,
 	editFamily: 'Edit Color',
@@ -276,7 +276,7 @@ const de: ThemeBuilderMessages = {
 	legacyGreen: 'Light Green',
 	deprecated: 'Deprecated',
 	legacyGreenHint: (target: string) =>
-		`Bleibt für Produkte erhalten, die es noch nutzen. Hat immer genau die Farbe von ${target} und lässt sich nicht bearbeiten.`,
+		`Folgt ${target} und lässt sich nicht bearbeiten. Bleibt für Produkte erhalten, die es noch nutzen.`,
 	cancel: 'Abbrechen',
 	removeFamily: (name: string) => `${name} entfernen`,
 	editFamily: 'Farbe bearbeiten',

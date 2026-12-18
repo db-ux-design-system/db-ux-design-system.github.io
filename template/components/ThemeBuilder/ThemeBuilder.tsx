@@ -358,18 +358,35 @@ function LegacyGreenField({
 }) {
 	return (
 		<div className="tb-color-field tb-legacy-field">
-			<div className="tb-legacy-head">
-				<span className="tb-legacy-name">{m.legacyGreen}</span>
-				<DBBadge semantic="critical" size="small">
-					{m.deprecated}
-				</DBBadge>
+			{/* Same field as every color, but read-only: Light Green always follows its target */}
+			<div className="tb-color-row tb-color-row-actions tb-legacy-row">
+				<DBInput
+					id="tb-family-light-green-hex"
+					label={m.hexLabel(m.legacyGreen)}
+					value={target.origin}
+					readOnly
+					ariaDescribedBy="tb-family-light-green-hint"
+					type="text"
+				/>
+				<span
+					className="tb-color-swatch tb-legacy-swatch"
+					style={{ backgroundColor: target.origin }}
+					aria-hidden="true"
+				/>
+				<div className="tb-color-actions tb-legacy-badge">
+					<DBBadge semantic="critical" size="small">
+						{m.deprecated}
+					</DBBadge>
+				</div>
 			</div>
-			<p className="tb-hint">{m.legacyGreenHint(familyLabel(target, m))}</p>
 			<ol className="tb-ramp" aria-hidden="true">
 				{palette.map((value, index) => (
 					<li key={index} style={{ backgroundColor: value }} title={`${index}: ${value}`} />
 				))}
 			</ol>
+			<DBInfotext id="tb-family-light-green-hint" size="small" semantic="informational">
+				{m.legacyGreenHint(familyLabel(target, m))}
+			</DBInfotext>
 		</div>
 	);
 }
