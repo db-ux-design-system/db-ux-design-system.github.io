@@ -15,6 +15,10 @@ export type Scheme = 'light' | 'dark';
 /** WCAG 2.x AA: text 4.5:1, icons and other non-text elements 3:1. */
 export const MIN_TEXT = 4.5;
 export const MIN_NON_TEXT = 3;
+/** Design rule: a hovered or pressed background differs from its default by 1.1:1 to 1.5:1. */
+export const STATE_MIN = 1.1;
+export const STATE_MAX = 1.5;
+export const inStateRange = (ratio: number): boolean => ratio >= STATE_MIN && ratio <= STATE_MAX;
 
 /**
  * `informative` columns are shown but not counted: the origin is always exactly the chosen
@@ -36,31 +40,51 @@ export type ContrastMapping = (typeof CONTRAST_MAPPINGS)[number];
 
 /** Palette steps of the shared hovered/pressed state per basic level, light and dark. */
 export const REVISED_LEVEL_STEPS: Record<1 | 2 | 3, { light: number; dark: number }> = {
-	1: { light: 11, dark: 4 },
+	1: { light: 11, dark: 3 },
 	2: { light: 11, dark: 4 },
-	3: { light: 11, dark: 0 },
+	3: { light: 11, dark: 1 },
+};
+
+/** Shared hovered/pressed step of the inverted backgrounds, close to their default step. */
+export const REVISED_INVERTED_STEPS: Record<
+	'max' | 'high' | 'low',
+	{ light: number; dark: number }
+> = {
+	max: { light: 3, dark: 10 },
+	high: { light: 5, dark: 10 },
+	low: { light: 6, dark: 9 },
 };
 /** Shared hovered/pressed step of `bg-vibrant` (light and dark), next to the default step 9. */
 export const REVISED_VIBRANT_STEP = 10;
 
-/** Shared opacity of hovered/pressed transparent fills (light: step 6, dark: step 9). */
-export const REVISED_TRANSPARENT_ALPHA = { light: 0.16, dark: 0.24 };
+/**
+ * Shared opacity of hovered/pressed transparent fills (light: step 6, dark: step 9), per kind:
+ * `full` starts from 0 %, so it needs less opacity than `semi` for the same state contrast.
+ */
+export type TransparentAlpha = Record<'semi' | 'full', { light: number; dark: number }>;
+export const REVISED_TRANSPARENT_ALPHA: TransparentAlpha = {
+	semi: { light: 0.16, dark: 0.24 },
+	full: { light: 0.16, dark: 0.18 },
+};
 
 /** Option 3: foreground steps (light changed, dark as today) and the transparent opacity. */
 export const OPTION3_EMPHASIS = {
 	80: { light: 5, dark: 9 },
 	70: { light: 6, dark: 8 },
 } as const;
-export const OPTION3_TRANSPARENT_ALPHA = { light: 0.24, dark: 0.24 };
+export const OPTION3_TRANSPARENT_ALPHA: TransparentAlpha = {
+	semi: { light: 0.24, dark: 0.24 },
+	full: { light: 0.2, dark: 0.18 },
+};
 
 /**
  * The overrides of option 2, as `--db-adaptive-*` declarations on the measured element. Basic
- * levels, transparent fills and vibrant get their shared step; inverted and origin use their
- * hovered value for pressed as well.
+ * levels, transparent fills, inverted and vibrant get one shared step for hovered and pressed,
+ * close to the default (1.1:1 to 1.5:1); origin uses its hovered value for pressed as well.
  */
 export const revisedOverrides = (
 	key: string,
-	alpha: { light: number; dark: number } = REVISED_TRANSPARENT_ALPHA,
+	alpha: TransparentAlpha = REVISED_TRANSPARENT_ALPHA,
 ): Record<string, string> => {
 	const ld = (light: string, dark: string) => `light-dark(${light}, ${dark})`;
 	const step = (n: number) => `var(--db-${key}-${n})`;
@@ -73,11 +97,11 @@ export const revisedOverrides = (
 	}
 	const mix = (n: number, alpha: number) =>
 		`color-mix(in srgb, transparent ${Math.round((1 - alpha) * 100)}%, ${step(n)})`;
-	for (const kind of ['semi', 'full']) {
+	for (const kind of ['semi', 'full'] as const) {
 		for (const state of ['hovered', 'pressed']) {
 			overrides[`bg-basic-transparent-${kind}-${state}`] = ld(
-				mix(6, alpha.light),
-				mix(9, alpha.dark),
+				mix(6, alpha[kind].light),
+				mix(9, alpha[kind].dark),
 			);
 		}
 	}
@@ -85,14 +109,13 @@ export const revisedOverrides = (
 	for (const state of ['hovered', 'pressed']) {
 		overrides[`bg-vibrant-${state}`] = ld(step(REVISED_VIBRANT_STEP), step(REVISED_VIBRANT_STEP));
 	}
-	for (const base of [
-		'bg-inverted-contrast-max',
-		'bg-inverted-contrast-high',
-		'bg-inverted-contrast-low',
-		'origin',
-	]) {
-		overrides[`${base}-pressed`] = `var(--db-${key}-${base}-hovered)`;
+	for (const [level, { light, dark }] of Object.entries(REVISED_INVERTED_STEPS)) {
+		for (const state of ['hovered', 'pressed']) {
+			overrides[`bg-inverted-contrast-${level}-${state}`] = ld(step(light), step(dark));
+		}
 	}
+	// The origin states come from the generator; pressed uses the hovered origin
+	overrides['origin-pressed'] = `var(--db-${key}-origin-hovered)`;
 	return overrides;
 };
 
@@ -352,11 +375,17 @@ export const measureContrast = (
 					cells,
 				};
 			});
-			// How far a hovered or pressed background is from its default one
+			// How far a hovered or pressed background is from its default one (1.1:1 to 1.5:1).
+			// A fully transparent default has nothing to compare against on its own, it is
+			// measured over Level 1 like the states, so it is included.
 			for (const row of rows) {
 				const match = row.bg.match(/^(.*)-(hovered|pressed)$/);
 				const base = match && rows.find((other) => other.bg === `${match[1]}-default`);
-				if (base?.bgColor && row.bgColor) row.stateContrast = contrast(row.bgColor, base.bgColor);
+				if (base?.bgColor && row.bgColor) {
+					row.stateContrast = contrast(row.bgColor, base.bgColor);
+					checked += 1;
+					if (!inStateRange(row.stateContrast)) failed += 1;
+				}
 			}
 			return { id: section.id, columns, rows };
 		});

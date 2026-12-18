@@ -72,6 +72,7 @@ import { createZip } from './zip.ts';
 import { importTheme } from './theme-import.ts';
 import {
 	CONTRAST_MAPPINGS,
+	inStateRange,
 	mappingOverrides,
 	measureContrast,
 	measurePair,
@@ -452,6 +453,28 @@ const refLabel = (ref: PaletteRef | undefined, lang: ThemeBuilderLang): string =
 		: `${ref.step} · ${Math.round(ref.alpha * 100).toLocaleString(lang)} %`;
 };
 
+/** Contrast of a hovered or pressed background to its default one, checked against 1.1–1.5. */
+function StateContrast({
+	value,
+	m,
+	lang,
+}: {
+	value: number;
+	m: ThemeBuilderMessages;
+	lang: ThemeBuilderLang;
+}) {
+	const pass = inStateRange(value);
+	return (
+		<span className="tb-state-contrast" data-pass={pass} title={m.contrastStateTitle}>
+			<span className="db-visually-hidden">{m.contrastStateTitle}: </span>
+			<span aria-hidden="true">↔ </span>
+			{formatNumber(value, lang)}:1
+			<span aria-hidden="true">{pass ? '' : ' ✗'}</span>
+			<span className="db-visually-hidden">{pass ? m.contrastStateOk : m.contrastStateOut}</span>
+		</span>
+	);
+}
+
 /** The step badge next to a token name. */
 function StepBadge({
 	value,
@@ -710,11 +733,7 @@ function ContrastPlayground({
 									: m.contrastBelow(formatNumber(min, lang, 1))}
 							</span>
 							{result.stateContrast !== undefined ? (
-								<span className="tb-state-contrast" title={m.contrastStateTitle}>
-									<span className="db-visually-hidden">{m.contrastStateTitle}: </span>
-									<span aria-hidden="true">↔ </span>
-									{formatNumber(result.stateContrast, lang)}:1
-								</span>
+								<StateContrast value={result.stateContrast} m={m} lang={lang} />
 							) : null}
 						</li>
 					);
@@ -918,11 +937,7 @@ function ContrastDialog({
 													<code>{contrastRowLabel(row.bg)}</code>{' '}
 													<StepBadge value={row.bgRef} m={m} lang={lang} />
 													{row.stateContrast !== undefined ? (
-														<span className="tb-state-contrast" title={m.contrastStateTitle}>
-															<span className="db-visually-hidden">{m.contrastStateTitle}: </span>
-															<span aria-hidden="true">↔ </span>
-															{formatNumber(row.stateContrast, lang)}:1
-														</span>
+														<StateContrast value={row.stateContrast} m={m} lang={lang} />
 													) : null}
 												</th>
 												{row.cells.map((cell, index) =>

@@ -112,7 +112,7 @@ type Family = {
 /**
  * Seeded families: only an origin. Ramp hue, saturation and lightness are derived from the
  * origin by the palette rule – no pre-fitted h/s constants – and so is the hovered state, which
- * reaches a minimum contrast of 1.5:1 against the default. The neutral family is the exception:
+ * reaches a contrast of about 1.3:1 against the default (`HOVER_MIN_CONTRAST`). The neutral family is the exception:
  * it keeps a capped saturation.
  */
 const FAMILIES: Record<SeededFamilyKey, Family> = {

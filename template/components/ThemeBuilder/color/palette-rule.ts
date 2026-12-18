@@ -281,11 +281,13 @@ const perceivedGap = (steps: number[], i: number, j: number, f?: number): number
 export const ORIGIN_FLIP_L = 52;
 
 /**
- * Minimum contrast ratio between the default and the hovered state of a color. Hovered is the
- * only interaction state (pressed is exported as a copy of hovered), so it has to be clearly
- * visible.
+ * Contrast the hovered state of a color reaches against its default. Hovered is the only
+ * interaction state (pressed is exported as a copy of hovered). The design rule for every state
+ * is 1.1:1 to 1.5:1 against its default (visible, but not too strong); the generator aims at the
+ * middle of that range. The search below stops at the first shift that reaches it, so the result
+ * lies just above this value.
  */
-export const HOVER_MIN_CONTRAST = 1.5;
+export const HOVER_MIN_CONTRAST = 1.3;
 
 /**
  * Finds the hovered state of a color: the smallest lightness shift in the preferred direction
