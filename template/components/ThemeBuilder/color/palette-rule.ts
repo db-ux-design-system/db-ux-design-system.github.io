@@ -282,7 +282,8 @@ export const ORIGIN_FLIP_L = 52;
 
 /**
  * Minimum contrast ratio between the default and the hovered state of a color. Hovered is the
- * only interaction state (there is no pressed state), so it has to be clearly visible.
+ * only interaction state (pressed is exported as a copy of hovered), so it has to be clearly
+ * visible.
  */
 export const HOVER_MIN_CONTRAST = 1.5;
 

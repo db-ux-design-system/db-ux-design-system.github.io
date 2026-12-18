@@ -13,7 +13,8 @@
  * adaptive set the design system defines for its built-in colors.
  *
  * Deviations from the core-foundations output:
- * - There is no pressed state. Hovered is the only interaction state.
+ * - There is no pressed state of its own. Hovered is the only interaction state; the `-pressed`
+ *   tokens the components still read are emitted as a copy of hovered (see `buildTheme`).
  * - Every hovered token reaches a contrast of at least 1.5:1 against its default (checked across
  *   all color families). Backgrounds whose hovered step was too close to the default use the
  *   next palette step that reaches it, in light and in dark.

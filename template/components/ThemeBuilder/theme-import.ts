@@ -9,7 +9,7 @@
  *   hex plus explicit light and dark states.
  *
  * From the old format and from plain color tokens only the origin colors are taken over. The
- * builder derives the palette and the hover and pressed states from the origin. Other settings
+ * builder derives the palette and the hovered state from the origin. Other settings
  * of the current config (radius, fonts, icons, density, mode) stay as they are.
  */
 import { readZip } from './unzip.ts';

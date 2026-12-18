@@ -562,6 +562,23 @@ export const defaultFamilyFor = (
 		? SEMANTIC_DEFAULTS[key]
 		: (families[0]?.key ?? SEMANTIC_DEFAULTS[key]);
 
+/**
+ * The builder has no pressed state of its own; hovered is the only interaction state. The
+ * components of `@db-ux/core-components` still read `-pressed` tokens, though, and the DB theme
+ * would otherwise keep its own values for them (e.g. the DB red #bd000f for a pressed Primary).
+ * So every `-hovered` token gets a `-pressed` twin with the same value, placed right after it.
+ */
+const withPressedFallback = (tokens: Record<string, string>): Record<string, string> => {
+	const result: Record<string, string> = {};
+	for (const [name, value] of Object.entries(tokens)) {
+		result[name] = value;
+		if (!name.endsWith('-hovered')) continue;
+		const pressed = `${name.slice(0, -'hovered'.length)}pressed`;
+		if (!(pressed in tokens)) result[pressed] = value;
+	}
+	return result;
+};
+
 /** Generates all color modes and the CSS custom properties for a config. */
 export const buildTheme = (config: ThemeConfig): ThemeResult => {
 	const tokens: Record<string, string> = {};
@@ -613,7 +630,7 @@ export const buildTheme = (config: ThemeConfig): ThemeResult => {
 	tokens['--db-font-family-head'] = FONT_STACKS[config.headingFont].head;
 	tokens['--db-font-family-sans'] = FONT_STACKS[config.bodyFont].sans;
 
-	return { tokens, familyModes };
+	return { tokens: withPressedFallback(tokens), familyModes };
 };
 
 /**
