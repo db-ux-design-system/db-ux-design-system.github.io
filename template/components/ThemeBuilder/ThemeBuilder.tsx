@@ -68,7 +68,12 @@ import {
 import { configFromUrl, shareSearchParams, storePreset } from './preset-store.ts';
 import { createZip } from './zip.ts';
 import { importTheme } from './theme-import.ts';
-import { measureContrast, type ContrastReport, type Scheme } from './contrast-check.ts';
+import {
+	measureContrast,
+	type ContrastReport,
+	type PaletteRef,
+	type Scheme,
+} from './contrast-check.ts';
 import {
 	themeBuilderMessages,
 	type ThemeBuilderLang,
@@ -430,6 +435,34 @@ const contrastRowLabel = (token: string): string =>
 
 type ContrastColor = { key: string; label: string };
 
+/** Palette step a token points at, e.g. `6`, `6 · 24 %` or `origin`. */
+const refLabel = (ref: PaletteRef | undefined, lang: ThemeBuilderLang): string => {
+	if (!ref) return '–';
+	if (ref.kind === 'transparent') return 'transparent';
+	if (ref.kind === 'origin') return ref.state === 'default' ? 'origin' : `origin ${ref.state}`;
+	return ref.alpha === undefined
+		? String(ref.step)
+		: `${ref.step} · ${Math.round(ref.alpha * 100).toLocaleString(lang)} %`;
+};
+
+/** The step badge next to a token name. */
+function StepBadge({
+	value,
+	m,
+	lang,
+}: {
+	value: PaletteRef | undefined;
+	m: ThemeBuilderMessages;
+	lang: ThemeBuilderLang;
+}) {
+	return (
+		<span className="tb-step" title={m.contrastStepTitle}>
+			<span className="db-visually-hidden">{m.contrastStepTitle}: </span>
+			{refLabel(value, lang)}
+		</span>
+	);
+}
+
 /**
  * Shows the color combinations of the Colors guideline for one color and their contrast. The
  * values are measured in the preview, so they match what the components render.
@@ -521,6 +554,25 @@ function ContrastDialog({
 						<DBInfotext size="small" semantic={report.failed === 0 ? 'successful' : 'critical'}>
 							{m.contrastSummary(report.checked - report.failed, report.checked)}
 						</DBInfotext>
+						<section className="tb-contrast-section" aria-labelledby="tb-contrast-palette">
+							<h3 id="tb-contrast-palette" className="tb-usage-title">
+								{m.contrastPalette}
+							</h3>
+							<p className="tb-hint">{m.contrastStepHint}</p>
+							<ol className="tb-contrast-palette">
+								{report.palette.map((color, step) => (
+									<li key={step}>
+										<span
+											className="tb-contrast-palette-swatch"
+											style={{ backgroundColor: color }}
+											aria-hidden="true"
+										/>
+										<span className="tb-step">{step}</span>
+										<span className="db-visually-hidden">{color}</span>
+									</li>
+								))}
+							</ol>
+						</section>
 						{report.sections.map((section) => (
 							<section key={section.id} className="tb-contrast-section">
 								<h3 className="tb-usage-title">{m.contrastSections[section.id]}</h3>
@@ -530,8 +582,9 @@ function ContrastDialog({
 										<tr>
 											<th scope="col">{m.contrastBackground}</th>
 											{section.columns.map((column) => (
-												<th key={column} scope="col">
-													<code>{contrastLabel(column)}</code>
+												<th key={column.token} scope="col">
+													<code>{contrastLabel(column.token)}</code>{' '}
+													<StepBadge value={column.ref} m={m} lang={lang} />
 												</th>
 											))}
 										</tr>
@@ -540,7 +593,8 @@ function ContrastDialog({
 										{section.rows.map((row) => (
 											<tr key={row.bg}>
 												<th scope="row">
-													<code>{contrastRowLabel(row.bg)}</code>
+													<code>{contrastRowLabel(row.bg)}</code>{' '}
+													<StepBadge value={row.bgRef} m={m} lang={lang} />
 												</th>
 												{row.cells.map((cell, index) =>
 													cell ? (

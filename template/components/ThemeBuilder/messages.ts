@@ -140,6 +140,10 @@ const en = {
 	contrastHint:
 		'The color combinations of the Colors guideline, measured in the preview (WCAG 2.x, AA). Text needs 4.5:1, icons and other non-text elements 3:1. Layered backgrounds are not covered.',
 	contrastColor: 'Color',
+	contrastPalette: 'Palette and mapping',
+	contrastStepHint:
+		'The number next to a token is the palette step it points at in the selected mode. Transparent fills show the step and its opacity.',
+	contrastStepTitle: 'Palette step',
 	contrastBackground: 'Background',
 	contrastSections: {
 		basic: 'Basic backgrounds',
@@ -322,6 +326,10 @@ const de: ThemeBuilderMessages = {
 	contrastHint:
 		'Die Farbkombinationen der Colors-Guideline, gemessen in der Vorschau (WCAG 2.x, AA). Text braucht 4,5:1, Icons und andere Nicht-Text-Elemente 3:1. Geschachtelte Hintergründe sind nicht enthalten.',
 	contrastColor: 'Farbe',
+	contrastPalette: 'Palette und Mapping',
+	contrastStepHint:
+		'Die Zahl neben einem Token ist die Palettenstufe, auf die es im gewählten Modus zeigt. Transparente Flächen zeigen Stufe und Deckkraft.',
+	contrastStepTitle: 'Palettenstufe',
 	contrastBackground: 'Hintergrund',
 	contrastSections: {
 		basic: 'Basic-Hintergründe',
