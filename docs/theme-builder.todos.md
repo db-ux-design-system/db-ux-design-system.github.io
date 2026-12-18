@@ -1,0 +1,152 @@
+# Theme Builder – offene Aufgaben
+
+Aufgaben, die aus der Arbeit am Theme Builder entstanden sind und die Components, Figma oder den Theme Builder selbst betreffen. Grundlage sind die [Architekturentscheidungen](./theme-builder.md) und der [Decision Record zum Mapping der Zustände](./theme-builder.decision-state-mapping.md).
+
+Stand: Branch `feat/themebuilder-legacy-upload`, 2026-12-18.
+
+## Was entschieden ist
+
+- **Regeln für jedes Theme:** Text (`on-bg-basic-emphasis-100/90/80`, `on-bg-inverted` auf `contrast-max/high`, `on-bg-vibrant`, `on-origin`) braucht 4,5:1. Icons (`emphasis-70`, alles auf `contrast-low`) brauchen 3:1. Ein Hovered- oder Pressed-Hintergrund liegt 1,1:1 bis 1,5:1 von seinem Default entfernt.
+- **Origin gegen den Seitenhintergrund ist keine Regel.** Die Origin ist immer genau die gewählte Farbe. Unter 3:1 braucht die Komponente eine Border.
+- **Ziel-Mapping ist Option 2:** Hovered und Pressed teilen sich eine Stufe nah am Default (Tabelle in [K1](#k1-mapping-option-2-übernehmen)).
+- **Grün wird auf eine Familie reduziert.** Light Green entfällt, Successful zeigt auf Green.
+
+Prüfen lässt sich jedes Theme in der Kontrastprüfung des Theme Builders: Dev Mode mit `Shift + ⌘ + D` oder `Shift + Strg + D`, dann „Kontrast prüfen“ (Auge). Unter „Mapping“ stehen das aktuelle Mapping und Option 2 nebeneinander.
+
+## Components (`core-web`: Core Foundations, Core Components)
+
+### K1: Mapping Option 2 übernehmen
+
+**Was:** Die Stufen der adaptiven Hintergrund-Tokens in `@db-ux/core-foundations` auf Option 2 umstellen.
+
+| Token                       | Light: Default → Hovered/Pressed | Dark: Default → Hovered/Pressed |
+| --------------------------- | -------------------------------- | ------------------------------- |
+| `bg-basic-level-1`          | 14 → 11                          | 1 → 3                           |
+| `bg-basic-level-2`          | 13 → 11                          | 2 → 4                           |
+| `bg-basic-level-3`          | 12 → 11                          | 3 → 1                           |
+| `bg-basic-transparent-semi` | Stufe 6: 8 % → 16 %              | Stufe 9: 16 % → 24 %            |
+| `bg-basic-transparent-full` | Stufe 6: 0 % → 16 %              | Stufe 9: 0 % → 18 %             |
+| `bg-inverted-contrast-max`  | 1 → 3                            | 12 → 10                         |
+| `bg-inverted-contrast-high` | 6 → 5                            | 9 → 10                          |
+| `bg-inverted-contrast-low`  | 7 → 6                            | 8 → 9                           |
+| `bg-vibrant`                | 9 → 10                           | 9 → 10                          |
+| `origin`                    | Pressed = Hovered                | Pressed = Hovered               |
+
+**Warum:** Das heutige Mapping verfehlt die Guideline in jedem Theme, auch im DB Theme:
+
+- `emphasis-80` auf `level-3-pressed` (light, 3,76:1)
+- `emphasis-70` auf `level-3-pressed` (light, 2,61:1)
+- `emphasis-80` auf `level-2-pressed` (dark, 3,74:1)
+- `emphasis-80` auf den transparenten Flächen bei Hovered und Pressed (bis 3,32:1)
+
+Die Abstände der Zustände reichen heute von 1,05:1 bis 2,93:1.
+
+**Erledigt, wenn:** Die Kontrastprüfung zeigt mit „Aktuelles Mapping“ dieselben Stufen wie mit „Option 2“, und alle Farben erfüllen 95 von 95 Prüfungen.
+
+### K2: Pressed-Tokens als Kopie von Hovered weiterführen
+
+**Was:** Die `-pressed`-Tokens bleiben bestehen und bekommen denselben Wert wie `-hovered`.
+
+**Warum:** Die Komponenten lesen etwa 970 Mal einen `-pressed`-Token. Ein Entfernen wäre ein Breaking Change. Pressed ist optisch kein eigener Zustand mehr.
+
+**Offen:** Ob Pressed langfristig aus den Komponenten entfernt wird. Das wäre ein Major-Thema.
+
+### K3: Zustände der Vordergrund-Tokens prüfen
+
+**Was:** `on-bg-basic-emphasis-*-hovered/-pressed`, `on-bg-inverted-hovered/-pressed` und `on-bg-vibrant-hovered/-pressed` gegen die Regeln prüfen und an Option 2 angleichen.
+
+**Warum:** Diese Tokens sind bisher nicht geprüft. Die Kontrastprüfung rechnet mit den Default-Vordergründen.
+
+### K4: Light Green deprecaten
+
+**Was:** `data-color="light-green"`, `.db-color-light-green` und die `--db-light-green-*`-Tokens als deprecated markieren und auf Green verweisen lassen.
+
+**Warum:** Das Design System reduziert die Grüntöne auf einen. Der Theme Builder exportiert Light Green bereits als Alias von Green, damit bestehende Produkte dem Theme folgen.
+
+### K5: Vibrant-Tokens ausliefern
+
+**Was:** Entscheiden, ob `@db-ux/db-theme` die Basis-Tokens `--db-<farbe>-vibrant-default`, `-vibrant-hovered` und `-on-vibrant-default` mitliefert.
+
+**Warum:** Der Theme Builder erzeugt sie für jede Farbe, das DB Theme kennt sie nicht. Die Komponenten nutzen für `bg-vibrant` heute Palettenstufen, nicht diese Tokens.
+
+### K6: Eigene Farben anwendbar machen
+
+**Was:** Ein offizieller Weg, eigene Farben mit `data-color` und `.db-color-*` zu nutzen, z. B. ein SCSS-Mixin oder eine dokumentierte Regel.
+
+**Warum:** `@db-ux/core-components` enthält die Zuordnung auf `--db-adaptive-*` nur für die 17 eigenen Farben. Der Theme Builder erzeugt die Regeln für eigene Farben selbst (`colorRulesCss`), mit denselben 51 Zuordnungen. Ändert sich das Mapping in den Components, muss der Builder nachziehen.
+
+### K7: Colors-Guideline auf der Plattform anpassen
+
+**Was:** Auf der Seite `foundation/colors` die Regel für Zustände (1,1:1 bis 1,5:1) und die Border-Regel für Origin ergänzen. Die Kontrastzusagen erst nach K1 wieder für alle Zustände formulieren.
+
+**Warum:** Die Seite verspricht Text- und Icon-Kontraste auf allen Basic-Hintergründen. Das gilt heute nicht für Pressed und Transparent.
+
+### K8: Zuordnung der Statusfarben festlegen
+
+**Was:** Informational auf Blue oder Cyan festlegen und dokumentieren.
+
+**Warum:** Der Theme Builder nutzt Blue, Figma nutzt Cyan (Issue core-team#3632, Punkt 8). Successful ist entschieden: Green.
+
+## Figma (Foundation)
+
+### F1: Mapping Option 2 in den Variablen
+
+**Was:** Die Collection „Mode“ auf die Stufen aus [K1](#k1-mapping-option-2-übernehmen) umstellen.
+
+**Warum:** Code und Design sollen dieselben Stufen nutzen.
+
+### F2: Light Green und Statusfarben
+
+**Was:** `db-light-green` als deprecated markieren. Die Zuordnung von Informational aus [K8](#k8-zuordnung-der-statusfarben-festlegen) übernehmen.
+
+### F3: DB Custom Color Importer mit dem neuen Export prüfen
+
+**Was:** Den Importer (figma-hub, Branch `fix(db-custom-color-importer)--optimizing-naming`, PR #498) mit einem aktuellen Export des Theme Builders testen.
+
+**Prüfen:**
+
+- Pressed-Kopien
+- eigene semantische Farben (Tokens, die per Verweis auf eine Familie zeigen)
+- `light-green` als Alias
+- das Feld `$extensions`
+
+Observation: Der Importer liest nur die Gruppe `colors`, `$extensions` stört ihn nicht.
+
+## Theme Builder (dieses Repository)
+
+### T1: Option 2 in den Export übernehmen
+
+**Was:** Den Export auf Option 2 umstellen: Für eigene Farben in `color/adaptive-tokens.ts`. Für die eingebauten Farben, solange [K1](#k1-mapping-option-2-übernehmen) fehlt, durch Überschreiben der Hintergrund-Tokens (etwa 30 Tokens pro Farbe).
+
+**Warum:** Eigene Farben nutzen heute das Builder-Mapping mit Hovered ab 1,5:1. Es liegt zum Teil über 1,5 (z. B. 1,98:1 bei `level-3-hovered`) und verfehlt Textkontraste (z. B. `emphasis-80` auf `level-3-hovered` mit 2,81:1).
+
+**Abhängig von:** der Entscheidung, ob der Builder das Mapping der Components überschreiben soll oder auf K1 wartet.
+
+### T2: On-Origin auf dem Hovered-Origin absichern
+
+**Was:** Der Generator verschiebt den Hovered-Origin nur so weit, wie On-Origin darauf 4,5:1 hält. Sonst weicht er in die Gegenrichtung aus.
+
+**Warum:** Mit dem alten Ziel 1,5:1 verfehlten 17 von 408 zufälligen Eingabefarben 4,5:1. Mit dem neuen Ziel 1,3:1 ist das nicht neu gerechnet.
+
+### T3: Eigene semantische Farben mit Stufe pro Modus (optional)
+
+**Was:** Eine eigene semantische Farbe kann auf eine Stufe ihrer Familie zeigen, getrennt für Light und Dark.
+
+**Warum:** Nemo pflegt Light- und Dark-Origin getrennt, z. B. `dienstabteil` light `#16181b`, dark `#edeef0`. Heute zeigt eine semantische Farbe immer auf den Origin ihrer Familie.
+
+**Abhängig von:** einer Rückmeldung von Nemo, ob sie von ihren Custom Colors nur die Origin-Tokens nutzen.
+
+### T4: Weitere Browser prüfen
+
+**Was:** Safari und Firefox testen. Wichtig sind dabei:
+
+- das Scrollen der Vorschau nach dem Willkommensdialog
+- der Kurzbefehl für den Dev Mode (`⌘/Strg + Shift + D` ist in Chrome und Edge mit „Alle Tabs als Lesezeichen speichern“ belegt und wird auf der Seite unterdrückt)
+
+### T5: Pull Request und Aufräumen
+
+**Was:**
+
+- Pull Request für `feat/themebuilder-legacy-upload` anlegen. Der Name enthält noch „legacy“, eventuell umbenennen.
+- Die Playwright-Tests laufen lassen. Die Snapshots aktualisiert die Pipeline.
+- Die gemergten Branches löschen: `feature/neutral-and-vibrant` lokal und remote, dazu lokal `feature/neutral-origin-saturation`, `feat-theme-builder`, `feature/theme-builder-intro-dialog` und `fix-theme-builder-route`.

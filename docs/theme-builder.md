@@ -8,6 +8,10 @@ Stand: Branch `feat/themebuilder-legacy-upload`. Er enthält `feature/neutral-an
 
 - [Mapping der Zustände](./theme-builder.decision-state-mapping.md) – `accepted`; lesen, wenn sich Stufen von Hintergründen oder Zuständen ändern oder die Frage ist, warum Hovered und Pressed eine gemeinsame Stufe haben. Gilt bisher nur in der Kontrastprüfung.
 
+## Offene Aufgaben
+
+Was Components, Figma und der Theme Builder noch umsetzen müssen, steht in [`theme-builder.todos.md`](./theme-builder.todos.md).
+
 ## Überblick
 
 Der Theme Builder erzeugt aus einer Konfiguration die CSS-Variablen eines Themes für das DB UX Design System. Er läuft komplett im Browser.

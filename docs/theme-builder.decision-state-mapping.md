@@ -67,6 +67,10 @@ Measured in the contrast check of the Theme Builder (Edge, dev server, DB preset
 - Light hovers on basic surfaces stay subtle (1.11–1.23:1). Every state of option 2 lies within 1.1:1 to 1.5:1; the inverted, vibrant and dark basic states lie between 1.34:1 and 1.46:1.
 - To take effect, the mapping has to move into `@db-ux/core-foundations` and the Figma variables (collection "Mode"), or the Theme Builder has to export the state tokens of every color and override the mapping of `@db-ux/core-components`.
 
+## Follow-up tasks
+
+The tasks for Components, Figma and the Theme Builder are listed in [`theme-builder.todos.md`](./theme-builder.todos.md) (German).
+
 ## Open questions
 
 - Unknown: whether the design system team adopts option 2 for `@db-ux/core-foundations` and Figma. Discussion: [core-team#3632](https://github.com/db-ux-design-system/core-team/issues/3632).
