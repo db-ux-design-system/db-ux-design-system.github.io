@@ -10,10 +10,13 @@
  */
 import { buildTheme, colorKeysOf, DEFAULT_CONFIG } from './theme.ts';
 
+/** Escapes every character with a meaning in a regular expression, backslash included. */
+const escapeRegExp = (value: string): string => value.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
+
 /** Reads every `--db-<key>-<adaptive suffix>: …;` declaration of `css`, with nested parentheses. */
 const declarationsFor = (css: string, key: string): string[] => {
 	const pattern = new RegExp(
-		`(?<![\\w-])--db-${key.replace(/[-]/g, '\\-')}-((?:bg|on-bg|origin|on-origin)-[a-z0-9-]+)\\s*:\\s*`,
+		`(?<![\\w-])--db-${escapeRegExp(key)}-((?:bg|on-bg|origin|on-origin)-[a-z0-9-]+)\\s*:\\s*`,
 		'g',
 	);
 	const found = new Map<string, string>();
