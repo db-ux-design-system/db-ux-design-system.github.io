@@ -1,5 +1,12 @@
 ---
-import { DBAccordion, DBAccordionItem, DBTag, DBButton } from '@db-ux/react-core-components';
+import {
+	DBAccordion,
+	DBAccordionItem,
+	DBBadge,
+	DBTag,
+	DBButton,
+} from '@db-ux/react-core-components';
+import { getStatusBadge } from '@template/utils/status-badge';
 import './TokenTable.css';
 
 type DensityToken = {
@@ -36,6 +43,8 @@ type Section = {
 	previewClass?: string;
 	previewAttribute?: string;
 	colorKey?: string;
+	/** Page status of the section, e.g. `deprecated`, shown as a badge next to the headline. */
+	status?: string;
 };
 
 interface Props {
@@ -53,6 +62,11 @@ const { sections } = Astro.props;
 					<span slot="headline">
 						<i class="color-preview" data-color={section.colorKey} />
 						{section.headline}
+						{getStatusBadge(section.status) ? (
+							<DBBadge semantic={getStatusBadge(section.status)?.semantic} size="small">
+								{getStatusBadge(section.status)?.label}
+							</DBBadge>
+						) : null}
 					</span>
 				) : (
 					<span data-icon={section.icon || 'list'} slot="headline">

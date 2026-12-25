@@ -90,6 +90,12 @@ export default defineConfig({
 				],
 			}),
 		],
+		// The Vue examples under content/templates are only read as text (`?raw`, see
+		// content/templates/sources.ts), and `vue` is not installed. Without this exclusion the
+		// dependency scan tries to resolve their imports and skips pre-bundling.
+		optimizeDeps: {
+			entries: ['!**/content/templates/**/*.vue'],
+		},
 		ssr: {
 			noExternal: ['@db-ux/react-core-components'],
 		},
