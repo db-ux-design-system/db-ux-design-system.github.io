@@ -7,6 +7,9 @@
  */
 import {
 	buildTheme,
+	LEGACY_GREEN_KEY,
+	legacyGreenTarget,
+	colorRulesCss,
 	componentCss,
 	DEFAULT_CONFIG,
 	iconCss,
@@ -53,9 +56,11 @@ const applyConfig = (config: ThemeConfig, view: PreviewView, doc: Document): voi
 	const icons =
 		config.icons === 'lucide' ? `\n${iconCss(config)}\n${WHITE_LABEL_ICON_FALLBACK}` : '';
 	const components = componentCss(config);
+	// Custom colors need their data-color rules, like the export (see colorRulesCss)
+	const colorRules = colorRulesCss(config);
 	// In the preview the body font scope is the scroll container, not <body>
 	const typography = typographyCss(config, '.tb-preview-main');
-	style.textContent = `:root {\n${tokensToDeclarations(tokens)}\n}${typography ? `\n${typography}` : ''}${components ? `\n${components}` : ''}${icons}`;
+	style.textContent = `:root {\n${tokensToDeclarations(tokens)}\n}${typography ? `\n${typography}` : ''}${colorRules ? `\n${colorRules}` : ''}${components ? `\n${components}` : ''}${icons}`;
 	doc.documentElement.dataset.view = view;
 	doc.body.dataset.density = config.density;
 	doc.body.dataset.mode = config.mode;
@@ -73,25 +78,40 @@ const renderPalettes = (
 ): void => {
 	const container = doc.querySelector<HTMLElement>('[data-tb-palettes]');
 	if (!container) return;
-	const groups = [
-		{ key: 'brand', label: 'Primary' },
-		{ key: 'neutral', label: 'Neutral' },
-		...config.families.map(({ key, name }) => ({ key, label: name })),
-	];
+	// Primary and neutral are aliases of a family, so the families cover every palette
+	const groups: { key: string; label: string; deprecated?: boolean; values?: string }[] =
+		config.families.map(({ key, name }) => ({ key, label: name }));
+	// Light Green is deprecated and an alias of its target; the hex values come from the target
+	const legacyTarget = legacyGreenTarget(config);
+	if (legacyTarget) {
+		groups.push({
+			key: LEGACY_GREEN_KEY,
+			label: 'Light Green',
+			deprecated: true,
+			values: legacyTarget,
+		});
+	}
 	const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string) => {
 		const node = doc.createElement(tag);
 		node.className = className;
 		return node;
 	};
 	const fragment = doc.createDocumentFragment();
-	for (const { key, label } of groups) {
+	for (const { key, label, deprecated, values = key } of groups) {
 		const group = element('section', 'tb-palette-group');
 		const title = element('h3', 'tb-palette-title');
 		title.textContent = label;
+		if (deprecated) {
+			const badge = element('span', 'db-badge tb-palette-badge');
+			badge.dataset['semantic'] = 'critical';
+			badge.dataset['size'] = 'small';
+			badge.textContent = 'Deprecated';
+			title.append(' ', badge);
+		}
 		const list = element('ol', 'tb-palette');
 		list.setAttribute('aria-label', `${label} palette`);
 		for (let step = 0; step < 15; step += 1) {
-			const value = tokens[`--db-${key}-${step}`] ?? '';
+			const value = tokens[`--db-${values}-${step}`] ?? '';
 			const item = doc.createElement('li');
 			const swatch = element('span', 'tb-swatch');
 			swatch.style.backgroundColor = value;
@@ -106,7 +126,7 @@ const renderPalettes = (
 		// preview mode (a separate dark origin shows in dark mode); the light values are
 		// the fallback when a family defines no scheme-aware variable.
 		const chips = element('div', 'tb-origin-chips');
-		for (const state of ['default', 'hovered', 'pressed']) {
+		for (const state of ['default', 'hovered']) {
 			const chip = element('span', 'db-tag tb-origin-tag');
 			chip.dataset['emphasis'] = 'strong';
 			chip.style.setProperty(
@@ -120,7 +140,23 @@ const renderPalettes = (
 			chip.textContent = `origin ${state}`;
 			chips.append(chip);
 		}
-		// Order: headline, origin tags, then the palette swatches below
+		// Vibrant tags next to the origin tags. Vibrant is the same in light and dark mode and
+		// carries its own on-color (black).
+		for (const state of ['default', 'hovered']) {
+			const chip = element('span', 'db-tag tb-origin-tag');
+			chip.dataset['emphasis'] = 'strong';
+			chip.style.setProperty(
+				'--tb-chip-bg',
+				`var(--db-${key}-vibrant-${state}, ${tokens[`--db-${key}-vibrant-${state}`] ?? 'transparent'})`,
+			);
+			chip.style.setProperty(
+				'--tb-chip-fg',
+				`var(--db-${key}-on-vibrant-default, ${tokens[`--db-${key}-on-vibrant-default`] ?? '#000000'})`,
+			);
+			chip.textContent = `vibrant ${state}`;
+			chips.append(chip);
+		}
+		// Order: headline, origin + vibrant tags, then the palette swatches below
 		group.append(title, chips, list);
 		fragment.append(group);
 	}

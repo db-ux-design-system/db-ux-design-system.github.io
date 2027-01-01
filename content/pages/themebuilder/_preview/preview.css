@@ -430,6 +430,10 @@
 
 	/* Same size as the component titles, so section headings are consistent across views */
 	.tb-palette-title {
+		/* A status badge after the name sits centered on the headline */
+		display: flex;
+		align-items: center;
+		gap: var(--db-spacing-fixed-xs);
 		font: var(--db-type-headline-xs);
 		font-family: var(--db-font-family-head);
 		text-transform: capitalize;

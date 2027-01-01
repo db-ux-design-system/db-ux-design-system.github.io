@@ -1,5 +1,6 @@
 ---
 import TokenTable from '../_shared/TokenTable.astro';
+import ColorScope from './_ColorScope.astro';
 import './ColorPlayground.css';
 
 const colorTokens = [
@@ -56,33 +57,40 @@ const colorTokens = [
 	'on-origin-default',
 ];
 
-const categories = [
+// Adaptive first, then the semantic colors, then the additional colors in palette order.
+// Light Green is deprecated: it stays for products that still use it and will follow Green.
+const categories: { key: string; label: string; status?: string }[] = [
 	{ key: 'adaptive', label: 'Adaptive' },
-	{ key: 'neutral', label: 'Neutral' },
 	{ key: 'brand', label: 'Brand' },
-	{ key: 'lilac', label: 'Lilac' },
+	{ key: 'neutral', label: 'Neutral' },
 	{ key: 'informational', label: 'Informational' },
-	{ key: 'warning', label: 'Warning' },
 	{ key: 'successful', label: 'Successful' },
+	{ key: 'warning', label: 'Warning' },
 	{ key: 'critical', label: 'Critical' },
 	{ key: 'yellow', label: 'Yellow' },
 	{ key: 'orange', label: 'Orange' },
 	{ key: 'red', label: 'Red' },
+	{ key: 'burgundy', label: 'Burgundy' },
 	{ key: 'pink', label: 'Pink' },
 	{ key: 'violet', label: 'Violet' },
 	{ key: 'blue', label: 'Blue' },
 	{ key: 'cyan', label: 'Cyan' },
 	{ key: 'turquoise', label: 'Turquoise' },
 	{ key: 'green', label: 'Green' },
-	{ key: 'burgundy', label: 'Burgundy' },
+	{ key: 'light-green', label: 'Light Green', status: 'deprecated' },
+	{ key: 'lilac', label: 'Lilac' },
 ];
 ---
 
-<TokenTable
-	sections={categories.map(({ key, label }) => ({
-		headline: label,
-		variant: 'color' as const,
-		colorKey: key,
-		tokens: colorTokens,
-	}))}
-/>
+<ColorScope />
+<div class="colors-db-preset">
+	<TokenTable
+		sections={categories.map(({ key, label, status }) => ({
+			headline: label,
+			variant: 'color' as const,
+			colorKey: key,
+			status,
+			tokens: colorTokens,
+		}))}
+	/>
+</div>

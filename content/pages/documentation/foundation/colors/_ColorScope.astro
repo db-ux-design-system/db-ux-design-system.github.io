@@ -1,0 +1,13 @@
+---
+/**
+ * Shows the Playground and the token table of the Colors page with the DB colors of the Theme
+ * Builder instead of the installed `@db-ux/db-theme`. Only elements inside `.colors-db-preset`
+ * are affected; the Shell and the rest of the page keep the DB theme.
+ */
+import componentsCss from '@db-ux/core-components/build/styles/bundle.css?raw';
+import { dbPresetScopeCss } from '@components/ThemeBuilder/platform-scope.ts';
+
+const css = dbPresetScopeCss('.colors-db-preset', componentsCss);
+---
+
+<style is:global set:html={css} />
